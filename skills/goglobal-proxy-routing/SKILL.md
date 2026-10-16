@@ -218,6 +218,7 @@ Optional daily check: `healthcheck.py show-template`, then `install --time HH:MM
 ## References
 
 - [architecture.md](references/architecture.md), [region-matrix.md](references/region-matrix.md)
+- [platform-regions.md](references/platform-regions.md) + [platform-regions.yaml](references/platform-regions.yaml): exit countries each group must avoid (official sources, checked 2026-10-16). Enforced by `check_invariants.py` (FAIL for AI/ChatGPT, WARN otherwise), `select_nodes.py plan`, `doctor.py`. Prediction markets / exchanges: informational only, never routed; tell the user to follow platform terms and local law.
 - [troubleshooting.md](references/troubleshooting.md), [ai-services.yaml](references/ai-services.yaml)
 - [recommendations.yaml](references/recommendations.yaml) (the only purchase links)
 - [install.md](references/install.md) (S0, per-agent table), [clients/](references/clients/README.md) (per-OS, TUN, S6), [clients.md](references/clients.md), [claude-code-gateway.md](references/claude-code-gateway.md), [edgetunnel-worker.md](references/edgetunnel-worker.md), [remote-subscription.md](references/remote-subscription.md)
@@ -232,6 +233,7 @@ Optional daily check: `healthcheck.py show-template`, then `install --time HH:MM
 | `setup_wizard.py` | interview (hidden input) → answers + values (0600, secrets auto-generated) → build → check → mihomo -t; `--recommend` | opens links only after consent |
 | `vps_wizard.py` | own VPS: plan/keygen/template/intake/copy-id/identity/check/deploy/apply/tun-check | SSH to the user's VPS (deploy only with `--confirm`) |
 | `vps/network.py`, `vps/setup-vps.sh`, `vps/windows.py` | SSH transport, server installer, Windows ACLs (adapted from CCBaga, MIT) | SSH |
+| `platform_regions.py` | classify node/pool names → exit country; `check` a profile against platform-regions.yaml; `show` the table | none |
 | `private.py` | private dir, atomic 0600 writes, generated secrets | none |
 | `build_profile.py` / `render_profile.py` | answers + modules (+ values) → profile / template | none |
 | `assign_ai_routes.py`, `check_invariants.py`, `routing_sim.py`, `names.py` | AI rules into any profile; static invariants; helpers | none |

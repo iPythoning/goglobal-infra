@@ -5,6 +5,8 @@ FlClash does not expose a controller by default → follow references/clients/fl
   select_nodes.py plan   [--answers A] [--values V] [--controller URL] [--res NAME] [--chatgpt NAME]   # read-only
   select_nodes.py apply  …same…                                                                       # PUT /proxies/<group>, then verify
 Picks: residential group → first residential chain, else first residential_relay node; ChatGPT group → first role=chatgpt node.
+Candidates whose name maps to an exit country the group's platforms refuse (references/platform-regions.yaml) are
+skipped, and `plan` warns when a live selection (followed through nested groups/pools) looks like such an exit.
 The controller secret is read from values.env (CONTROLLER_SECRET) or $CONTROLLER_SECRET and never printed.
 """
 import argparse, os, sys
@@ -13,6 +15,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import netkit, private  # noqa: E402
+import platform_regions as PR  # noqa: E402
 try:
     import yaml
 except ImportError:
@@ -25,17 +28,38 @@ def desired(answers, res=None, chatgpt=None):
     nodes = answers.get("nodes") or []; r = answers.get("residential") or {}
     out = []
     if mods.get("ai") and r.get("enabled"):
+        # chains / relays exit at the residential IP by construction (their names may mention the entry country)
         opts = [c["name"] for c in r.get("chains") or []] + [n["name"] for n in nodes if n.get("role") == "residential_relay"]
         pick = res or (opts[0] if opts else None)
         if pick: out.append((G["residential"], pick))
     if mods.get("chatgpt"):
-        cg = [n["name"] for n in nodes if n.get("role") == "chatgpt"]
+        cg = PR.allowed_nodes("chatgpt", [n["name"] for n in nodes if n.get("role") == "chatgpt"])
         pick = chatgpt or (cg[0] if cg else None)
         if pick: out.append((G["chatgpt"], pick))
     return out
 
 
-def plan(call, wanted):
+def leaf(px, name, depth=0):
+    """Follow a live group's `now` through nested groups / url-test pools to the node actually in use."""
+    g = px.get(name) or {}
+    if depth > 8 or not g.get("all") or not g.get("now"): return name
+    return leaf(px, g["now"], depth + 1)
+
+
+def region_warnings(px, G, known=()):
+    """[(group, node, codes)] for live selections whose node name maps to an exit the group must avoid."""
+    out = []
+    for key in (PR.load().get("groups") or {}):
+        g = G.get(key)
+        if not g or g not in px or not px[g].get("now"): continue
+        n = leaf(px, g)
+        if n in known: continue
+        hit = sorted(PR.countries(n, node=True) & PR.disallow(key)[0])
+        if hit: out.append((g, n, hit))
+    return out
+
+
+def plan(call, wanted, G=None, known=()):
     """Compare with the live controller. Returns (rows, problems); rows = (group, now, want, action)."""
     st, d = call("GET", "/proxies")
     if st != 200 or not isinstance(d, dict):
@@ -47,6 +71,9 @@ def plan(call, wanted):
         if want not in allv: problems.append(f"'{want}' is not an option of '{g}' (options: {', '.join(allv[:8])})"); continue
         now = px[g].get("now")
         rows.append((g, now, want, "keep" if now == want else "select"))
+    for g, n, hit in region_warnings(px, G or {}, known):
+        print(f"  [WARN] {g}: live node '{n}' looks like a {'/'.join(hit)} exit — the platforms of this group refuse/block it there "
+              f"(references/platform-regions.md); pick another node")
     return rows, problems
 
 
@@ -77,7 +104,9 @@ def main(argv=None):
     wanted = desired(answers, a.res, a.chatgpt)
     if not wanted:
         print("nothing to select: this profile has no residential / ChatGPT line (airports only — pick a node in the default group)"); return 0
-    rows, problems = plan(call, wanted)
+    known = {n["name"] for n in answers.get("nodes") or [] if n.get("role") == "residential_relay"} | \
+            {c["name"] for c in (answers.get("residential") or {}).get("chains") or []}
+    rows, problems = plan(call, wanted, answers.get("group_names") or {}, known)
     for p in problems: print(f"  [FAIL] {p}")
     for g, now, want, action in rows: print(f"  {g}: now={now!r} → want={want!r} [{action}]")
     if problems: return 1

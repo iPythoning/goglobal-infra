@@ -17,3 +17,5 @@
 | Mainland sites, Apple/Microsoft CN CDNs, Douyin, Alibaba(.com) | DIRECT | — | — | — | geosite cn / geoip CN. |
 
 Stable vs fastest: account-sensitive traffic uses a **same-exit** `·稳定` pool (fastest entry, constant exit IP); region-agnostic traffic uses `♻️ 自动·亚洲`. The `·全部` pools (🇺🇸/🇯🇵/🇸🇬) take every node of a region with wide name matching (中文 / flag emoji / English / `SG01` codes; codes must not touch other letters, so `AWSJP` is not JP); they are offered under 🚀 默认代理 only, never for account-sensitive groups. Subscriptions whose node names carry no region get `airports[].region`. Re-test exits and platform detection after an airport change with `scripts/node_probe.py --platform`, then update `pools[].filter` and `constraints.tiktok_forbidden_filters`.
+
+Platform exit-region limits (which exit countries each group must avoid, verified against official pages 2026-10-16) live in `references/platform-regions.md` / `platform-regions.yaml`; `check_invariants.py` enforces them (FAIL for AI/ChatGPT, WARN otherwise) and `select_nodes.py plan` / `doctor.py` check live exits. Prediction markets and exchanges are listed there for information only, with no routing.

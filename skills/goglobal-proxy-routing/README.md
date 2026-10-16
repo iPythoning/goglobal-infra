@@ -4,6 +4,7 @@
 
 ## 它解决什么
 - **Claude / LinkedIn / 支付** 只从你自己的**同一个美国静态住宅 IP** 出去（HK 中转服务端链 或 美国 VPS 前置链），任何可选项都不能落到别的 IP —— `check_invariants.py` 自动检查。
+- **各平台的出口地区**（哪些地区 Claude / ChatGPT / TikTok 等拒绝服务或被当地封锁）见 `references/platform-regions.md`，`check_invariants.py` 自动检查；预测市场 / 交易所只列名单供参考，不做分流，请遵守平台条款和当地法律。
 - **ChatGPT** 走自建美国 VPS 固定 IPv4；机场只作备用且不含香港；拒绝 QUIC，治“一直 reconnecting”。附**一键修复** `chatgpt_reconnect.py`（`.sh` 为薄包装）。
 - **LinkedIn** 强制美国住宅，防止被跳到 linkedin.cn。
 - **按平台服务地区分流**：TikTok 永不走香港（实测部分日本/新加坡 IP 被 TikTok 识别成巴西/阿联酋，也排除）；Netflix 默认台湾；Telegram 新加坡；Meta/X/Amazon/Spotify 固定美国一个出口；YouTube/GitHub 走亚洲最快。

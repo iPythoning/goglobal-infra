@@ -15,6 +15,8 @@
     and cannot reach url-test/fallback/load-balance/provider/DIRECT (allow_backup => WARN).
  8. TUN: enabled with dns-hijack any:53 (FAIL if enabled without it; WARN if off).
  7. Pools (url-test/fallback) not referenced by rules directly and not hidden => WARN (UI clutter).
+ 9. Platform regions (references/platform-regions.yaml): a pool filter or node name reachable from a group that maps
+    to an exit country the group's platforms refuse/block => FAIL for AI/ChatGPT groups, WARN for the others.
 Usage: check_invariants.py PROFILE VALUES_ENV [--answers answers.yaml] [--catalog CATALOG]
 """
 import argparse, os, re, sys
@@ -25,6 +27,7 @@ except ImportError:
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from render_profile import load_env
 import names as N
+import platform_regions as PR
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -149,6 +152,10 @@ def main():
                 elif kinds & {"AUTO", "PROVIDER", "DIRECT", "MISSING"}:
                     msg = f"AI {svc['id']}: {h} -> '{allowed}' can reach {sorted(kinds & {'AUTO','PROVIDER','DIRECT','MISSING'})}"
                     (warns if svc.get("allow_backup") and "DIRECT" not in kinds else fails).append(msg)
+
+    known = relays | {n for n, p in proxies.items() if p.get("type") in ("socks5", "http") and str(p.get("server")) == str(res_host)} \
+        | {c["name"] for c in (ans.get("residential") or {}).get("chains") or []}
+    pf, pw = PR.check(groups, G, known_exits=known); fails += pf; warns += pw
 
     targets = {target(r) for r in rules}
     for n, g in groups.items():

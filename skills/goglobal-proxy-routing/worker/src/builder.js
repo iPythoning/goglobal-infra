@@ -263,6 +263,55 @@ function reachAll(groups, name, path = [], acc = new Set()) {
   if (path.includes(name) || !groups[name]) return acc;
   acc.add(name); for (const m of groups[name].proxies || []) reachAll(groups, m, [...path, name], acc); return acc;
 }
+// Platform / exit-region check (mirror of scripts/platform_regions.py; table = references/platform-regions.yaml).
+const PR_EXIT = /([^\s·|/\\→>]*?)\s*(?:出口|落地)/;
+const PR_ENTRY = /[^\s·|/\\→>]*?(?:中转|入口|转发)|\b(?:relay|via|entry)\b[^\s·|]*/gi;
+const prEsc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+export function prCountries(text, R, node = false) {
+  if (!text) return new Set();
+  let s = String(text);
+  if (node) { const m = PR_EXIT.exec(s); s = m && m[1] ? m[1] : s.replace(PR_ENTRY, " "); }
+  s = s.toLowerCase(); const found = new Set();
+  for (const [cc, t] of Object.entries(R.country_tokens || {})) {
+    const names = (t.names || []).map((n) => String(n).toLowerCase()); const codes = (t.codes || []).map((c) => String(c).toLowerCase());
+    const rx = codes.length ? new RegExp("(?<![a-z])(" + codes.map(prEsc).join("|") + ")(?![a-z])") : null;
+    if (names.some((n) => s.includes(n)) || (rx && rx.test(s))) found.add(cc);
+  }
+  return found;
+}
+export function prDisallow(key, R) {
+  const g = (R.groups || {})[key] || {};
+  return [new Set([...(R.baseline_disallow || []), ...(g.disallow || [])]), g.severity || "warn"];
+}
+export function platformRegionsCheck(groups, G, R, known = new Set()) {
+  const fails = [], warns = [], seen = new Set();
+  const SPEC = new Set(["DIRECT", "REJECT", "REJECT-DROP", "PASS"]);
+  const reachP = (name, path = [], acc = new Set()) => { if (path.includes(name) || !groups[name]) return acc; acc.add(name); for (const m of groups[name].proxies || []) reachP(m, [...path, name], acc); return acc; };
+  const leaves = (name, path = [], acc = new Set()) => {
+    if (path.includes(name)) return acc;
+    if (groups[name]) { for (const m of groups[name].proxies || []) leaves(m, [...path, name], acc); } else if (!SPEC.has(name)) acc.add(name);
+    return acc;
+  };
+  for (const key of Object.keys(R.groups || {})) {
+    const top = G[key]; if (!top || !groups[top]) continue;
+    const [bad, sev] = prDisallow(key, R); const sink = sev === "fail" ? fails : warns;
+    for (const gname of [...reachP(top)].sort()) {
+      const g = groups[gname]; if (!(g.use && g.use.length)) continue;
+      if (!g.filter) { if (sev === "fail") sink.push(`platform-regions: '${top}' can reach unfiltered airport pool '${gname}' (may exit in ${[...bad].sort().join("/")})`); continue; }
+      const ex = prCountries(g.exclude || "", R);
+      const hit = [...prCountries(g.filter, R)].filter((c) => !ex.has(c) && bad.has(c)).sort();
+      if (!hit.length || seen.has(gname + "|" + hit.join())) continue;
+      seen.add(gname + "|" + hit.join());
+      sink.push(`platform-regions: '${top}' can reach pool '${gname}' that exits in ${hit.join("/")} — refused/blocked there (references/platform-regions.md)`);
+    }
+    for (const n of [...leaves(top)].sort()) {
+      if (known.has(n)) continue;
+      const hit = [...prCountries(n, R, true)].filter((c) => bad.has(c)).sort();
+      if (hit.length) sink.push(`platform-regions: '${top}' option '${n}' looks like a ${hit.join("/")} exit — refused/blocked there (references/platform-regions.md)`);
+    }
+  }
+  return [fails, warns];
+}
 export function checkInvariants(model, a, vals, bundle = BUNDLE) {
   const fails = [], warns = [];
   const G = a.group_names || {}; const RES = G.residential; let CHAT = G.chatgpt; const BACKUP = G.chatgpt_backup;
@@ -331,6 +380,11 @@ export function checkInvariants(model, a, vals, bundle = BUNDLE) {
     const f = String(g.filter || "");
     if (!f) fails.push(`TikTok can reach '${gname}' (unfiltered airport pool)`);
     for (const tok of forbidden) if (f.includes(tok) || gname.includes(tok)) fails.push(`TikTok can reach '${gname}' (filter '${f}' contains forbidden '${tok}')`);
+  }
+  if (bundle.regions) {
+    const known = new Set([...relays, ...(((a.residential || {}).chains) || []).map((c) => c.name),
+      ...model.proxies.filter((p) => (p.type === "socks5" || p.type === "http") && String(vals[p.env + "_HOST"]) === String(resHost)).map((p) => p.name)]);
+    const [pf, pw] = platformRegionsCheck(groups, G, bundle.regions, known); fails.push(...pf); warns.push(...pw);
   }
   if (hasRes && bundle.catalog) {
     const ded = { openai: CHAT };

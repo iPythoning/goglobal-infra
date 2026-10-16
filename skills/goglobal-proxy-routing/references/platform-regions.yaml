@@ -1,0 +1,180 @@
+# Platform / exit-region table (machine-readable). Human version: references/platform-regions.md
+# Used by scripts/platform_regions.py → check_invariants.py (validate.py), select_nodes.py, doctor.py.
+# Every entry was checked against the platform's own page on `checked` (sources below). Lists change: re-check
+# before relying on them, and treat the platform's page as authoritative.
+#
+# Semantics: groups.<group_names key>.disallow = exit countries (ISO 3166-1 alpha-2) where the platforms routed
+# through that group refuse service (or the exit country itself blocks them). A pool/node of such a group whose
+# filter/name maps to one of these countries is reported:
+#   severity fail → check_invariants FAIL (account-risk: AI / ChatGPT)
+#   severity warn → WARN (works badly / locally blocked; your call)
+# Country detection is by node/pool NAME (country_tokens). A name says where the airport claims the node is; the
+# platform sees the real exit IP. Verify with node_probe.py --platform / acceptance.py. Measured mismatches go to
+# answers constraints.tiktok_forbidden_filters (e.g. 日本一区 seen as BR, 新加坡一区 as AE).
+#
+# The existing hard rules are NOT relaxed by this file: every AI service only via the US static residential
+# group (check_invariants rule 1/6), no airports in residential / AI / ChatGPT groups, ChatGPT backup excludes 香港.
+version: 1
+checked: "2026-10-16"
+
+baseline_disallow: [CN]   # every proxy group: exiting in mainland China defeats the purpose (GFW + CN DNS)
+
+groups:
+  residential:            # 🏠 美国住宅 — Claude, Gemini, every AI in ai-services.yaml, LinkedIn, payments
+    severity: fail
+    platforms: [anthropic, openai, gemini]
+    # union of the regions missing from the Anthropic / OpenAI / Gemini supported lists that an airport could plausibly offer
+    disallow: [CN, HK, MO, RU, BY, IR, KP, CU, SY, VE, AF, MM, YE]
+  chatgpt:                # 🤖 ChatGPT
+    severity: fail
+    platforms: [openai]
+    disallow: [CN, HK, MO, RU, BY, IR, KP, CU, SY, VE]
+  chatgpt_backup:         # 🛟 ChatGPT·机场备用
+    severity: fail
+    platforms: [openai]
+    disallow: [CN, HK, MO, RU, BY, IR, KP, CU, SY, VE]
+  google:                 # 🔍 Google — shares the Google identity with Gemini
+    severity: warn
+    platforms: [gemini]
+    disallow: [CN, RU, BY, IR, KP, CU, SY]
+  social:                 # 🌐 社媒电商 — TikTok/CapCut, Meta (FB/IG/WhatsApp/Threads), X, Amazon
+    severity: warn
+    platforms: [tiktok, meta_social, x]
+    disallow: [CN, HK, IN, RU, IR]
+  telecom:                # ✈️ 通讯 — Telegram, Discord, Line (+ WhatsApp calls ride social)
+    severity: warn
+    platforms: [telegram, discord, voip]
+    disallow: [CN, IR, RU, TR, AE, QA]
+  media: {severity: warn, platforms: [], disallow: [CN]}
+  dev: {severity: warn, platforms: [], disallow: [CN]}
+
+# Name tokens → country. CJK / flag / full names match as substrings (case-insensitive); `codes` match only as a
+# whole word (so AWSJP is not JP). Kept conservative: ambiguous codes (in, it, de…) are not used.
+country_tokens:
+  CN: {names: [回国, 🇨🇳, mainland china], codes: [chn]}   # not 大陆/CN: 大陆中转 / CN2 GIA name the ENTRY line, not the exit
+  HK: {names: [香港, 🇭🇰, hong kong, hongkong], codes: [hk, hkg]}
+  MO: {names: [澳门, 🇲🇴, macau, macao], codes: [mo]}
+  TW: {names: [台湾, 🇹🇼, taiwan, taipei, 台北], codes: [tw, twn]}
+  JP: {names: [日本, 🇯🇵, japan, tokyo, osaka, 东京, 大阪], codes: [jp, jpn]}
+  SG: {names: [新加坡, 🇸🇬, singapore, 狮城], codes: [sg, sgp]}
+  KR: {names: [韩国, 🇰🇷, korea, seoul, 首尔], codes: [kr, kor]}
+  US: {names: [美国, 🇺🇸, united states, los angeles, san jose, silicon valley, seattle, new york, chicago, dallas, miami, ashburn, 洛杉矶, 圣何塞, 硅谷, 西雅图, 纽约, 芝加哥, 达拉斯], codes: [us, usa]}
+  GB: {names: [英国, 🇬🇧, united kingdom, britain, london, 伦敦], codes: [uk, gbr]}
+  IN: {names: [印度, 🇮🇳, india, mumbai, 孟买], codes: [ind]}
+  RU: {names: [俄罗斯, 🇷🇺, russia, moscow, 莫斯科], codes: [ru, rus]}
+  BY: {names: [白俄, 🇧🇾, belarus], codes: [blr]}
+  IR: {names: [伊朗, 🇮🇷, iran], codes: [irn]}
+  KP: {names: [朝鲜, 🇰🇵, north korea], codes: [prk]}
+  CU: {names: [古巴, 🇨🇺, cuba], codes: [cub]}
+  SY: {names: [叙利亚, 🇸🇾, syria], codes: [syr]}
+  VE: {names: [委内瑞拉, 🇻🇪, venezuela], codes: [ven]}
+  AF: {names: [阿富汗, 🇦🇫, afghanistan], codes: [afg]}
+  MM: {names: [缅甸, 🇲🇲, myanmar], codes: [mmr]}
+  YE: {names: [也门, 🇾🇪, yemen], codes: [yem]}
+  TR: {names: [土耳其, 🇹🇷, turkey, türkiye, istanbul, 伊斯坦布尔], codes: [tr, tur]}
+  AE: {names: [阿联酋, 迪拜, 🇦🇪, united arab emirates, dubai], codes: [uae]}
+  QA: {names: [卡塔尔, 🇶🇦, qatar, doha], codes: [qat]}
+
+platforms:
+  anthropic:
+    name: Claude / Anthropic (claude.ai, Claude Code, API)
+    model: allowlist        # anything not on the list is unsupported
+    not_supported_examples: [CN, HK, MO, RU, BY, IR, KP, CU, SY, VE, AF, MM, YE]
+    note: Ukraine supported except Crimea, Donetsk, Kherson, Luhansk, Zaporizhzhia. All of Central Asia (KZ KG TJ TM UZ) is supported. Also applies to entities majority-owned from unsupported regions.
+    source: https://www.anthropic.com/supported-countries
+    checked: "2026-10-16"
+  openai:
+    name: ChatGPT / OpenAI
+    model: allowlist
+    not_supported_examples: [CN, HK, MO, RU, BY, IR, KP, CU, SY, VE]
+    note: AF, MM, YE are on OpenAI's list (unlike Anthropic). Ukraine "with certain exceptions".
+    source: https://help.openai.com/en/articles/7947663-chatgpt-supported-countries
+    checked: "2026-10-16"
+  gemini:
+    name: Gemini web app
+    model: allowlist
+    not_supported_examples: [CN, RU, BY, IR, KP, CU, SY]
+    note: Hong Kong and Macau ARE listed (2026-10-16); mainland China only for Workspace. The skill still keeps Gemini on the US residential line (mixed exits break Gemini).
+    source: https://support.google.com/gemini/answer/13575153?hl=en
+    checked: "2026-10-16"
+  meta_ai_api:
+    name: Meta Model API (developer)
+    model: denylist
+    restricted: [AF, BY, KH, CN, HK, MO, CU, ER, ET, HT, IR, IQ, LY, MM, NI, KP, PK, RU, SO, SY, VE, EH, UA-43, UA-14, UA-09]
+    note: Consumer Meta AI has no official country list ("not yet available everywhere").
+    source: https://dev.meta.ai/legal/geographic-use-policy
+    checked: "2026-10-16"
+  tiktok:
+    name: TikTok
+    unavailable: [HK, IN, CN]
+    note: India ban since 2020-06-29 under IT Act 69A, still in force; TikTok left Hong Kong in July 2020; mainland China uses Douyin.
+    source: https://techcrunch.com/2025/08/22/tiktok-denies-india-comeback-after-reports-of-website-going-live/
+    checked: "2026-10-16"
+  meta_social:
+    name: Facebook / Instagram / WhatsApp (local blocks)
+    locally_blocked: [CN, RU, IR]
+    note: Russia blocked FB/IG in 2022 and WhatsApp in Feb 2026.
+    source: https://www.reuters.com/technology/russia-blocks-metas-whatsapp-messaging-service-ft-reports-2026-02-12/
+    checked: "2026-10-16"
+  x:
+    name: X (Twitter) (local blocks)
+    locally_blocked: [CN, RU, IR]
+    note: Russia blocked X on 2022-03-04 (widely reported; secondary confirmation only in this pass).
+    verified: secondary
+    source: https://www.reuters.com/technology/russia-blocks-metas-whatsapp-messaging-service-ft-reports-2026-02-12/
+    checked: "2026-10-16"
+  telegram:
+    name: Telegram (local blocks)
+    locally_blocked: [CN, IR]
+    note: Vietnam blocked it 2025-05-25 and lifted the block 2025-07-10 (accessible again).
+    source: https://explorer.ooni.org/findings/2025-vietnam-blocked-telegram
+    checked: "2026-10-16"
+  discord:
+    name: Discord (local blocks)
+    locally_blocked: [CN, RU, TR]
+    note: Turkey (court order, 2024-10) and Russia (Roskomnadzor, 2024-10-08) still blocked in 2026.
+    source: https://www.reuters.com/technology/turkey-blocks-instant-messaging-platform-discord-2024-10-09/
+    checked: "2026-10-16"
+  voip:
+    name: WhatsApp / FaceTime / Signal voice & video calls
+    calls_restricted: [AE, QA]
+    calls_patchy: [OM, SA, EG, JO]
+    note: UAE (TDRA licensing rule) blocks WhatsApp calls nationwide; messaging works. Qatar restricted/intermittent. Oman, Saudi Arabia, Egypt, Jordan vary by network/time — not a fixed rule.
+    source: https://www.reuters.com/sustainability/society-equity/which-countries-have-blocked-whatsapp-2025-08-14/
+    checked: "2026-10-16"
+
+# INFORMATIONAL ONLY — no routing group is generated from this section and none may be (a test enforces it).
+# Prediction markets / exchanges restrict these jurisdictions for legal and sanctions reasons. Follow the platform's
+# terms and your local law; their terms forbid using a VPN/proxy to change your apparent location, and accounts can
+# be closed and positions liquidated. This Skill does not provide routing to get around geo-restrictions or sanctions.
+informational:
+  polymarket:
+    name: Polymarket
+    block_completely: [IR, SY, CU, KP, UA-43, UA-14, UA-09]
+    close_only_frontend_and_api: [AU, BY, BE, BI, BR, CA-BC, CA-ON, CA-AB, CA-QC, CF, CD, ET, FR, DE, IQ, IT, LB, LY, MM, NZ, NI, KP, PL, RU, SG, SO, SK, SS, SD, TW, TH, GB, US, UM, VE, YE, ZW]
+    close_only_frontend: [IE, JP, "MT (sports only)", NL, KR]
+    source: https://docs.polymarket.com/polymarket-learn/FAQ/geoblocking
+    checked: "2026-10-16"
+  binance:
+    name: Binance (binance.com)
+    restricted: [US, CA, NL, CU, KP, IR, UA-43, UA-14, UA-09]
+    note: US includes US citizens abroad. List of Prohibited Countries updated 2026-01-05; terms forbid VPN circumvention. Official page blocks automated fetch; confirmed via two independent secondary readings of it.
+    verified: secondary
+    source: https://www.binance.com/en/terms
+    checked: "2026-10-16"
+  okx:
+    name: OKX (global)
+    restricted: [AF, CA, CU, HK, IR, IN, JP, MY, NP, KP, SY, UA-43, UA-14, UA-09, UZ, "US (parts + all territories)"]
+    partial: "AU, BS, BR, ER, RU, KR, GB — specific products only"
+    source: https://www.okx.com/help/risk-compliance-disclosure
+    checked: "2026-10-16"
+  bybit:
+    name: Bybit (global)
+    restricted: [US, CN, HK, SG, CA, KP, CU, IR, UZ, SD, SY, "UA occupied regions", "Dubai (BVAPO entity only)"]
+    source: https://www.bybit.com/en/help-center/article/Service-Restricted-Countries
+    checked: "2026-10-16"
+  coinbase:
+    name: Coinbase
+    restricted: ["OFAC-sanctioned jurisdictions (login refused)"]
+    source: https://help.coinbase.com/en/coinbase/managing-my-account/other/prohibited-regions
+    checked: "2026-10-16"

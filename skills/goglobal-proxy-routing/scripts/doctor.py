@@ -12,6 +12,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import netkit  # noqa: E402
+import platform_regions as PR  # noqa: E402
 
 PROXY_ENV = ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy")
 
@@ -93,12 +94,13 @@ def run(a, env=os.environ, fetch=netkit.fetch, out=print):
     t = _trace(fetch, url="https://chatgpt.com/cdn-cgi/trace", proxy=P); r.info(f"ip={t.get('ip')} loc={t.get('loc')}")
     exp = env.get("CHATGPT_EXPECTED_IP")
     if exp and t: r.ok("expected") if t.get("ip") == exp else r.bad("unexpected ChatGPT exit")
-    if t.get("loc") in ("HK", "CN", "MO"): r.bad(f"ChatGPT exits in {t.get('loc')} (unsupported region)")
-    r.head("E. TikTok (must not be HK; region should match your account)")
+    if t.get("loc") in PR.disallow("chatgpt")[0]: r.bad(f"ChatGPT exits in {t.get('loc')} (not on OpenAI's supported list — references/platform-regions.md)")
+    r.head("E. TikTok (must not be HK/IN/CN; region should match your account)")
     st, _, body, _ = C("https://www.tiktok.com/explore")
     if "discontinued operating TikTok in Hong Kong" in body: r.bad("TikTok exiting via Hong Kong")
     else:
         m = re.search(r'"region":"([A-Z]{2})"', body); r.info(f"region={m.group(1) if m else '?'} (status {st})")
+        if m and m.group(1) in PR.disallow("social")[0]: r.warn(f"TikTok sees region {m.group(1)} — unavailable/blocked there (references/platform-regions.md)")
     r.head("F. Netflix region")
     st, h, _, _ = C("https://www.netflix.com/title/70143836", follow=False)
     r.info(f"{st} {h.get('Location', '')}  (301 to /xx/ = region xx, 200 = US, 404 = not unlocked)")

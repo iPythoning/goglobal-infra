@@ -1,7 +1,8 @@
 # Work status
 
-- 2026-10-16: PR #1 merged to `main` (`9aa1998`). README Pain→Feature→Advantage→Case→Benefit→Value→Apply + zh-CN/zh-TW/en/ru/fa/ar/vi; IPPure case image in `docs/assets/cases/`. Skill P2 on main; flclash untouched.
-- Next: owner-approved Release tag `goglobal-proxy-routing-v2026.10.16` + tarball assets if requested; optional site rebuild.
+- 2026-10-16 P2.1: branch `feat/goglobal-proxy-routing-skill` — platform-regions table (md/yaml + platform_regions.py); archive SHA `eea50ec9…f2aa9`; unittest 128 OK (1 skipped); secretscan 0 HIT; flclash untouched. PR open, unmerged; Release still deferred.
+- Next: owner review of P2.1 PR; then Release tag only after merge + owner OK.
+- 2026-10-16: PR #1 merged to `main` (`9aa1998`). README multilingual hub + IPPure case; Skill P2 on main.
 - 2026-10-16: earlier commit added skill alongside flclash (wizard/modules/worker); README index rows.
 - Scope: GoGlobal Infra content navigation / SEO site; first topic is bilingual FlClash AI routing, DNS privacy and a portable Skill, with shop.paibao.ai links.
 - 2026-10-03 beginner edition: rewrote both tutorials for first-time users: download/install, literal node/provider concepts, subscription import, client operations, YAML edits and five copyable Skill conversation rounds.
