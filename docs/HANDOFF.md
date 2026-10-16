@@ -1,5 +1,12 @@
 # Work status
 
+- 2026-10-16: user explicitly replaced the earlier preserve-old-skill requirement: goglobal-proxy-routing is now the sole maintained Skill. Removed the old Skill directory and updated README, guide sources, generated navigation and social drafts; no social publishing performed.
+- New helpers remain unchanged from the supplied bundle. Four synthetic tests pass with existing ResourceWarnings; Skill secretscan has zero HIT; three-page site rebuild passes. No real network/core/profile changes were run.
+- Historical observations are in docs/network-case-history.md, explicitly not acceptance evidence for the new policy. Existing article URLs remain for inbound-link continuity but render the current guide.
+- Scope follows the user's current replacement request. PR remains unmerged and draft; helper review concerns (probe ownership, value quoting, output privacy and overstrong claims in supplied references) remain unresolved, so this is not a stable-release claim.
+- Next: review the consolidated PR, resolve helper concerns before live use, then obtain the separately required merge authorization.
+
+
 - Scope: GoGlobal Infra content navigation / SEO site; first topic is bilingual FlClash AI routing, DNS privacy and a portable Skill, with shop.paibao.ai links.
 - 2026-10-03 beginner edition: rewrote both tutorials for first-time users: download/install, literal node/provider concepts, subscription import, client operations, YAML edits and five copyable Skill conversation rounds.
 - Kept the former guides and existing public case additions in docs/advanced-routing.{zh-CN,en}.md; retained the three-page site URLs, original routing policy and flclash-ai-privacy installation name. No helper code or live client/core/network setting changed.

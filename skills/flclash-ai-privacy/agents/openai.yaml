@@ -1,4 +1,0 @@
-interface:
-  display_name: "Clash Family AI Routing & Privacy"
-  short_description: "Adapt AI routing to Clash, Premium and Mihomo cores"
-  default_prompt: "Use $flclash-ai-privacy to identify my Clash-family client and core, then prepare a compatible AI routing and privacy plan."
