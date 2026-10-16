@@ -7,11 +7,13 @@
  2. Claude/Anthropic, LinkedIn and payment rules target the residential group; LinkedIn/Claude before CN/MATCH.
  3. DNS: DoH routed via an existing group (#group), nameserver-policy only cn/private, no fallback,
     respect-rules true, ipv6 false.
- 4. ChatGPT airport backup excludes 香港. Every group a TikTok rule can reach must be filtered and must not contain
+ 4. ChatGPT airport backup excludes 香港; no group reachable from the residential/ChatGPT groups uses an airport marked
+    shared: true (free/public subscriptions). Every group a TikTok rule can reach must be filtered and must not contain
     constraints.tiktok_forbidden_filters (default 香港).
  5. QUIC (UDP 443) reject rules exist for OpenAI and Claude.
  6. AI catalog: every probe host of every AI service first-matches the residential group (or its dedicated group)
     and cannot reach url-test/fallback/load-balance/provider/DIRECT (allow_backup => WARN).
+ 8. TUN: enabled with dns-hijack any:53 (FAIL if enabled without it; WARN if off).
  7. Pools (url-test/fallback) not referenced by rules directly and not hidden => WARN (UI clutter).
 Usage: check_invariants.py PROFILE VALUES_ENV [--answers answers.yaml] [--catalog CATALOG]
 """
@@ -37,10 +39,12 @@ def main():
     res_host = env.get("RESIDENTIAL_SOCKS5_HOST")
     relays = {x.strip() for x in env.get("RESIDENTIAL_RELAY_NODES", "").split(",") if x.strip()}
     relays |= {n["name"] for n in ans.get("nodes", []) if n.get("role") == "residential_relay"}
-    d = yaml.safe_load(open(a.profile, encoding="utf-8"))
-    proxies = {p["name"]: p for p in d.get("proxies", [])}
-    groups = {g["name"]: g for g in d.get("proxy-groups", [])}
-    rules = d.get("rules", [])
+    with open(a.profile, encoding="utf-8") as fh:
+        d = yaml.safe_load(fh) or {}
+    # airports-only profiles have `proxies:` empty (None) — treat every missing section as empty
+    proxies = {p["name"]: p for p in (d.get("proxies") or [])}
+    groups = {g["name"]: g for g in (d.get("proxy-groups") or [])}
+    rules = d.get("rules") or []
     has_res = RES in groups
     if not has_res: warns.append(f"residential group '{RES}' not in profile (ai module off?) — AI/LinkedIn/payment hard rules not enforced")
     if CHAT not in groups: CHAT = RES  # chatgpt module off: OpenAI rides the residential group
@@ -82,9 +86,9 @@ def main():
         st = next((i for i, r in enumerate(rules) if r.startswith("RULE-SET,rg-stripe,")), None)
         if oa is not None and (st is None or st > oa): fails.append("RULE-SET,rg-stripe must come before RULE-SET,openai (the OpenAI list contains stripe.com)")
 
-    dns = d.get("dns", {})
+    dns = d.get("dns") or {}
     if "fallback" in dns: fails.append("dns.fallback present (leaks foreign names to fallback resolvers)")
-    for ns in dns.get("nameserver", []):
+    for ns in dns.get("nameserver") or []:
         m = re.match(r"(https|tls|quic)://[^#]+#(.+)$", str(ns))
         if not m: fails.append(f"dns.nameserver '{ns}' is not DoH/DoT routed via a group (#group)")
         elif m.group(2) not in groups: fails.append(f"dns.nameserver group '{m.group(2)}' not found")
@@ -93,7 +97,24 @@ def main():
         if not set(str(k).split(",")) <= {"geosite:cn", "private", "geosite:private"}: warns.append(f"nameserver-policy key '{k}' — confirm domestic-only")
     if not dns.get("respect-rules"): fails.append("dns.respect-rules must be true")
     if dns.get("ipv6") is not False: warns.append("dns.ipv6 not false")
+    tun = d.get("tun") or {}
+    if not tun.get("enable"):
+        warns.append("tun.enable is not true — turn TUN on in the client (System Proxy alone lets apps that ignore proxy settings, e.g. CLI tools, bypass the rules)")
+    else:
+        hij = [str(x) for x in (tun.get("dns-hijack") or [])]
+        if not any(h.endswith("any:53") for h in hij): fails.append("tun enabled without dns-hijack any:53 (system DNS would leak around the rules)")
+        if not tun.get("auto-route"): warns.append("tun.auto-route is not true")
 
+    shared = {x["name"] for x in ans.get("airports", []) if x.get("shared")}
+    def reach_all(name, path=()):
+        if name in path or name not in groups: return set()
+        acc = {name}
+        for m in groups[name].get("proxies", []): acc |= reach_all(m, path + (name,))
+        return acc
+    for top in (RES, CHAT):
+        for gname in (reach_all(top) if top else ()):
+            bad = [p for p in groups[gname].get("use", []) if p in shared]
+            if bad: fails.append(f"'{gname}' (reachable from '{top}') uses shared/free airport {', '.join(bad)}")
     ob = groups.get(BACKUP)
     if ob and "香港" not in str(ob.get("exclude-filter", "")): fails.append(f"{BACKUP} does not exclude 香港")
     tt_targets = {target(r) for r in rules if r.startswith("RULE-SET,rg-tiktok,") or re.match(r"DOMAIN-SUFFIX,(tiktok\.com|tiktokv\.com|capcut\.com),", r)}
@@ -115,7 +136,8 @@ def main():
 
     if has_res and a.catalog and os.path.exists(a.catalog):
         from routing_sim import first_match, resolve, probes_for
-        cat = yaml.safe_load(open(a.catalog, encoding="utf-8"))
+        with open(a.catalog, encoding="utf-8") as fh:
+            cat = yaml.safe_load(fh)
         ded = {"openai": CHAT}
         for svc in cat["services"]:
             ex = svc["exit"]; allowed = RES if ex == "residential" else ded.get(ex.split(":", 1)[1])

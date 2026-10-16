@@ -9,7 +9,7 @@
 // version ids are timestamps so concurrent or quick successive saves never overwrite each other.
 // Secrets (subscription URLs, node credentials) are AES-GCM encrypted with the ENC_KEY Worker secret.
 // Worker secrets: ENC_KEY (base64 32 bytes), SESSION_KEY (random string).
-import { renderProfile, build, BuildError } from "./builder.js";
+import { renderProfile, build, BuildError, REGIONS } from "./builder.js";
 import { BUNDLE } from "./bundle.js";
 
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -152,7 +152,7 @@ async function authAdmin(req, env, tid, tok) {
 
 async function admin(req, env, ctx, tid, tok, rest) {
   const base = `/admin/${tok}`;
-  if (rest === "" || rest === "/") return new Response(ADMIN_HTML.replaceAll("__BASE__", base), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "content-security-policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'" } });
+  if (rest === "" || rest === "/") return new Response(ADMIN_HTML.replaceAll("__BASE__", base).replace("__REGION_OPTS__", ["auto", ...Object.keys(REGIONS)].map((r) => `<option>${r}</option>`).join("")), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "content-security-policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'" } });
   if (rest === "/login" && req.method === "POST") {
     const ip = req.headers.get("cf-connecting-ip") || "0";
     if (await locked(env, tid, ip)) return J({ error: "too many attempts, wait 15 minutes" }, 429);
@@ -192,6 +192,22 @@ async function admin(req, env, ctx, tid, tok, rest) {
     const n = await saveState(env, tid, answers, secrets, body.note || "save");
     return J({ ok: true, saved: true, version: n, report: out.report });
   }
+  const regionOk = (r) => r === undefined || r === "" || r === "auto" || Object.prototype.hasOwnProperty.call(REGIONS, r);
+  if (p === "/subscriptions" && req.method === "GET") return J({ regions: ["auto", ...Object.keys(REGIONS)], airports: (st?.answers?.airports || []).map((x) => ({ name: x.name, region: x.region || "auto", shared: !!x.shared, prefix: x.prefix || "", user_agent: x.user_agent || "", interval: x.interval ?? 86400 })) });
+  if (p === "/subscriptions" && req.method === "PATCH") { // edit region / shared / prefix / UA of an existing airport (URL stays in secrets)
+    const name = String(body.name || "").trim();
+    const answers = structuredClone(st.answers), secrets = { ...st.secrets };
+    const ap = (answers.airports || []).find((x) => x.name === name);
+    if (!ap) return J({ error: "no such airport" }, 404);
+    if ("region" in body) { if (!regionOk(body.region)) return J({ error: "bad region" }, 400); if (!body.region || body.region === "auto") delete ap.region; else ap.region = body.region; }
+    if ("shared" in body) { if (body.shared) ap.shared = true; else delete ap.shared; }
+    if ("prefix" in body) { const v = String(body.prefix || ""); if (v) ap.prefix = v; else delete ap.prefix; }
+    if ("user_agent" in body) { const v = String(body.user_agent || "").trim(); if (v) ap.user_agent = v; else delete ap.user_agent; }
+    const out = tryRender(answers, secrets);
+    if (!out.report.ok) return J({ ok: false, report: out.report }, 422);
+    const n = await saveState(env, tid, answers, secrets, String(body.note || `edit subscription ${name}`));
+    return J({ ok: true, version: n });
+  }
   if (p === "/subscriptions" && req.method === "POST") { // convenience: add an airport subscription
     const name = String(body.name || "").trim(), url = String(body.url || "").trim();
     if (!name || !/^https?:\/\//.test(url)) return J({ error: "name and http(s) url required" }, 400);
@@ -200,6 +216,8 @@ async function admin(req, env, ctx, tid, tok, rest) {
     let i = 0, env_; do { env_ = "AIRPORT_" + String.fromCharCode(65 + i) + "_SUB_URL"; i++; } while (env_ in secrets);
     const apObj = { name, env: env_, path: `./providers/${env_.toLowerCase()}.yaml`, interval: body.interval || 86400 };
     if (body.prefix) apObj.prefix = body.prefix; if (body.user_agent) apObj.user_agent = body.user_agent; if (body.download_via) apObj.download_via = body.download_via;
+    if (!regionOk(body.region)) return J({ error: "bad region" }, 400);
+    if (body.region && body.region !== "auto") apObj.region = body.region; if (body.shared) apObj.shared = true;
     answers.airports = [...(answers.airports || []), apObj]; secrets[env_] = url;
     const out = tryRender(answers, secrets);
     if (!out.report.ok) return J({ ok: false, report: out.report }, 422);
@@ -248,7 +266,9 @@ input{padding:5px;margin:2px}table{border-collapse:collapse;width:100%}td,th{bor
 <section id="login"><h3>登录</h3><input id="pw" type="password" placeholder="管理密码" autocomplete="current-password"><button class="p" onclick="login()">登录</button> <span id="lmsg"></span></section>
 <div id="app" class="hide">
 <section><b>当前版本</b> <span id="ver"></span> <button onclick="load()">刷新</button> <button onclick="logout()">退出</button></section>
-<section><h3>添加机场订阅</h3><input id="sname" placeholder="名称（如 机场C）"><input id="surl" placeholder="订阅 URL" size="60"><input id="sprefix" placeholder="节点前缀（可选，如 C|）"><input id="sua" placeholder="User-Agent（可选）"><button class="p" onclick="addSub()">添加并保存</button> <span id="smsg"></span></section>
+<section><h3>添加机场订阅</h3><input id="sname" placeholder="名称（如 机场C）"><input id="surl" placeholder="订阅 URL" size="60"><input id="sprefix" placeholder="节点前缀（可选，如 C|）"><input id="sua" placeholder="User-Agent（可选）"> 地区 <select id="sregion">__REGION_OPTS__</select> <label><input type="checkbox" id="sshared"> 免费/公共订阅（不用于 ChatGPT 备用）</label> <button class="p" onclick="addSub()">添加并保存</button> <span id="smsg"></span>
+<div style="color:#6b7280;font-size:12px">地区 auto = 按节点名识别（中文 / 🇸🇬 旗帜 / Singapore / SG01 都认）；节点名里没写地区时选具体地区，整份订阅的节点都归入该地区。</div>
+<h4>已有订阅</h4><table id="aps"></table></section>
 <section><h3>answers（JSON：modules 开关、group_names、categories 出口、pools、nodes、airports、custom_rules…）</h3><textarea id="answers" rows="22" spellcheck="false"></textarea></section>
 <section><h3>secrets（KEY=VALUE，每行一个；订阅 URL、节点 UUID/密码/公钥…）</h3><button onclick="tog()">显示/隐藏</button><textarea id="secrets" rows="10" spellcheck="false" class="hide"></textarea></section>
 <section><input id="note" placeholder="保存说明（可选）" size="40"><button onclick="act('validate')">校验</button><button onclick="act('preview')">预览 YAML</button><button class="p" onclick="save()">校验并保存（自动备份版本）</button><div id="report"></div><pre id="yaml" class="hide"></pre></section>
@@ -265,10 +285,13 @@ function rep(j){const r=j.report||{fails:[j.error||"error"],warns:[]};report.inn
 function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
 async function act(k){let b;try{b=body()}catch(e){return report.textContent=e.message}const [s,j]=await api("/"+k,"POST",b);rep(j);if(k==="preview"&&j.yaml){yaml.textContent=j.yaml;yaml.classList.remove("hide")}}
 async function save(){let b;try{b=body()}catch(e){return report.textContent=e.message}const [s,j]=await api("/state","PUT",b);rep(j);if(j.saved){report.innerHTML+='<p class="ok">已保存（'+new Date(j.version).toLocaleString()+'），订阅约 1 分钟内生效</p>';loadVers()}}
-async function addSub(){const [s,j]=await api("/subscriptions","POST",{name:sname.value,url:surl.value,prefix:sprefix.value||undefined,user_agent:sua.value||undefined});smsg.textContent=j.ok?("已添加 "+j.env+"（约 1 分钟内生效；刷新前请勿再保存旧内容）"):(j.error||JSON.stringify(j.report&&j.report.fails));if(j.ok){surl.value="";setTimeout(load,65000)}}
+async function addSub(){const [s,j]=await api("/subscriptions","POST",{name:sname.value,url:surl.value,prefix:sprefix.value||undefined,user_agent:sua.value||undefined,region:sregion.value,shared:sshared.checked||undefined});smsg.textContent=j.ok?("已添加 "+j.env+"（约 1 分钟内生效；刷新前请勿再保存旧内容）"):(j.error||JSON.stringify(j.report&&j.report.fails));if(j.ok){surl.value="";setTimeout(load,65000)}}
+let REG=[];
+async function loadAps(){const [s,j]=await api("/subscriptions");if(s!==200)return;REG=j.regions;aps.innerHTML="<tr><th>名称</th><th>地区</th><th>免费/公共</th><th>前缀</th><th></th></tr>"+j.airports.map((x,i)=>"<tr><td>"+esc(x.name)+"</td><td><select id='ar"+i+"'>"+REG.map(r=>"<option"+(r===x.region?" selected":"")+">"+r+"</option>").join("")+"</select></td><td><input type='checkbox' id='as"+i+"'"+(x.shared?" checked":"")+"></td><td><input id='ap"+i+"' size='8' value='"+esc(x.prefix).replace(/'/g,"&#39;")+"'></td><td><button onclick='saveAp("+i+")'>保存</button></td></tr>").join("");aps.dataset.names=JSON.stringify(j.airports.map(x=>x.name))}
+async function saveAp(i){const name=JSON.parse(aps.dataset.names)[i];const [s,j]=await api("/subscriptions","PATCH",{name,region:document.getElementById("ar"+i).value,shared:document.getElementById("as"+i).checked,prefix:document.getElementById("ap"+i).value});alert(j.ok?"已保存（约 1 分钟内生效）":(j.error||JSON.stringify(j.report&&j.report.fails)));if(j.ok)load()}
 async function rb(n){if(!confirm("回滚到 "+new Date(n).toLocaleString()+" 的版本？（会生成一个新版本）"))return;const [s,j]=await api("/rollback","POST",{version:n});alert(j.ok?"已回滚（约 1 分钟内生效）。1 分钟后点「刷新」再编辑。":(j.error||"失败"));loadVers()}
 async function load(){const [s,j]=await api("/state");if(s===401){document.getElementById("login").classList.remove("hide");app.classList.add("hide");return}ver.textContent=(j.at?new Date(j.at).toLocaleString():"未初始化")+" · "+(j.note||"");answers.value=JSON.stringify(j.answers,null,2);secrets.value=Object.entries(j.secrets).map(([k,v])=>k+"="+v).join("\\n");
-loadVers()}
+loadVers();loadAps()}
 async function loadVers(){const [s2,v]=await api("/versions");vers.innerHTML="<tr><th>时间</th><th>说明</th><th></th></tr>"+v.versions.map(x=>"<tr><td>"+esc(new Date(x.n).toLocaleString())+"</td><td>"+esc(x.note||"")+"</td><td>"+(x.n===v.current?"当前":'<button onclick="rb('+x.n+')">回滚</button>')+"</td></tr>").join("")}
 async function start(){const [s]=await api("/versions");if(s===200){document.getElementById("login").classList.add("hide");app.classList.remove("hide");load()}}
 start();

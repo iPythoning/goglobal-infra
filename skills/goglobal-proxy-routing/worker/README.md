@@ -18,7 +18,7 @@ Personal use first; everything is keyed by tenant id, so it can become multi-ten
 | anything else | `404 Not Found`, no hint. |
 
 API: `GET state` · `PUT state` `{answers?, secrets? | secrets_merge?, note?}` (validated + invariants, then saved as a new version) ·
-`POST validate` / `POST preview` `{answers?, secrets?}` · `GET render` · `POST subscriptions` `{name, url, prefix?, user_agent?, interval?, download_via?}` ·
+`POST validate` / `POST preview` `{answers?, secrets?}` · `GET render` · `POST subscriptions` `{name, url, prefix?, user_agent?, interval?, download_via?, region?, shared?}` · `GET subscriptions` (list airports + allowed regions) · `PATCH subscriptions` `{name, region?, shared?, prefix?, user_agent?}` (edit an existing airport; URL untouched) ·
 `GET versions` · `POST rollback` `{version}` · `GET example`.
 
 ## Storage (KV binding `CFG`)

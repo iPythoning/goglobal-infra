@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Opt-in daily health check (macOS launchd). `healthcheck.py install --confirm` writes this with real paths to
+     ~/Library/LaunchAgents/ and loads it; or copy by hand, replace the paths, then:
+     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.goglobal-proxy.health.plist -->
+<plist version="1.0">
+<dict>
+	<key>Label</key><string>com.goglobal-proxy.health</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/python3</string>
+		<string>/PATH/TO/skills/goglobal-proxy-routing/scripts/healthcheck.py</string>
+		<string>run</string>
+	</array>
+	<key>StartCalendarInterval</key><dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>30</integer></dict>
+	<key>StandardOutPath</key><string>/Users/YOU/.config/goglobal-proxy/reports/health-launchd.log</string>
+	<key>StandardErrorPath</key><string>/Users/YOU/.config/goglobal-proxy/reports/health-launchd.log</string>
+	<key>RunAtLoad</key><false/>
+</dict>
+</plist>

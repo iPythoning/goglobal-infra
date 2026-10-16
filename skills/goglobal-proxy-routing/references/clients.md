@@ -1,5 +1,7 @@
 # Clients
 
+> Per-OS install guides (macOS, Windows, Android, iOS), the TUN-first policy and S6 node selection: see [clients/](clients/README.md). This page keeps client internals (paths, core replacement, test core).
+
 ## FlClash (primary, macOS)
 - Profiles: `~/Library/Application Support/com.follow.clash/profiles/<id>.yaml`; providers cache in `profiles/providers/<id>/`.
 - Current profile id: `currentProfileId` in `~/Library/Preferences/com.follow.clash.plist`. Importing a file creates a **new id** (a copy) — edit the current one (or both).
@@ -12,7 +14,8 @@
 - Import: Profiles → New → Local (choose the rendered yaml) or Remote (subscription URL from remote-subscription.md) → select it. If FlClash is also running, turn off Verge TUN and restore system DNS before switching back, or both will fight over TUN/DNS.
 
 ## mihomo CLI (isolated test core)
-- Keep a separate dir (e.g. `~/mihomo-test/`), configs inside it, run with `bash`.
+- `python3 scripts/mihomo_core.py fetch` downloads the pinned test core (SHA-256 verified, mirror fallback) into `~/.config/goglobal-proxy/bin/`; `validate.py --fetch-core` does it on demand.
+- Keep a separate dir (e.g. `~/mihomo-test/`) for manual experiments.
 - `interface-name: en0` (physical NIC) in the test config bypasses a running TUN so you test the real mainland path.
 - Use different ports (`mixed-port`, `external-controller` on 127.0.0.1) from the live client.
 - On slow GitHub networks download releases elsewhere and copy them in.

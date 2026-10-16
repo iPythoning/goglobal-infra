@@ -96,6 +96,16 @@ dns:
   respect-rules: true
   prefer-h3: false
   proxy-server-nameserver-policy: {}
+# TUN first, System Proxy OFF: every app (also ones that ignore proxy settings) goes through the rules and DNS is hijacked. FlClash / Clash Verge Rev drive TUN from their own toggle and may override this block.
+tun:
+  enable: true
+  stack: mixed
+  auto-route: true
+  auto-detect-interface: true
+  strict-route: true
+  dns-hijack:
+  - any:53
+  - tcp://any:53
 proxies:
 - name: 🇺🇸 HK中转·美国出口
   type: vless
@@ -141,8 +151,11 @@ proxy-groups:
   proxies:
   - ♻️ 自动·亚洲
   - 🇺🇸 美国·稳定
+  - 🇺🇸 美国·全部
   - 🇯🇵 日本·稳定
+  - 🇯🇵 日本·全部
   - 🇸🇬 新加坡·稳定
+  - 🇸🇬 新加坡·全部
   - 🇹🇼 台湾·稳定
   - 🇭🇰 香港
   - 🇬🇧 英国
@@ -210,14 +223,14 @@ proxy-groups:
   use:
   - 机场A
   - 机场B
-  exclude-filter: '官网|流量|到期|剩余'
+  exclude-filter: (?i)官网|流量|到期|剩余|过期|套餐|重置|expire|traffic
 # ---- 底层池（hidden，放最后；规则和上面各组引用它们）----
 - name: ♻️ 自动·亚洲
   type: url-test
   hidden: true
   use: [机场A, 机场B]
-  filter: 香港|日本|新加坡|台湾
-  exclude-filter: 官网|流量|到期|剩余|家宽|住宅
+  filter: (?i)香港|日本|新加坡|台湾|🇭🇰|🇯🇵|🇸🇬|🇹🇼|(?<![a-z])(hk|hkg|jp|jpn|sg|sgp|tw|twn)(?![a-z])|hong ?kong|japan|tokyo|osaka|singapore|taiwan|taipei|东京|大阪|狮城|台北
+  exclude-filter: (?i)官网|流量|到期|剩余|过期|套餐|重置|expire|traffic|家宽|住宅|residential
   url: https://www.gstatic.com/generate_204
   interval: 300
   tolerance: 50
@@ -227,7 +240,7 @@ proxy-groups:
   hidden: true
   use: [机场A, 机场B]
   filter: 美国一区
-  exclude-filter: 官网|流量|到期|剩余
+  exclude-filter: (?i)官网|流量|到期|剩余|过期|套餐|重置|expire|traffic
   url: https://www.gstatic.com/generate_204
   interval: 300
   tolerance: 100
@@ -237,7 +250,7 @@ proxy-groups:
   hidden: true
   use: [机场A, 机场B]
   filter: 日本一区
-  exclude-filter: 官网|流量|到期|剩余
+  exclude-filter: (?i)官网|流量|到期|剩余|过期|套餐|重置|expire|traffic
   url: https://www.gstatic.com/generate_204
   interval: 300
   tolerance: 100
@@ -247,7 +260,7 @@ proxy-groups:
   hidden: true
   use: [机场A, 机场B]
   filter: 新加坡一区
-  exclude-filter: 官网|流量|到期|剩余
+  exclude-filter: (?i)官网|流量|到期|剩余|过期|套餐|重置|expire|traffic
   url: https://www.gstatic.com/generate_204
   interval: 300
   tolerance: 100
@@ -257,7 +270,7 @@ proxy-groups:
   hidden: true
   use: [机场A, 机场B]
   filter: 台湾一区
-  exclude-filter: 官网|流量|到期|剩余
+  exclude-filter: (?i)官网|流量|到期|剩余|过期|套餐|重置|expire|traffic
   url: https://www.gstatic.com/generate_204
   interval: 300
   tolerance: 100
@@ -266,8 +279,8 @@ proxy-groups:
   type: url-test
   hidden: true
   use: [机场A, 机场B]
-  filter: 香港
-  exclude-filter: 官网|流量|到期|剩余|家宽
+  filter: (?i)香港|🇭🇰|(?<![a-z])(hk|hkg)(?![a-z])|hong ?kong
+  exclude-filter: (?i)官网|流量|到期|剩余|过期|套餐|重置|expire|traffic|家宽
   url: https://www.gstatic.com/generate_204
   interval: 600
   tolerance: 50
@@ -276,18 +289,48 @@ proxy-groups:
   type: url-test
   hidden: true
   use: [机场A, 机场B]
-  filter: 英国
-  exclude-filter: 官网|流量|到期|剩余
+  filter: (?i)英国|🇬🇧|(?<![a-z])(uk|gbr)(?![a-z])|united kingdom|britain|london|伦敦
+  exclude-filter: (?i)官网|流量|到期|剩余|过期|套餐|重置|expire|traffic
   url: https://www.gstatic.com/generate_204
   interval: 300
   tolerance: 100
+  lazy: false
+- name: 🇺🇸 美国·全部
+  type: url-test
+  hidden: true
+  use: [机场A, 机场B]
+  filter: (?i)美国|🇺🇸|(?<![a-z])(us|usa)(?![a-z])|united states|los angeles|san jose|silicon valley|seattle|new york|chicago|dallas|miami|ashburn|洛杉矶|圣何塞|硅谷|西雅图|纽约|芝加哥|达拉斯
+  exclude-filter: (?i)官网|流量|到期|剩余|过期|套餐|重置|expire|traffic|家宽|住宅|residential
+  url: https://www.gstatic.com/generate_204
+  interval: 300
+  tolerance: 50
+  lazy: false
+- name: 🇯🇵 日本·全部
+  type: url-test
+  hidden: true
+  use: [机场A, 机场B]
+  filter: (?i)日本|🇯🇵|(?<![a-z])(jp|jpn)(?![a-z])|japan|tokyo|osaka|东京|大阪
+  exclude-filter: (?i)官网|流量|到期|剩余|过期|套餐|重置|expire|traffic|家宽|住宅|residential
+  url: https://www.gstatic.com/generate_204
+  interval: 300
+  tolerance: 50
+  lazy: false
+- name: 🇸🇬 新加坡·全部
+  type: url-test
+  hidden: true
+  use: [机场A, 机场B]
+  filter: (?i)新加坡|🇸🇬|(?<![a-z])(sg|sgp)(?![a-z])|singapore|狮城
+  exclude-filter: (?i)官网|流量|到期|剩余|过期|套餐|重置|expire|traffic|家宽|住宅|residential
+  url: https://www.gstatic.com/generate_204
+  interval: 300
+  tolerance: 50
   lazy: false
 - name: 🛟 ChatGPT·机场备用
   type: fallback
   hidden: true
   use: [机场A, 机场B]
   filter: 新加坡|日本|美国|台湾
-  exclude-filter: 官网|流量|到期|剩余|家宽|住宅|香港
+  exclude-filter: (?i)官网|流量|到期|剩余|过期|套餐|重置|expire|traffic|家宽|住宅|香港
   url: https://www.gstatic.com/generate_204
   interval: 600
   lazy: true
@@ -523,6 +566,8 @@ rules:
 - DOMAIN-SUFFIX,dashscope-us.aliyuncs.com,DIRECT
 - DOMAIN-SUFFIX,maas.aliyuncs.com,DIRECT
 - DOMAIN-SUFFIX,checkcc.org,🏠 美国住宅
+- DOMAIN-SUFFIX,ping0.cc,🏠 美国住宅
+- DOMAIN,api.qrserver.com,🏠 美国住宅
 - DOMAIN-SUFFIX,ipinfo.io,🏠 美国住宅
 - DOMAIN-SUFFIX,cloudflare.com,🏠 美国住宅
 - DOMAIN-SUFFIX,ip-api.com,🏠 美国住宅
@@ -536,6 +581,19 @@ rules:
 - DOMAIN-SUFFIX,ip138.com,🏠 美国住宅
 - DOMAIN-SUFFIX,ipleak.net,🏠 美国住宅
 - DOMAIN-SUFFIX,dnsleaktest.com,🏠 美国住宅
+- DOMAIN-SUFFIX,ippure.com,🏠 美国住宅
+- DOMAIN-SUFFIX,123169.xyz,🏠 美国住宅
+- DOMAIN-SUFFIX,999831.xyz,🏠 美国住宅
+- DOMAIN-SUFFIX,browserleaks.net,🏠 美国住宅
+- DOMAIN-SUFFIX,browserleaks.com,🏠 美国住宅
+- DOMAIN-SUFFIX,fastly-analytics.com,🏠 美国住宅
+- DOMAIN-SUFFIX,surfsharkdns.com,🏠 美国住宅
+- DOMAIN,myip.ipip.net,🏠 美国住宅
+- DOMAIN,stun.l.google.com,🏠 美国住宅
+- DOMAIN,stun.cloudflare.com,🏠 美国住宅
+- DOMAIN,stun.chat.bilibili.com,🏠 美国住宅
+- DOMAIN,stun.hitv.com,🏠 美国住宅
+- DOMAIN,stun.miwifi.com,🏠 美国住宅
 - DOMAIN-SUFFIX,augmentcode.com,🏠 美国住宅
 - DOMAIN-SUFFIX,clau.de,🏠 美国住宅
 - DOMAIN-SUFFIX,ai.com,🏠 美国住宅

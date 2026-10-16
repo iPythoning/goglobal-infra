@@ -23,3 +23,28 @@ subscription; every client (FlClash, Clash Verge, mihomo on phones) auto-updates
   the residential group, your VPS in the ChatGPT group). Keep the previous local profile as a fallback.
 - **SaaS path.** All keys are `t:<tenant>:…` and tokens map to a tenant, so more users = `make_tenant.mjs` + their own answers;
   per-user residential IPs / relays are just per-tenant nodes; the invariant gate stays server-side.
+
+## Deploy with deploy.py (agent-run; the human logs in)
+
+1. **Human, once:** run `npx wrangler login` (browser Cloudflare OAuth). The agent never sees a token.
+2. **Agent:** pick a subdomain of a **neutral, non-business** domain in that account. Put business domains in the private deny list:
+   - `~/.config/goglobal-proxy/cfg-hub/deny-domains.txt`, or
+   - `GGPR_DENY_DOMAINS`.
+   ```sh
+   python3 worker/deploy.py plan --host cfg.example.net            # touches nothing; show it to the user
+   python3 worker/deploy.py run  --host cfg.example.net --confirm [--qr]   # only after an explicit yes
+   ```
+3. `run` does the following:
+   - checks `wrangler whoami`;
+   - refuses a denied or business domain, `*.workers.dev` and apex hosts;
+   - refuses an existing Worker of that name it didn't create (`--update-existing` overrides);
+   - builds, then creates or reuses the KV namespace;
+   - writes `wrangler.toml` privately and deploys with a custom domain;
+   - generates `ENC_KEY` / `SESSION_KEY` and sends them through stdin, never printed;
+   - creates the tenant tokens and a PBKDF2 admin password, and seeds the KV;
+   - PUTs answers + values (`init.json`);
+   - prints the subscription and admin URLs (plus an optional QR).
+4. **Private files:** `~/.config/goglobal-proxy/cfg-hub/<name>/`, holding the credentials, worker-secrets.env, wrangler.toml and deploy.json.
+5. **Verify:** download `/sub` once and run `validate.py` on it.
+
+Offline tests use a mock wrangler runner and a fake API (`scripts/tests/test_p2.py::Deploy`).

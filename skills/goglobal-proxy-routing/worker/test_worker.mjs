@@ -38,6 +38,14 @@ const bad = structuredClone(answers); bad.custom_rules.hard_top = ["DOMAIN-SUFFI
 await log("put bad", await f(`${A}/api/state`, { method: "PUT", headers: B, body: JSON.stringify({ answers: bad, note: "bad" }) }));
 await log("addsub", await f(`${A}/api/subscriptions`, { method: "POST", headers: B, body: JSON.stringify({ name: "机场C", url: "https://example.com/s?x=1", prefix: "C|" }) }));
 console.log("has C:", (await (await f(`/sub/${subT}`)).text()).includes("机场C"));
+await log("addsub bad region", await f(`${A}/api/subscriptions`, { method: "POST", headers: B, body: JSON.stringify({ name: "机场D", url: "https://example.com/d", region: "MARS" }) }));
+await log("addsub SG shared", await f(`${A}/api/subscriptions`, { method: "POST", headers: B, body: JSON.stringify({ name: "机场D", url: "https://example.com/d", region: "SG", shared: true }) }));
+{ const t = await (await f(`/sub/${subT}`)).text(); console.log("D prefix:", t.includes("additional-prefix: 🇸🇬 新加坡|"), "backup excludes D:", !/ChatGPT[^\n]*\n(?:  [^\n]*\n)*?  use: \[[^\]]*机场D/.test(t)); }
+await log("list subs", await f(`${A}/api/subscriptions`, { headers: B }));
+await log("patch C region US", await f(`${A}/api/subscriptions`, { method: "PATCH", headers: B, body: JSON.stringify({ name: "机场C", region: "US" }) }));
+console.log("C prefix:", (await (await f(`/sub/${subT}`)).text()).includes("additional-prefix: 🇺🇸 美国|C|"));
+await log("patch missing", await f(`${A}/api/subscriptions`, { method: "PATCH", headers: B, body: JSON.stringify({ name: "nope", region: "US" }) }));
+await log("patch bad region", await f(`${A}/api/subscriptions`, { method: "PATCH", headers: B, body: JSON.stringify({ name: "机场C", region: "XX" }) }));
 await log("versions", await f(`${A}/api/versions`, { headers: B }));
 const vl = JSON.parse(await (await f(`${A}/api/versions`, { headers: B })).text()).versions; console.log("version count", vl.length);
 await log("rollback", await f(`${A}/api/rollback`, { method: "POST", headers: B, body: JSON.stringify({ version: vl[vl.length - 1].n }) }));

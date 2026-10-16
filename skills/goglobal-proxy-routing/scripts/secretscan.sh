@@ -5,7 +5,8 @@ set -uo pipefail
 DIR=${1:-.}; HITS=0
 say(){ echo "HIT [$1] $2"; HITS=$((HITS+1)); }
 files=$(find "$DIR" -type f ! -name 'secretscan.sh' ! -name '*.tar.gz' ! -name '*.sha256' ! -path '*/.git/*' ! -path '*/__pycache__/*' ! -name '*.pyc')
-ALLOW_IP='^(127\.0\.0\.1|0\.0\.0\.0|1\.1\.1\.1|8\.8\.8\.8|223\.5\.5\.5|119\.29\.29\.29|198\.18\.0\.1|10\.0\.0\.0|172\.16\.0\.0|192\.168\.0\.0|100\.64\.0\.0|127\.0\.0\.0|91\.108\.[0-9]+\.0|109\.239\.140\.0|149\.154\.160\.0|192\.0\.2\.[0-9]+|198\.51\.100\.[0-9]+|203\.0\.113\.[0-9]+)$'
+ALLOW_IP='^(127\.0\.0\.1|0\.0\.0\.0|1\.1\.1\.1|8\.8\.8\.8|223\.5\.5\.5|119\.29\.29\.29|198\.18\.0\.1|10\.0\.0\.0|172\.16\.0\.0|192\.168\.0\.0|100\.64\.0\.0|127\.0\.0\.0|91\.108\.[0-9]+\.0|109\.239\.140\.0|149\.154\.160\.0|192\.0\.2\.[0-9]+|198\.51\.100\.[0-9]+|203\.0\.113\.[0-9]+|198\.18\.0\.0|223\.6\.6\.6|119\.28\.28\.28|182\.254\.116\.116|114\.114\.114\.114|114\.114\.115\.115|180\.76\.76\.76|1\.2\.4\.8|210\.2\.4\.8|117\.50\.10\.10|101\.226\.4\.6|218\.30\.118\.6|123\.125\.81\.6|140\.207\.198\.6)$'
+# ^ also allowed: 198.18.0.0 (fake-ip range) and well-known PUBLIC mainland DNS resolvers (AliDNS, DNSPod, 114DNS, Baidu, CNNIC, OneDNS, DNSpai) used by acceptance.py to flag CN resolvers
 # Referral links that are public by design: allowed ONLY inside references/recommendations.yaml, exact strings.
 ALLOW_URLS="https://jtmrhf.xn--66tw07h.com https://JTMRHF.快车.com https://lisahost.com/aff.php?aff=4959 https://app.vmiss.com/aff.php?aff=6724 https://vpn07.com/index.html#/register?code=O3v92q5T https://www.webshare.io/?referral_code=fcrebq97mq2r"
 for f0 in $files; do

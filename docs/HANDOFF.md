@@ -1,7 +1,8 @@
 # Work status
 
-- 2026-10-16: branch `feat/goglobal-proxy-routing-skill` — add `skills/goglobal-proxy-routing/` (wizard/modules/worker) alongside existing `skills/flclash-ai-privacy/` (restored; not modified). README.{md,en.md} index rows added. Archive SHA256 `de318b5e…9732` verified. unittest 17 OK; worker test_worker + parity OK; secretscan 0 HIT (referral URLs allowlisted in recommendations.yaml only). PR remains unmerged.
-- Next: owner review of PR; do not merge without authorization; generated `worker/src/bundle.js` stays gitignored (run `worker/build.sh` locally).
+- 2026-10-16 P2: branch `feat/goglobal-proxy-routing-skill` refreshed from archive SHA256 `abd5be6c…27b3` — acceptance (IPPure + CheckCC envcheck), Reality runbook, cfg-hub `worker/deploy.py`, healthcheck, THIRD_PARTY + assets/envcheck. `flclash-ai-privacy` untouched. unittest 112 OK (1 skipped); secretscan 0 HIT; private denylist path not present locally. PR unmerged; Release tag deferred until merge + owner OK.
+- Next: owner review/merge; then tag `goglobal-proxy-routing-v2026.10.16` + Release assets (tarball + sha256) per PUSH_INSTRUCTIONS.
+- 2026-10-16: earlier commit added skill alongside flclash (wizard/modules/worker); README index rows.
 - Scope: GoGlobal Infra content navigation / SEO site; first topic is bilingual FlClash AI routing, DNS privacy and a portable Skill, with shop.paibao.ai links.
 - 2026-10-03 beginner edition: rewrote both tutorials for first-time users: download/install, literal node/provider concepts, subscription import, client operations, YAML edits and five copyable Skill conversation rounds.
 - Kept the former guides and existing public case additions in docs/advanced-routing.{zh-CN,en}.md; retained the three-page site URLs, original routing policy and flclash-ai-privacy installation name. No helper code or live client/core/network setting changed.

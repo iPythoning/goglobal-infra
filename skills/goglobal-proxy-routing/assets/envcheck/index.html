@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- goglobal-proxy-routing local environment check. Detection rules ported from CheckCC v1.1.1
+     (https://github.com/yacuo/check-cc.git, Copyright (c) 2026 yacuo / CheckCC, MIT License — THIRD_PARTY/check-cc-LICENSE). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>goglobal envcheck — local Claude environment check</title>
+<style>
+ body{font:15px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;margin:0;background:#f7f5f2;color:#1b1b1b}
+ main{max-width:980px;margin:0 auto;padding:24px}
+ h1{font-size:22px;margin:0 0 4px} .muted{color:#666;font-size:13px}
+ #score{font-size:48px;font-weight:800} .lvl{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:700}
+ .supported{background:#dff5e6;color:#126b33}.light{background:#fff3cf;color:#7a5600}.high{background:#ffe2c7;color:#8a3c00}.restricted{background:#ffd6d6;color:#9b1111}
+ table{width:100%;border-collapse:collapse;margin-top:16px;background:#fff} th,td{padding:6px 8px;border-bottom:1px solid #eee;text-align:left;vertical-align:top;font-size:13px}
+ tr.hit td{background:#fff1f0} tr.ext td{color:#444} code{font-size:12px}
+ #status{margin-top:8px} footer{margin-top:28px;font-size:12px;color:#666;border-top:1px solid #ddd;padding-top:10px}
+</style>
+</head>
+<body>
+<main>
+ <h1>Local Claude environment check</h1>
+ <div class="muted">Runs entirely in this page. Only exit-IP lookups leave the machine (ipinfo.io and claude.ai/cdn-cgi/trace, both routed via the residential group). Results are posted back to the local acceptance.py on 127.0.0.1.</div>
+ <div style="margin-top:16px"><span id="score">…</span> <span id="level" class="lvl">checking</span>
+  <span class="muted" id="region"></span></div>
+ <div id="status" class="muted">collecting…</div>
+ <table id="t"><thead><tr><th>Signal</th><th>Value</th><th>Score × weight</th><th>Remediation</th></tr></thead><tbody></tbody></table>
+ <table id="ip"><thead><tr><th colspan="2">Exit IP (browser view)</th></tr></thead><tbody></tbody></table>
+ <footer>
+  Detection and scoring rules ported from <a href="https://github.com/yacuo/check-cc.git" rel="noreferrer">CheckCC</a> v1.1.1 —
+  Copyright (c) 2026 yacuo / CheckCC, MIT License. Cross-check online: <a href="https://checkcc.org" rel="noreferrer">checkcc.org</a> and
+  <a href="https://ippure.com/claude.html" rel="noreferrer">ippure.com/claude.html</a>. A low score never guarantees an account will not be restricted.
+ </footer>
+</main>
+<script src="engine.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

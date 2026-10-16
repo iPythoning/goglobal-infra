@@ -10,7 +10,10 @@
         ├─ Telegram / Discord / Line ─► ✈️ 通讯 ─ 🇸🇬 新加坡·稳定 …;  GitHub/npm/PyPI ─► 🛠️ 开发者 ─ ♻️ 自动·亚洲 …
         ├─ geosite/geoip CN, Apple/Microsoft CN CDNs, Douyin, Alibaba ─► DIRECT
         └─ MATCH ─► 🚀 默认代理 (♻️ 自动·亚洲 default, pools, 🔧 手动选节点, DIRECT)
- hidden pools: ♻️ 自动·亚洲, 🇺🇸/🇯🇵/🇸🇬/🇹🇼 ·稳定 (same exit, fastest entry), 🇭🇰 香港, 🇬🇧 英国, 🛟 ChatGPT·机场备用
+ hidden pools: ♻️ 自动·亚洲, 🇺🇸/🇯🇵/🇸🇬/🇹🇼 ·稳定 (same exit, fastest entry, strict filter), 🇺🇸/🇯🇵/🇸🇬 ·全部 (every node of that region,
+   wide filter: 中文 / flag emoji / English / HK01-style codes), 🇭🇰 香港, 🇬🇧 英国, 🛟 ChatGPT·机场备用
+ airports[].region (HK/JP/SG/TW/US/UK/KR) prefixes every node of a subscription whose node names carry no region;
+ airports[].shared: true (free/public subscriptions) keeps that provider out of 🛟 ChatGPT·机场备用 (checked by check_invariants)
  (all names come from answers.yaml → group_names / pools; shown here with the defaults)
 ```
 

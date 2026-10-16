@@ -25,6 +25,10 @@ rules:
   - RULE-SET,claude,{{residential}}
   pre_a:
   - DOMAIN-SUFFIX,checkcc.org,{{residential}}
+  - DOMAIN-SUFFIX,ping0.cc,{{residential}}
+  # checkcc.org's QR-share image host; its other browser-side hosts (api.checkcc.org, ping0.cc, ipapi.co, stun.l.google.com,
+  # claude.ai, www/api.anthropic.com) are covered by the suffix rules here and the Claude rules
+  - DOMAIN,api.qrserver.com,{{residential}}
   - DOMAIN-SUFFIX,ipinfo.io,{{residential}}
   - DOMAIN-SUFFIX,cloudflare.com,{{residential}}
   - DOMAIN-SUFFIX,ip-api.com,{{residential}}
@@ -38,6 +42,20 @@ rules:
   - DOMAIN-SUFFIX,ip138.com,{{residential}}
   - DOMAIN-SUFFIX,ipleak.net,{{residential}}
   - DOMAIN-SUFFIX,dnsleaktest.com,{{residential}}
+  # IPPure Claude check (ippure.com/claude.html) and the hosts its page measures with — must see the residential exit
+  - DOMAIN-SUFFIX,ippure.com,{{residential}}
+  - DOMAIN-SUFFIX,123169.xyz,{{residential}}
+  - DOMAIN-SUFFIX,999831.xyz,{{residential}}
+  - DOMAIN-SUFFIX,browserleaks.net,{{residential}}
+  - DOMAIN-SUFFIX,browserleaks.com,{{residential}}
+  - DOMAIN-SUFFIX,fastly-analytics.com,{{residential}}
+  - DOMAIN-SUFFIX,surfsharkdns.com,{{residential}}
+  - DOMAIN,myip.ipip.net,{{residential}}
+  - DOMAIN,stun.l.google.com,{{residential}}
+  - DOMAIN,stun.cloudflare.com,{{residential}}
+  - DOMAIN,stun.chat.bilibili.com,{{residential}}
+  - DOMAIN,stun.hitv.com,{{residential}}
+  - DOMAIN,stun.miwifi.com,{{residential}}
   - DOMAIN-SUFFIX,augmentcode.com,{{residential}}
   - DOMAIN-SUFFIX,clau.de,{{residential}}
   - DOMAIN-SUFFIX,ai.com,{{residential}}
