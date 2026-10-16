@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Secret / private-data scanner for this Skill (run before every commit).
+# Usage: secretscan.sh [DIR] ; optional PRIVATE_DENYLIST=<file with one real value per line, kept OUTSIDE the repo>
+set -uo pipefail
+DIR=${1:-.}; HITS=0
+say(){ echo "HIT [$1] $2"; HITS=$((HITS+1)); }
+files=$(find "$DIR" -type f ! -name 'secretscan.sh' ! -name '*.tar.gz' ! -name '*.sha256' ! -path '*/.git/*')
+ALLOW_IP='^(127\.0\.0\.1|0\.0\.0\.0|1\.1\.1\.1|8\.8\.8\.8|223\.5\.5\.5|119\.29\.29\.29|198\.18\.0\.1|10\.0\.0\.0|172\.16\.0\.0|192\.168\.0\.0|100\.64\.0\.0|127\.0\.0\.0|91\.108\.[0-9]+\.0|109\.239\.140\.0|149\.154\.160\.0|192\.0\.2\.[0-9]+|198\.51\.100\.[0-9]+|203\.0\.113\.[0-9]+)$'
+for f in $files; do
+  while IFS= read -r ip; do [[ "$ip" =~ $ALLOW_IP ]] || say ipv4 "$f: $ip"; done < <(grep -oE '\b([0-9]{1,3}\.){3}[0-9]{1,3}\b' "$f" | sort -u)
+  grep -noE '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}' "$f" | grep -vE '00000000-0000-4000-8000-00000000000[0-9]' | while read -r l; do echo "HIT [uuid] $f:$l"; done
+  grep -nE '(sk-(proj-)?[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|github_pat_|xox[bap]-|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY)' "$f" | while read -r l; do echo "HIT [token] $f:$l"; done
+  grep -noE '\b[A-Za-z0-9_-]{43}\b' "$f" | grep -vE ':A{43}$' | while read -r l; do echo "HIT [reality-key?] $f:$l"; done
+  grep -nE '/Users/[a-z][a-z0-9_-]+' "$f" | grep -vE '/Users/(<|\$|you|USER)' | while read -r l; do echo "HIT [home-path] $f:$l"; done
+  grep -nE 'https?://[^ )"]*(api/subscript|/sub/|token=)[^ )"]*' "$f" | grep -vE 'example|REPLACE|<long-random-token>|\$\{' | while read -r l; do echo "HIT [sub-url] $f:$l"; done
+  grep -noE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' "$f" | grep -vE '@(example\.|users\.noreply)|\$\{|socks5://' | while read -r l; do echo "HIT [email] $f:$l"; done
+  grep -nE '\b[0-9a-f]{32}\b' "$f" | while read -r l; do echo "HIT [hex32 id/key] $f:$l"; done
+done
+if [ -n "${PRIVATE_DENYLIST:-}" ] && [ -f "$PRIVATE_DENYLIST" ]; then
+  while IFS= read -r v; do [ -z "$v" ] && continue; grep -rlF -- "$v" $files 2>/dev/null | while read -r f; do echo "HIT [denylist] $f (value #$(grep -nxF -- "$v" "$PRIVATE_DENYLIST" | cut -d: -f1))"; done; done < "$PRIVATE_DENYLIST"
+fi
+echo "---"; echo "scan done (any line starting with HIT above must be fixed)"

@@ -1,0 +1,1065 @@
+# goglobal-proxy-routing · mihomo 完整模板（FlClash / Clash Verge Rev / mihomo）
+# 由 scripts/render_profile.py + values.env 渲染；所有占位符必须被填满才会输出。
+# 硬约束（check_invariants.py 会检查）：
+#   1. Claude/Anthropic、LinkedIn、支付·银行 的每一个可选项最终都只能从「同一个美国静态住宅 IP」出去
+#   2. ChatGPT 走自建美国 VPS 固定 IPv4，机场只作备用，且不含香港
+#   3. 国外域名 DNS 走 DoH 且经美国组发出；国内 DoH 只解析 geosite:cn；不配 fallback
+mixed-port: 7890
+ntp:
+  enable: true
+  server: ntp.aliyun.com
+  port: 123
+  interval: 30
+  write-to-system: false
+unified-delay: true
+allow-lan: false
+mode: rule
+log-level: info
+external-controller: 127.0.0.1:${CONTROLLER_PORT:-9090}
+secret: '${CONTROLLER_SECRET}'
+geodata-mode: true
+geox-url:
+  geoip: https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip-lite.dat
+  geosite: https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite.dat
+  mmdb: https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip-lite.metadb
+geo-auto-update: false
+geo-update-interval: 240
+profile:
+  store-selected: true
+  store-fake-ip: true
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  override-destination: true
+  sniff:
+    HTTP:
+      ports:
+      - 80
+      - 8080-8880
+      override-destination: true
+    TLS:
+      ports:
+      - 443
+      - 8443
+      override-destination: true
+    QUIC:
+      ports:
+      - 443
+      - 8443
+dns:
+  enable: true
+  ipv6: false
+  listen: 127.0.0.1:5353
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  # 防泄漏：默认所有域名都走国外加密 DNS（经代理发出），国内 DNS 只用于 geosite:cn 国内域名
+  nameserver:
+  - https://1.1.1.1/dns-query#🇺🇸 Claude
+  - https://8.8.8.8/dns-query#🇺🇸 Claude
+  # 解析代理服务器域名用的 DNS：必须直连，不能走代理（鸡生蛋问题）
+  default-nameserver:
+  - 223.5.5.5
+  - 119.29.29.29
+  proxy-server-nameserver:
+  - https://223.5.5.5/dns-query
+  - https://119.29.29.29/dns-query
+  # 直连流量用国内 DNS，拿到就近 CDN
+  direct-nameserver:
+  - https://223.5.5.5/dns-query
+  - https://119.29.29.29/dns-query
+  # 只有国内域名才问国内 DNS
+  nameserver-policy:
+    geosite:cn,private:
+    - https://223.5.5.5/dns-query
+    - https://119.29.29.29/dns-query
+  fake-ip-filter:
+  - '*.lan'
+  - '*.local'
+  - '*.localhost'
+  - localhost.ptlogin2.qq.com
+  - '*.msftconnecttest.com'
+  - '*.msftncsi.com'
+  - dns.msftncsi.com
+  - captive.apple.com
+  - +.ntp.org
+  - time.windows.com
+  - time.apple.com
+  - +.stun.*.*
+  - +.stun.*.*.*
+  - +.stun.*.*.*.*
+  - stun.l.google.com
+  - +.battlenet.com.cn
+  - +.blizzard.cn
+  - localhost.sec.qq.com
+  - localhost.work.weixin.qq.com
+  - _tcp.*
+  - _udp.*
+  - _services._dns-sd._udp.*
+  respect-rules: true
+  prefer-h3: false
+  proxy-server-nameserver-policy: {}
+proxies:
+# ---- 自建节点（全部为占位符，由 render_profile.py 从 values.env 填入）----
+# A) 香港中转 VPS（3x-ui / Xray VLESS-Reality），服务端把流量再转发给美国静态住宅 SOCKS5 → 出口 = 住宅 IP
+- name: 🇺🇸 HK中转·美国出口
+  type: vless
+  server: ${HK_RELAY_HOST}
+  port: ${HK_RELAY_PORT:-443}
+  uuid: ${HK_RELAY_UUID}
+  network: tcp
+  udp: true
+  tls: true
+  flow: xtls-rprx-vision
+  servername: ${HK_RELAY_SNI:-www.apple.com}
+  reality-opts:
+    public-key: ${HK_RELAY_REALITY_PUBKEY}
+    short-id: ${HK_RELAY_REALITY_SHORTID}
+    support-x25519mlkem768: true   # Xray >= 26.9.8 服务端需要；客户端内核必须是 go1.26 构建的 mihomo
+  client-fingerprint: chrome
+# B) 美国 VPS（VLESS-Reality，固定 IPv4，给 ChatGPT 用；同时作为住宅 SOCKS5 的前置）
+- name: 🇺🇸 US-VPS·Reality
+  type: vless
+  server: ${US_VPS_HOST}
+  port: ${US_VPS_PORT}
+  uuid: ${US_VPS_UUID}
+  network: tcp
+  udp: true
+  tls: true
+  flow: xtls-rprx-vision
+  servername: ${US_VPS_SNI:-www.apple.com}
+  client-fingerprint: chrome
+  reality-opts:
+    public-key: ${US_VPS_REALITY_PUBKEY}
+    short-id: ${US_VPS_REALITY_SHORTID}
+# C) 美国静态住宅 SOCKS5，经美国 VPS 前置（dialer-proxy），出口 = 住宅 IP
+- name: 🇺🇸 US-住宅·VPS链
+  type: socks5
+  server: ${RESIDENTIAL_SOCKS5_HOST}
+  port: ${RESIDENTIAL_SOCKS5_PORT}
+  username: ${RESIDENTIAL_SOCKS5_USER}
+  password: ${RESIDENTIAL_SOCKS5_PASS}
+  udp: false
+  dialer-proxy: 🇺🇸 US-VPS·Reality
+proxy-groups:
+# ============================================================
+# 分组原则：任何分组都不写死机场节点名；机场节点一律通过 use + filter 从订阅里按名字匹配。
+# 机场换节点/改名/删节点只影响订阅层，分组和规则永远不用改。
+# ============================================================
+- name: 节点列表
+  type: select
+  proxies:
+  - ⭐️ 自动选择
+  - 🇭🇰 香港
+  - 🇯🇵 日本
+  - 🇸🇬 新加坡
+  - 🇺🇸 美国
+  - 🇹🇼 台湾
+  - 🌍 其他地区
+  - 🇺🇸 US-VPS·Reality
+  - DIRECT
+  use:
+  - 机场A
+  - 机场B
+  exclude-filter: 官网|流量|到期|剩余
+- name: ⭐️ 自动选择
+  type: url-test
+  use:
+  - 机场A
+  - 机场B
+  exclude-filter: 官网|流量|到期|剩余|家宽|住宅
+  url: https://www.gstatic.com/generate_204
+  interval: 600
+  tolerance: 50
+  lazy: true
+# ---- ChatGPT：首选自建美国 VPS（固定 IPv4，不经 WARP），机场仅作备用 ----
+- name: 🤖 OpenAI
+  type: select
+  proxies:
+  - 🇺🇸 US-VPS·Reality
+  - 🤖 OpenAI-机场备用
+- name: 🤖 OpenAI-机场备用
+  type: fallback
+  use:
+  - 机场B
+  - 机场A
+  filter: 新加坡|日本|美国|台湾
+  exclude-filter: 官网|流量|到期|剩余|家宽|住宅|香港
+  url: https://www.gstatic.com/generate_204
+  interval: 600
+  lazy: true
+# ---- Claude：只走自己的静态住宅 IP，不与机场混用 ----
+- name: 🇺🇸 Claude
+  type: select
+  proxies:
+  - 🇺🇸 US-住宅·直连
+  - 🇺🇸 US-住宅·VPS链
+- name: 🇺🇸 US-住宅·直连
+  type: select
+  proxies:
+  - 🇺🇸 HK中转·美国出口
+  - 🇺🇸 US-住宅·VPS链
+# ---- 地区分组（自动从两份订阅按名字匹配）----
+- name: 🇭🇰 香港
+  type: url-test
+  use: [机场A, 机场B]
+  filter: 香港
+  exclude-filter: 官网|流量|到期|剩余|家宽
+  url: https://www.gstatic.com/generate_204
+  interval: 600
+  tolerance: 50
+  lazy: true
+- name: 🇯🇵 日本
+  type: url-test
+  use: [机场A, 机场B]
+  filter: 日本
+  exclude-filter: 官网|流量|到期|剩余|家宽
+  url: https://www.gstatic.com/generate_204
+  interval: 600
+  tolerance: 50
+  lazy: true
+- name: 🇸🇬 新加坡
+  type: url-test
+  use: [机场A, 机场B]
+  filter: 新加坡
+  exclude-filter: 官网|流量|到期|剩余
+  url: https://www.gstatic.com/generate_204
+  interval: 600
+  tolerance: 50
+  lazy: true
+- name: 🇺🇸 美国
+  type: url-test
+  use: [机场A, 机场B]
+  filter: 美国
+  exclude-filter: 官网|流量|到期|剩余|住宅
+  url: https://www.gstatic.com/generate_204
+  interval: 600
+  tolerance: 50
+  lazy: true
+- name: 🇹🇼 台湾
+  type: url-test
+  use: [机场A, 机场B]
+  filter: 台湾
+  exclude-filter: 官网|流量|到期|剩余|家宽
+  url: https://www.gstatic.com/generate_204
+  interval: 600
+  tolerance: 50
+  lazy: true
+- name: 🌍 其他地区
+  type: select
+  use: [机场A, 机场B]
+  exclude-filter: 官网|流量|到期|剩余|香港|日本|新加坡|美国|台湾
+# ============================================================
+# 按平台服务地区分流（2026-10）
+# 「·稳定」分组 = 同一个落地机房的多个入口里自动挑最快的；入口会变，出口 IP 不变（实测同区各入口出口 IP 相同）
+#   → 速度自动最优，同时平台看到的始终是同一个国家、同一个 IP，不触发异地登录风控
+# 「亚洲·就近」= 香港/日本/新加坡/台湾里最快的，只给不看地区、不怕换 IP 的流量用
+# 家宽/住宅节点（3-5 倍消耗）不进自动组，避免偷偷吃流量
+# ============================================================
+# 美国·稳定：只含同一落地机房的多个入口（实测同区各入口出口 IP 相同）→ 自动最快、出口 IP 不变
+- name: 🇺🇸 美国·稳定
+  type: url-test
+  use: [机场A, 机场B]
+  filter: '${US_STABLE_FILTER:-美国一区}'
+  exclude-filter: '官网|流量|到期|剩余'
+  url: https://www.gstatic.com/generate_204
+  interval: 300
+  tolerance: 100
+  lazy: false
+- name: 🇯🇵 日本·稳定
+  type: url-test
+  use: [机场A, 机场B]
+  filter: '${JP_STABLE_FILTER:-日本一区}'
+  exclude-filter: '官网|流量|到期|剩余'
+  url: https://www.gstatic.com/generate_204
+  interval: 300
+  tolerance: 100
+  lazy: false
+
+- name: 🇸🇬 新加坡·稳定
+  type: url-test
+  use: [机场A, 机场B]
+  filter: '${SG_STABLE_FILTER:-新加坡一区}'
+  exclude-filter: '官网|流量|到期|剩余'
+  url: https://www.gstatic.com/generate_204
+  interval: 300
+  tolerance: 100
+  lazy: false
+- name: 🇹🇼 台湾·稳定
+  type: url-test
+  use: [机场A, 机场B]
+  filter: '${TW_STABLE_FILTER:-台湾一区}'
+  exclude-filter: '官网|流量|到期|剩余'
+  url: https://www.gstatic.com/generate_204
+  interval: 300
+  tolerance: 100
+  lazy: false
+- name: 🇬🇧 英国
+  type: url-test
+  use: [机场A, 机场B]
+  filter: '英国'
+  exclude-filter: '官网|流量|到期|剩余'
+  url: https://www.gstatic.com/generate_204
+  interval: 300
+  tolerance: 100
+  lazy: false
+- name: 🚀 亚洲·就近
+  type: url-test
+  use: [机场A, 机场B]
+  filter: '香港|日本|新加坡|台湾'
+  exclude-filter: '官网|流量|到期|剩余|家宽|住宅'
+  url: https://www.gstatic.com/generate_204
+  interval: 300
+  tolerance: 50
+  lazy: false
+# TikTok：香港/内地/印度不可用，不放香港；某机场实测：日本一区被 TikTok 认成巴西、新加坡一区被认成阿联酋，所以不放；换机场请用 node_probe.py 重新测。默认美国·稳定（TikTok 识别为 US）；做号/发视频要稳定流量可切 US-住宅·直连
+- name: 🎵 TikTok
+  type: select
+  proxies:
+  - 🇺🇸 美国·稳定
+  - 🇹🇼 台湾·稳定
+  - 🇬🇧 英国
+  - 🇺🇸 US-住宅·直连
+# YouTube：全球可用、不封号，走最快的亚洲节点
+- name: 📺 YouTube
+  type: select
+  proxies:
+  - 🚀 亚洲·就近
+  - 🇺🇸 美国·稳定
+  - 🇯🇵 日本·稳定
+  - 🇸🇬 新加坡·稳定
+  - 🇹🇼 台湾·稳定
+  - 🇭🇰 香港
+# Google 账号/搜索/Gmail/Drive：固定美国，和 Gemini（走美国住宅）同一国家，避免账号异地
+- name: 🔍 Google
+  type: select
+  proxies:
+  - 🇺🇸 美国·稳定
+  - 🚀 亚洲·就近
+  - 🇯🇵 日本·稳定
+  - 🇸🇬 新加坡·稳定
+  - 🇹🇼 台湾·稳定
+  - 🇭🇰 香港
+# Netflix/Disney+ 片库按 IP 地区：台/新/日/美/港/英实测全解锁（含非自制剧）；默认台湾·稳定（实测最快，中文字幕全）
+- name: 🎬 Netflix·Disney+
+  type: select
+  proxies:
+  - 🇹🇼 台湾·稳定
+  - 🇸🇬 新加坡·稳定
+  - 🇯🇵 日本·稳定
+  - 🇺🇸 美国·稳定
+  - 🇭🇰 香港
+  - 🇬🇧 英国
+# Hulu/HBO Max/Peacock/Paramount+/ESPN：只在美国可用
+- name: 🇺🇸 美区流媒体
+  type: select
+  proxies:
+  - 🇺🇸 美国·稳定
+  - 🇺🇸 US-住宅·直连
+# Spotify：账号国家锁定，长期在别国会要求改地区，固定一个国家
+- name: 🎧 Spotify
+  type: select
+  proxies:
+  - 🇺🇸 美国·稳定
+  - 🇯🇵 日本·稳定
+  - 🇸🇬 新加坡·稳定
+  - 🇹🇼 台湾·稳定
+  - 🇭🇰 香港
+  - 🇬🇧 英国
+# X：异地登录风控，固定美国一个出口
+- name: 🐦 X·Twitter
+  type: select
+  proxies:
+  - 🇺🇸 美国·稳定
+  - 🇯🇵 日本·稳定
+  - 🇸🇬 新加坡·稳定
+  - 🇹🇼 台湾·稳定
+  - 🇺🇸 US-住宅·直连
+# Meta 风控最严：固定一个国家一个出口，不跳
+- name: 👥 Meta·FB·IG·WA
+  type: select
+  proxies:
+  - 🇺🇸 美国·稳定
+  - 🇯🇵 日本·稳定
+  - 🇸🇬 新加坡·稳定
+  - 🇹🇼 台湾·稳定
+  - 🇺🇸 US-住宅·直连
+# Telegram：亚洲账号数据中心在新加坡（DC5），走新加坡最快
+- name: ✈️ Telegram
+  type: select
+  proxies:
+  - 🇸🇬 新加坡·稳定
+  - 🚀 亚洲·就近
+  - 🇯🇵 日本·稳定
+  - 🇺🇸 美国·稳定
+  - 🇭🇰 香港
+# Discord：土耳其等地被封，这里不放；日本延迟低
+- name: 🎮 Discord
+  type: select
+  proxies:
+  - 🇯🇵 日本·稳定
+  - 🚀 亚洲·就近
+  - 🇺🇸 美国·稳定
+  - 🇸🇬 新加坡·稳定
+  - 🇹🇼 台湾·稳定
+# GitHub：不看地区，走最快（Copilot 仍走 Claude 组）
+- name: 🐙 GitHub
+  type: select
+  proxies:
+  - 🚀 亚洲·就近
+  - 🇺🇸 美国·稳定
+  - 🇯🇵 日本·稳定
+  - 🇸🇬 新加坡·稳定
+  - 🇭🇰 香港
+# 微软/Bing/OneDrive：国内 CDN 部分已直连；其余走最快（Copilot 仍走 Claude 组）
+- name: Ⓜ️ 微软·Bing
+  type: select
+  proxies:
+  - 🚀 亚洲·就近
+  - 🇺🇸 美国·稳定
+  - 🇯🇵 日本·稳定
+  - 🇸🇬 新加坡·稳定
+  - 🇭🇰 香港
+  - DIRECT
+# Amazon（尤其卖家后台）：固定美国一个出口，可切美国住宅
+- name: 🛒 Amazon
+  type: select
+  proxies:
+  - 🇺🇸 美国·稳定
+  - 🇺🇸 US-住宅·直连
+  - 🇯🇵 日本·稳定
+# PayPal/Stripe/Wise/Payoneer 等：最怕数据中心 IP 和跳 IP，只放自己的美国静态住宅（流量极小）。严格模式：check_invariants.py 要求这里每个选项都从住宅 IP 出去；想加机场备选，先从 STRICT_GROUPS 里去掉它并自担风险
+- name: 💳 支付·银行
+  type: select
+  proxies:
+  - 🇺🇸 US-住宅·直连
+rules:
+# LinkedIn 强制走美国静态住宅 IP，防止被跳到 linkedin.cn
+- DOMAIN-SUFFIX,linkedin.com,🇺🇸 US-住宅·直连
+- DOMAIN-SUFFIX,licdn.com,🇺🇸 US-住宅·直连
+- DOMAIN-SUFFIX,lnkd.in,🇺🇸 US-住宅·直连
+- DOMAIN-SUFFIX,linkedin.cn,🇺🇸 US-住宅·直连
+- DOMAIN-KEYWORD,linkedin,🇺🇸 US-住宅·直连
+# ---- QUIC/UDP 443 拒绝（强制走 TCP，防止泄漏和 WebSocket 断连）----
+- AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,chatgpt.com)),REJECT
+- AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,openai.com)),REJECT
+- AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,oaistatic.com)),REJECT
+- AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,oaiusercontent.com)),REJECT
+- AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claude.ai)),REJECT
+- AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,anthropic.com)),REJECT
+- AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claudeusercontent.com)),REJECT
+- AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claude.com)),REJECT
+# ---- OpenAI 规则集（自动更新，blackmatrix7 维护）----
+- RULE-SET,openai,🤖 OpenAI
+# ---- Claude / Anthropic 规则集（自动更新，blackmatrix7 维护）----
+- RULE-SET,claude,🇺🇸 Claude
+# ---- 以下为原有规则 ----
+- DOMAIN-SUFFIX,feishu.cn,DIRECT
+- DOMAIN-SUFFIX,feishucdn.com,DIRECT
+- DOMAIN-SUFFIX,feishu-pre.cn,DIRECT
+- DOMAIN-SUFFIX,larkoffice.com,DIRECT
+- DOMAIN-SUFFIX,larkofficeapps.com,DIRECT
+- DOMAIN-SUFFIX,larkofficecdn.com,DIRECT
+- DOMAIN-SUFFIX,larkofficepre.cn,DIRECT
+- DOMAIN-SUFFIX,larksuite.com,DIRECT
+- DOMAIN-SUFFIX,larksuitecdn.com,DIRECT
+- DOMAIN-SUFFIX,larksuiteoffice.com,DIRECT
+- DOMAIN-SUFFIX,volces.com,DIRECT
+- DOMAIN-SUFFIX,checkcc.org,🇺🇸 Claude
+- DOMAIN-SUFFIX,ipinfo.io,🇺🇸 Claude
+- DOMAIN-SUFFIX,cloudflare.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,ip-api.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,ipapi.co,🇺🇸 Claude
+- DOMAIN-SUFFIX,ipwho.is,🇺🇸 Claude
+- DOMAIN-SUFFIX,ipdata.co,🇺🇸 Claude
+- DOMAIN-SUFFIX,ipify.org,🇺🇸 Claude
+- DOMAIN-SUFFIX,ipgeolocation.io,🇺🇸 Claude
+- DOMAIN-SUFFIX,ipapi.is,🇺🇸 Claude
+- DOMAIN-SUFFIX,ip.sb,🇺🇸 Claude
+- DOMAIN-SUFFIX,ip138.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,ipleak.net,🇺🇸 Claude
+- DOMAIN-SUFFIX,dnsleaktest.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,local,DIRECT
+- IP-CIDR,192.168.0.0/16,DIRECT
+- IP-CIDR,10.0.0.0/8,DIRECT
+- IP-CIDR,172.16.0.0/12,DIRECT
+- IP-CIDR,127.0.0.0/8,DIRECT
+- RULE-SET,routing-private-domain,DIRECT
+- RULE-SET,routing-private-ip,DIRECT,no-resolve
+- RULE-SET,routing-ai-cn,DIRECT
+- DOMAIN-SUFFIX,kimi.ai,DIRECT
+- DOMAIN-SUFFIX,moonshot.ai,DIRECT
+- DOMAIN-SUFFIX,dashscope.aliyuncs.com,DIRECT
+- DOMAIN-SUFFIX,dashscope-intl.aliyuncs.com,DIRECT
+- DOMAIN-SUFFIX,dashscope-us.aliyuncs.com,DIRECT
+- DOMAIN-SUFFIX,maas.aliyuncs.com,DIRECT
+- DOMAIN-SUFFIX,augmentcode.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,clau.de,🇺🇸 Claude
+- DOMAIN-SUFFIX,ai.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,gemini.google.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,aistudio.google.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,generativelanguage.googleapis.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,ai.google.dev,🇺🇸 Claude
+- DOMAIN-SUFFIX,notebooklm.google.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,makersuite.google.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,bard.google.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,labs.google.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,copilot.microsoft.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,copilot.cloud.microsoft,🇺🇸 Claude
+- DOMAIN-SUFFIX,api.githubcopilot.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,copilot-proxy.githubusercontent.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,x.ai,🇺🇸 Claude
+- DOMAIN-SUFFIX,grok.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,perplexity.ai,🇺🇸 Claude
+- DOMAIN-SUFFIX,meta.ai,🇺🇸 Claude
+- DOMAIN-SUFFIX,mistral.ai,🇺🇸 Claude
+- DOMAIN-SUFFIX,deepseek.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,poe.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,character.ai,🇺🇸 Claude
+- DOMAIN-SUFFIX,cohere.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,moonshot.ai,🇺🇸 Claude
+- DOMAIN-SUFFIX,z.ai,🇺🇸 Claude
+- DOMAIN-SUFFIX,huggingface.co,🇺🇸 Claude
+- DOMAIN-SUFFIX,replicate.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,together.ai,🇺🇸 Claude
+- DOMAIN-SUFFIX,api.together.xyz,🇺🇸 Claude
+- DOMAIN-SUFFIX,groq.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,api.groq.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,console.groq.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,fireworks.ai,🇺🇸 Claude
+- DOMAIN-SUFFIX,openrouter.ai,🇺🇸 Claude
+- DOMAIN-SUFFIX,stability.ai,🇺🇸 Claude
+- DOMAIN-SUFFIX,midjourney.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,ideogram.ai,🇺🇸 Claude
+- DOMAIN-SUFFIX,leonardo.ai,🇺🇸 Claude
+- DOMAIN-SUFFIX,civitai.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,runwayml.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,lumalabs.ai,🇺🇸 Claude
+- DOMAIN-SUFFIX,pika.art,🇺🇸 Claude
+- DOMAIN-SUFFIX,klingai.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,hailuoai.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,suno.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,udio.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,elevenlabs.io,🇺🇸 Claude
+- DOMAIN-SUFFIX,heygen.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,cursor.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,cursor.sh,🇺🇸 Claude
+- DOMAIN-SUFFIX,windsurf.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,codeium.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,v0.dev,🇺🇸 Claude
+- DOMAIN-SUFFIX,bolt.new,🇺🇸 Claude
+- DOMAIN-SUFFIX,phind.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,blackbox.ai,🇺🇸 Claude
+- DOMAIN-SUFFIX,you.com,🇺🇸 Claude
+- DOMAIN-SUFFIX,jetbrains.ai,🇺🇸 Claude
+- DOMAIN-SUFFIX,grazie.ai,🇺🇸 Claude
+- DOMAIN-KEYWORD,gemini,🇺🇸 Claude
+- RULE-SET,ai,🇺🇸 Claude
+- RULE-SET,routing-ai-global,🇺🇸 Claude
+# ---- 平台分流 A（这些平台在国内没有业务，必须全程走指定地区，放在国内直连规则之前）----
+- DOMAIN-SUFFIX,capcut.com,🎵 TikTok
+- DOMAIN-SUFFIX,tiktokshop.com,🎵 TikTok
+- DOMAIN-SUFFIX,tiktokcdn.com,🎵 TikTok
+- DOMAIN-SUFFIX,tiktokcdn-us.com,🎵 TikTok
+- DOMAIN-SUFFIX,tiktokv.us,🎵 TikTok
+- DOMAIN-SUFFIX,tiktokw.us,🎵 TikTok
+- RULE-SET,rg-tiktok,🎵 TikTok
+- DOMAIN-SUFFIX,threads.net,👥 Meta·FB·IG·WA
+- DOMAIN-SUFFIX,threads.com,👥 Meta·FB·IG·WA
+- DOMAIN-SUFFIX,messenger.com,👥 Meta·FB·IG·WA
+- RULE-SET,rg-facebook,👥 Meta·FB·IG·WA
+- RULE-SET,rg-instagram,👥 Meta·FB·IG·WA
+- RULE-SET,rg-whatsapp,👥 Meta·FB·IG·WA
+- RULE-SET,rg-twitter,🐦 X·Twitter
+- RULE-SET,rg-telegram,✈️ Telegram
+- RULE-SET,rg-discord,🎮 Discord
+- DOMAIN-SUFFIX,max.com,🇺🇸 美区流媒体
+- DOMAIN-SUFFIX,peacocktv.com,🇺🇸 美区流媒体
+- DOMAIN-SUFFIX,paramountplus.com,🇺🇸 美区流媒体
+- DOMAIN-SUFFIX,espn.com,🇺🇸 美区流媒体
+- RULE-SET,rg-hulu,🇺🇸 美区流媒体
+- RULE-SET,rg-hbo,🇺🇸 美区流媒体
+- RULE-SET,rg-netflix,🎬 Netflix·Disney+
+- RULE-SET,rg-disney,🎬 Netflix·Disney+
+- RULE-SET,rg-spotify,🎧 Spotify
+- DOMAIN-SUFFIX,wise.com,💳 支付·银行
+- DOMAIN-SUFFIX,transferwise.com,💳 支付·银行
+- DOMAIN-SUFFIX,payoneer.com,💳 支付·银行
+- DOMAIN-SUFFIX,airwallex.com,💳 支付·银行
+- DOMAIN-SUFFIX,mercury.com,💳 支付·银行
+- DOMAIN-SUFFIX,revolut.com,💳 支付·银行
+- DOMAIN-SUFFIX,brex.com,💳 支付·银行
+- DOMAIN-SUFFIX,venmo.com,💳 支付·银行
+- RULE-SET,rg-paypal,💳 支付·银行
+- RULE-SET,rg-stripe,💳 支付·银行
+- DOMAIN-SUFFIX,douyincdn.com,DIRECT
+- DOMAIN-SUFFIX,douyinpic.com,DIRECT
+- DOMAIN-SUFFIX,douyinstatic.com,DIRECT
+- DOMAIN-SUFFIX,douyinvod.com,DIRECT
+- DOMAIN-SUFFIX,douyin.com,DIRECT
+- RULE-SET,routing-cn-domain,DIRECT
+# ---- 平台分流 B（这些平台在国内有 CDN，放在国内直连之后，国内部分照样直连）----
+- RULE-SET,rg-youtube,📺 YouTube
+- RULE-SET,rg-twitch,📺 YouTube
+- RULE-SET,rg-google,🔍 Google
+- RULE-SET,rg-github,🐙 GitHub
+- RULE-SET,rg-bing,Ⓜ️ 微软·Bing
+- RULE-SET,rg-microsoft,Ⓜ️ 微软·Bing
+- RULE-SET,rg-primevideo,🛒 Amazon
+- RULE-SET,rg-amazon,🛒 Amazon
+- RULE-SET,routing-cn-ip,DIRECT,no-resolve
+- DOMAIN-SUFFIX,netflix.com,🎬 Netflix·Disney+
+- DOMAIN-SUFFIX,netflix.net,🎬 Netflix·Disney+
+- DOMAIN-SUFFIX,nflxext.com,🎬 Netflix·Disney+
+- DOMAIN-SUFFIX,nflximg.com,🎬 Netflix·Disney+
+- DOMAIN-SUFFIX,nflximg.net,🎬 Netflix·Disney+
+- DOMAIN-SUFFIX,nflxso.net,🎬 Netflix·Disney+
+- DOMAIN-SUFFIX,nflxvideo.net,🎬 Netflix·Disney+
+- DOMAIN-SUFFIX,disneyplus.com,🎬 Netflix·Disney+
+- DOMAIN-SUFFIX,dssott.com,🎬 Netflix·Disney+
+- DOMAIN-SUFFIX,bamgrid.com,🎬 Netflix·Disney+
+- DOMAIN-SUFFIX,hbo.com,🇺🇸 美区流媒体
+- DOMAIN-SUFFIX,hboasia.com,🇺🇸 美区流媒体
+- DOMAIN-SUFFIX,hbogo.com,🇺🇸 美区流媒体
+- DOMAIN-SUFFIX,hbogoasia.hk,🇺🇸 美区流媒体
+- DOMAIN-SUFFIX,hulu.com,🇺🇸 美区流媒体
+- DOMAIN-SUFFIX,huluim.com,🇺🇸 美区流媒体
+- DOMAIN-SUFFIX,hulustream.com,🇺🇸 美区流媒体
+- DOMAIN-SUFFIX,spotify.com,🎧 Spotify
+- DOMAIN-SUFFIX,scdn.co,🎧 Spotify
+- DOMAIN-SUFFIX,spoti.fi,🎧 Spotify
+- DOMAIN-SUFFIX,youtube.com,📺 YouTube
+- DOMAIN-SUFFIX,youtu.be,📺 YouTube
+- DOMAIN-SUFFIX,googlevideo.com,📺 YouTube
+- DOMAIN-SUFFIX,ytimg.com,📺 YouTube
+- DOMAIN-SUFFIX,tiktok.com,🎵 TikTok
+- DOMAIN-SUFFIX,tiktokv.com,🎵 TikTok
+- DOMAIN-SUFFIX,ttlivecdn.com,🎵 TikTok
+- DOMAIN-SUFFIX,ibyteimg.com,🎵 TikTok
+- DOMAIN-SUFFIX,twitch.tv,📺 YouTube
+- DOMAIN-SUFFIX,twitchcdn.net,📺 YouTube
+- DOMAIN-SUFFIX,jtvnw.net,📺 YouTube
+- DOMAIN-SUFFIX,ttvnw.net,📺 YouTube
+- DOMAIN-SUFFIX,vimeo.com,节点列表
+- DOMAIN-SUFFIX,videopress.com,节点列表
+- DOMAIN-SUFFIX,soundcloud.com,节点列表
+- DOMAIN-SUFFIX,deezer.com,节点列表
+- DOMAIN-SUFFIX,pandora.com,节点列表
+- DOMAIN-SUFFIX,joox.com,节点列表
+- DOMAIN-SUFFIX,mytvsuper.com,节点列表
+- DOMAIN-SUFFIX,tvb.com,节点列表
+- DOMAIN-SUFFIX,viu.tv,节点列表
+- DOMAIN-SUFFIX,abema.tv,节点列表
+- DOMAIN-SUFFIX,abema.io,节点列表
+- DOMAIN-SUFFIX,ameba.jp,节点列表
+- DOMAIN-SUFFIX,bahamut.com.tw,节点列表
+- DOMAIN-SUFFIX,gamer.com.tw,节点列表
+- DOMAIN-SUFFIX,chocotv.com.tw,节点列表
+- DOMAIN-SUFFIX,fox.com,节点列表
+- DOMAIN-SUFFIX,foxplus.com,节点列表
+- DOMAIN-SUFFIX,foxplay.com,节点列表
+- DOMAIN-SUFFIX,foxnow.com,节点列表
+- DOMAIN-SUFFIX,fxnetworks.com,节点列表
+- DOMAIN-SUFFIX,vevo.com,节点列表
+- DOMAIN-SUFFIX,zattoo.com,节点列表
+- DOMAIN-SUFFIX,crackle.com,节点列表
+- DOMAIN-SUFFIX,dailymotion.com,节点列表
+- DOMAIN-SUFFIX,dnvod.tv,节点列表
+- DOMAIN-SUFFIX,google.com,🔍 Google
+- DOMAIN-SUFFIX,gstatic.com,🔍 Google
+- DOMAIN-SUFFIX,googleapis.com,🔍 Google
+- DOMAIN-SUFFIX,gmail.com,🔍 Google
+- DOMAIN-SUFFIX,appspot.com,🔍 Google
+- DOMAIN-SUFFIX,blogger.com,🔍 Google
+- DOMAIN-SUFFIX,dropbox.com,节点列表
+- DOMAIN-SUFFIX,dropboxusercontent.com,节点列表
+- DOMAIN-SUFFIX,github.com,🐙 GitHub
+- DOMAIN-KEYWORD,github,🐙 GitHub
+- DOMAIN-SUFFIX,telegram.org,✈️ Telegram
+- DOMAIN-SUFFIX,telegram.me,✈️ Telegram
+- DOMAIN-SUFFIX,t.me,✈️ Telegram
+- DOMAIN-SUFFIX,telegra.ph,✈️ Telegram
+- DOMAIN-SUFFIX,tdesktop.com,✈️ Telegram
+- DOMAIN-SUFFIX,line.me,节点列表
+- DOMAIN-SUFFIX,line-apps.com,节点列表
+- DOMAIN-SUFFIX,line-scdn.net,节点列表
+- DOMAIN-SUFFIX,facebook.com,👥 Meta·FB·IG·WA
+- DOMAIN-SUFFIX,fb.com,👥 Meta·FB·IG·WA
+- DOMAIN-SUFFIX,fb.me,👥 Meta·FB·IG·WA
+- DOMAIN-SUFFIX,fbcdn.net,👥 Meta·FB·IG·WA
+- DOMAIN-SUFFIX,fbsbx.com,👥 Meta·FB·IG·WA
+- DOMAIN-SUFFIX,instagram.com,👥 Meta·FB·IG·WA
+- DOMAIN-SUFFIX,cdninstagram.com,👥 Meta·FB·IG·WA
+- DOMAIN-SUFFIX,whatsapp.com,👥 Meta·FB·IG·WA
+- DOMAIN-SUFFIX,whatsapp.net,👥 Meta·FB·IG·WA
+- DOMAIN-SUFFIX,twitter.com,🐦 X·Twitter
+- DOMAIN-SUFFIX,x.com,🐦 X·Twitter
+- DOMAIN-SUFFIX,t.co,🐦 X·Twitter
+- DOMAIN-SUFFIX,twimg.com,🐦 X·Twitter
+- DOMAIN-SUFFIX,reddit.com,节点列表
+- DOMAIN-SUFFIX,redditmedia.com,节点列表
+- DOMAIN-SUFFIX,quora.com,节点列表
+- DOMAIN-SUFFIX,medium.com,节点列表
+- DOMAIN-SUFFIX,wikipedia.org,节点列表
+- DOMAIN-SUFFIX,nytimes.com,节点列表
+- DOMAIN-SUFFIX,reuters.com,节点列表
+- DOMAIN-SUFFIX,bloomberg.com,节点列表
+- DOMAIN-SUFFIX,wsj.com,节点列表
+- DOMAIN-SUFFIX,duckduckgo.com,节点列表
+- DOMAIN-SUFFIX,discordapp.com,🎮 Discord
+- DOMAIN-SUFFIX,discordapp.net,🎮 Discord
+- DOMAIN-SUFFIX,signal.org,节点列表
+- DOMAIN-SUFFIX,torproject.org,节点列表
+- DOMAIN-SUFFIX,archive.org,节点列表
+- DOMAIN-SUFFIX,mega.nz,节点列表
+- DOMAIN-SUFFIX,pixiv.net,节点列表
+- DOMAIN-SUFFIX,steamcommunity.com,节点列表
+- DOMAIN-SUFFIX,store.steampowered.com,节点列表
+- DOMAIN-SUFFIX,api.steampowered.com,节点列表
+- DOMAIN-SUFFIX,media.steampowered.com,节点列表
+- DOMAIN-SUFFIX,live.com,Ⓜ️ 微软·Bing
+- DOMAIN-SUFFIX,bing.com,Ⓜ️ 微软·Bing
+- DOMAIN-SUFFIX,yahoo.com,节点列表
+- DOMAIN-SUFFIX,qq.com,DIRECT
+- DOMAIN-SUFFIX,qpic.cn,DIRECT
+- DOMAIN-SUFFIX,tencent.com,DIRECT
+- DOMAIN-SUFFIX,weixin.qq.com,DIRECT
+- DOMAIN-SUFFIX,wechat.com,DIRECT
+- DOMAIN-SUFFIX,taobao.com,DIRECT
+- DOMAIN-SUFFIX,tmall.com,DIRECT
+- DOMAIN-SUFFIX,jd.com,DIRECT
+- DOMAIN-SUFFIX,360buyimg.com,DIRECT
+- DOMAIN-SUFFIX,alibaba.com,DIRECT
+- DOMAIN-SUFFIX,alicdn.com,DIRECT
+- DOMAIN-SUFFIX,amap.com,DIRECT
+- DOMAIN-SUFFIX,dingtalk.com,DIRECT
+- DOMAIN-SUFFIX,youku.com,DIRECT
+- DOMAIN-SUFFIX,ykimg.com,DIRECT
+- DOMAIN-SUFFIX,iqiyi.com,DIRECT
+- DOMAIN-SUFFIX,iqiyipic.com,DIRECT
+- DOMAIN-SUFFIX,mgtv.com,DIRECT
+- DOMAIN-SUFFIX,hitv.com,DIRECT
+- DOMAIN-SUFFIX,bilibili.com,DIRECT
+- DOMAIN-SUFFIX,biliapi.com,DIRECT
+- DOMAIN-SUFFIX,biliapi.net,DIRECT
+- DOMAIN-SUFFIX,biligame.com,DIRECT
+- DOMAIN-SUFFIX,biligame.net,DIRECT
+- DOMAIN-SUFFIX,acg.tv,DIRECT
+- DOMAIN-SUFFIX,acgvideo.com,DIRECT
+- DOMAIN-SUFFIX,b23.tv,DIRECT
+- DOMAIN-SUFFIX,hdslb.com,DIRECT
+- DOMAIN-SUFFIX,baidu.com,DIRECT
+- DOMAIN-SUFFIX,bdstatic.com,DIRECT
+- DOMAIN-SUFFIX,163.com,DIRECT
+- DOMAIN-SUFFIX,126.net,DIRECT
+- DOMAIN-SUFFIX,163yun.com,DIRECT
+- DOMAIN-SUFFIX,music.163.com,DIRECT
+- DOMAIN-SUFFIX,music.126.net,DIRECT
+- DOMAIN-SUFFIX,weibo.com,DIRECT
+- DOMAIN-SUFFIX,weibo.cn,DIRECT
+- DOMAIN-SUFFIX,zhihu.com,DIRECT
+- DOMAIN-SUFFIX,zhimg.com,DIRECT
+- DOMAIN-SUFFIX,xiaomi.com,DIRECT
+- DOMAIN-SUFFIX,mifile.cn,DIRECT
+- DOMAIN-SUFFIX,mi-img.com,DIRECT
+- DOMAIN-SUFFIX,meituan.net,DIRECT
+- DOMAIN-SUFFIX,yangkeduo.com,DIRECT
+- DOMAIN-SUFFIX,toutiao.com,DIRECT
+- DOMAIN-SUFFIX,snssdk.com,DIRECT
+- DOMAIN-SUFFIX,pstatp.com,DIRECT
+- DOMAIN-SUFFIX,bytecdn.cn,DIRECT
+- DOMAIN-SUFFIX,ipip.net,DIRECT
+- DOMAIN-SUFFIX,ip.cn,DIRECT
+- DOMAIN-SUFFIX,ip.la,DIRECT
+- DOMAIN-SUFFIX,whatismyip.com,DIRECT
+- DOMAIN-KEYWORD,announce,DIRECT
+- DOMAIN-KEYWORD,torrent,DIRECT
+- DOMAIN-KEYWORD,tracker,DIRECT
+- DOMAIN,lf3-static.bytednsdoc.com,DIRECT
+- DOMAIN,v5-dy-o-abtest.zjcdn.com,DIRECT
+- DOMAIN-SUFFIX,amemv.com,DIRECT
+- DOMAIN-SUFFIX,idouyinvod.com,DIRECT
+- DOMAIN-SUFFIX,ixigua.com,DIRECT
+- DOMAIN-SUFFIX,ixiguavideo.com,DIRECT
+- DOMAIN-SUFFIX,pstatp.com,DIRECT
+- DOMAIN-SUFFIX,snssdk.com,DIRECT
+- DOMAIN-SUFFIX,toutiao.com,DIRECT
+- IP-CIDR,100.64.0.0/10,DIRECT
+- IP-CIDR,91.108.4.0/22,✈️ Telegram
+- IP-CIDR,91.108.8.0/22,✈️ Telegram
+- IP-CIDR,91.108.12.0/22,✈️ Telegram
+- IP-CIDR,91.108.16.0/22,✈️ Telegram
+- IP-CIDR,91.108.56.0/22,✈️ Telegram
+- IP-CIDR,109.239.140.0/24,✈️ Telegram
+- IP-CIDR,149.154.160.0/20,✈️ Telegram
+- RULE-SET,rg-telegram-ip,✈️ Telegram,no-resolve
+- RULE-SET,rg-netflix-ip,🎬 Netflix·Disney+,no-resolve
+- GEOIP,CN,DIRECT
+- MATCH,节点列表
+rule-providers:
+  ai:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/AI.list
+    path: ./ruleset/ai.list
+    interval: 86400
+    format: text
+  # Claude / Anthropic 专用规则集（blackmatrix7 维护，每日更新）
+  claude:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Claude/Claude.yaml
+    path: ./rule-providers/claude.yaml
+    interval: 86400
+  # OpenAI 专用规则集（blackmatrix7 维护，每日更新）
+  openai:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/OpenAI/OpenAI.yaml
+    path: ./rule-providers/openai.yaml
+    interval: 86400
+  routing-private-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/routing-private-domain.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs
+    interval: 86400
+  routing-private-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    path: ./rule-providers/routing-private-ip.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs
+    interval: 86400
+  routing-ai-global:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/routing-ai-global.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs
+    interval: 86400
+  routing-ai-cn:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/routing-ai-cn.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-cn.mrs
+    interval: 86400
+  routing-cn-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/routing-cn-domain.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs
+    interval: 86400
+  routing-cn-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    path: ./rule-providers/routing-cn-ip.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs
+    interval: 86400
+  # ---- 按平台地区分流用的规则集（MetaCubeX geosite/geoip，每日自动更新）----
+  rg-tiktok:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-tiktok.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs
+    interval: 86400
+  rg-telegram:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-telegram.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs
+    interval: 86400
+  rg-telegram-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    path: ./rule-providers/rg-telegram-ip.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs
+    interval: 86400
+  rg-twitter:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-twitter.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitter.mrs
+    interval: 86400
+  rg-facebook:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-facebook.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/facebook.mrs
+    interval: 86400
+  rg-instagram:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-instagram.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/instagram.mrs
+    interval: 86400
+  rg-whatsapp:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-whatsapp.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/whatsapp.mrs
+    interval: 86400
+  rg-discord:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-discord.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/discord.mrs
+    interval: 86400
+  rg-netflix:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-netflix.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs
+    interval: 86400
+  rg-netflix-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    path: ./rule-providers/rg-netflix-ip.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.mrs
+    interval: 86400
+  rg-disney:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-disney.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/disney.mrs
+    interval: 86400
+  rg-spotify:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-spotify.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/spotify.mrs
+    interval: 86400
+  rg-hulu:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-hulu.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/hulu.mrs
+    interval: 86400
+  rg-hbo:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-hbo.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/hbo.mrs
+    interval: 86400
+  rg-primevideo:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-primevideo.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/primevideo.mrs
+    interval: 86400
+  rg-paypal:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-paypal.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs
+    interval: 86400
+  rg-stripe:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-stripe.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/stripe.mrs
+    interval: 86400
+  rg-youtube:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-youtube.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs
+    interval: 86400
+  rg-google:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-google.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs
+    interval: 86400
+  rg-github:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-github.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs
+    interval: 86400
+  rg-microsoft:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-microsoft.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs
+    interval: 86400
+  rg-bing:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-bing.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bing.mrs
+    interval: 86400
+  rg-amazon:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-amazon.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/amazon.mrs
+    interval: 86400
+  rg-twitch:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-twitch.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitch.mrs
+    interval: 86400
+proxy-providers:
+  # 机场 A（主力订阅）
+  机场A:
+    type: http
+    url: ${AIRPORT_A_SUB_URL}
+    interval: 86400
+    path: ./providers/airport-a.yaml
+    proxy: 🇺🇸 US-住宅·直连   # 可选：订阅链接在国内被墙时用；不需要可删除
+    header:
+      User-Agent:
+      - clash.meta
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 600
+      lazy: true
+  # 机场 B（备用/按量订阅；加前缀避免与 A 重名。只有一个机场就删掉 B 并把所有 use 里的 机场B 去掉）
+  机场B:
+    type: http
+    url: ${AIRPORT_B_SUB_URL}
+    interval: 43200
+    path: ./providers/airport-b.yaml
+    header:
+      User-Agent:
+      - clash.meta
+    override:
+      additional-prefix: B|
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 600
+      lazy: true
