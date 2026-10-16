@@ -1,81 +1,206 @@
-# GoGlobal Infra：出海基础设施与实用内容导航
+# GoGlobal Infra
 
-[内容导航站](https://ipythoning.github.io/goglobal-infra/) · [English](README.en.md) · [从零入门](docs/tutorial.zh-CN.md) · [English guide](docs/tutorial.en.md)
+[内容站](https://ipythoning.github.io/goglobal-infra/) ·
+[简体中文](README.md) ·
+[繁體中文](README.zh-TW.md) ·
+[English](README.en.md) ·
+[Русский](README.ru.md) ·
+[فارسی](README.fa.md) ·
+[العربية](README.ar.md) ·
+[Tiếng Việt](README.vi.md)
 
-GoGlobal Infra 整理可实践、可核验的出海基础设施内容，作为教程与工具的内容导航。第一组专题是 **Clash 家族的 AI 分流、固定出口与 DNS 隐私**：先识别客户端和内核，再按业务配置路由，独立验证出口与 DNS，同时保留其他网站的分流和订阅更新。
+面向**网络封锁 / 强审查地区**用户的出海网络基础设施：用可审阅的 mihomo / Clash 分流，把海外大模型与社媒走对的出口，并把 DNS、WebRTC、时区等环境信号拆开验收——**不承诺零封号、不承诺匿名、不承诺零中断**。
 
-第一组专题包含电脑设置、详细 FlClash 操作、分层验收及可由不同智能体读取的配置 Skill。Skill 已扩展为 Clash 家族的适配工作流，现有 `skills/flclash-ai-privacy/` 路径和名称保留兼容。本仓案例中唯一实测客户端为 macOS / FlClash **0.8.98**；其他客户端、内核和平台需要分别适配与验收。从零教程讲安装、订阅、YAML 和 Skill 交互；[进阶页](docs/advanced-routing.zh-CN.md)保留最初 **2026-10-02 UTC** 的排障过程，不代表所有客户端都有相同功能。一次 IP 查询、节点名称或第三方评分不能证明住宅属性、全流量一致或账号安全。
+主 Skill：[goglobal-proxy-routing](skills/goglobal-proxy-routing/SKILL.md)（与兼容层 [flclash-ai-privacy](skills/flclash-ai-privacy/SKILL.md) 并存）。
 
-## 从哪里开始
+---
+
+## 痛点 Pain
+
+在中国大陆、伊朗、俄罗斯、越南、缅甸、部分中东与中亚等**封锁或强审查地区**，访问 ChatGPT / Claude / Gemini、X / Instagram / TikTok / LinkedIn、Telegram / Discord 时，常见问题不是「连不上」这么简单，而是：
+
+| 痛点 | 现象 | 为何伤账号 / 可用性 |
+| --- | --- | --- |
+| 机房 / 共享 VPN 出口 | 一开 Claude 就 CAPTCHA、拒登、二次验证 | 平台把数据中心 IP、WARP、廉价共享节点当高风险 |
+| DNS 泄漏 | 代理开着，解析仍走当地运营商 | 出口在美国、解析在国内 → 环境自相矛盾 |
+| WebRTC / IPv6 旁路 | 浏览器暴露真实公网或另一条代理 | 「页面 IP」和「业务 IP」不一致 |
+| 全流量同一个机场节点 | AI、支付、TikTok、Netflix 全绑一条线 | 地区错配（如 TikTok 经香港）、风控与卡顿叠加 |
+| ChatGPT 一直 reconnecting | QUIC / 节点漂移 / 无固定 IPv4 | 会话反复断开，排查成本高 |
+| Reality 被墙 | TCP/TLS 握手直接失败 | 只换节点不换策略，越换越乱 |
+| 环境指纹冲突 | 时区 UTC+8、语言 zh-CN、字体、中转 Base URL | IPPure / CheckCC 一类工具会打出「中国用户」高分 |
+| 「住宅」名不副实 | 节点名叫住宅，实际是机房或污染池 | 短测能通，账号长测仍触发风控 |
+
+公开资料侧：Anthropic 明确列出**不支持地区**，并可能因「从不支持地区创建账号」等处理账号；社区检测页（如 [IPPure Claude 检测](https://ippure.com/claude.html)、[CheckCC](https://checkcc.org)）把出口、DNS、WebRTC、时区、语言、字体拆成可复核信号。本仓只教你**如何把这些信号测清楚并分开修**，不声称能绕过各平台服务条款或地区政策。
+
+---
+
+## 功能 Feature
+
+- **业务分流，而不是一把梭**：Claude / LinkedIn / 支付 → 同一美国静态住宅；ChatGPT → 固定美国 VPS；社媒、流媒体、通讯、开发者按地区进不同组。
+- **不变量自动检查**：住宅组不能混进机场；共享/免费订阅不能进 ChatGPT 备用；DNS 无 fallback；Stripe/PayPal 优先于 OpenAI 规则集。
+- **向导 + 私有目录**：`setup_wizard.py` 隐藏输入机密；全部私货进 `~/.config/goglobal-proxy/`，不进 git。
+- **S8 验收**：`acceptance.py` 对齐 IPPure 口径；内置 CheckCC v1.1.1 同源环境页（`assets/envcheck/`）。
+- **Reality 被墙手册**：物理网卡探测、换端口/SNI/Hysteria2、CDN、换 IP、3x-ui 只读导入。
+- **可选 cfg-hub**：Cloudflare Worker 在线订阅与一键部署脚本（密钥不打印）。
+- **跨客户端**：macOS / Windows / Android / iOS 选线说明；默认 TUN 开、系统代理关（CLI 勿乱导出 `HTTPS_PROXY`）。
+
+---
+
+## 优势 Advantage
+
+| 对比常见做法 | 本 Skill |
+| --- | --- |
+| 全局 VPN / 单一节点 | 按平台服务地区拆组，失败不静默落到未验证出口 |
+| 只看「IP 国家」 | 同时验收 DNS、WebRTC、TUN、时区、语言、字体 |
+| 文档教你手改 YAML | Agent 可读 Skill：S0–S9 可续跑，生成后先审再应用 |
+| 凭感觉换节点 | `check_invariants` + doctor / validate / acceptance 分层证据 |
+| 把检测分数当目标 | **不改字体去刷分**；网络层与环境层分开，分数只作参考 |
+
+---
+
+## 案例 Case
+
+### 1) IPPure · Claude 访问环境检测
+
+实测页：[https://ippure.com/claude.html](https://ippure.com/claude.html)
+
+在本 Skill 验收流程下的一次**脱敏截图**（出口 IP 已打码；字体等本地信号仍可能加分，属预期）：
+
+![IPPure Claude 环境检测：美国出口、无 WebRTC 实 IP、DNS 无国内解析器、综合低风险](docs/assets/cases/ippure-claude-acceptance.jpg)
+
+可读信号（与截图一致）：
+
+- `claude.ai` 出口落在美国（Ashburn 一带）
+- WebRTC：**未发现真实 IP 泄漏**
+- DNS：列表均为海外解析器，**无国内运营商 DNS**
+- 综合约 **22 / 100 · 低风险**；剩余高权重项多为**本机中文字体**等设备层，需与网络分流分开处理
+
+### 2) CheckCC · Claude 环境指纹
+
+实测页：[https://checkcc.org](https://checkcc.org)
+
+CheckCC 把时区、语言、字体、出口、WebRTC、DNS、可达性等拆成数十项信号并加权。本 Skill 将同口径逻辑落到本地 `acceptance.py envcheck`（MIT，署名见 Skill 内 `THIRD_PARTY/`），并保留 checkcc.org / ippure.com 作**外部交叉验证**（二者流量走美国住宅组）。
+
+> 案例只证明「某次环境检测的网络层结果」，**不能**证明长期稳定、住宅纯净度或账号安全。
+
+---
+
+## 收益 Benefit
+
+- 少踩「能打开网页但账号反复风控」的坑：出口、DNS、WebRTC 分开验。
+- ChatGPT / Claude / 社媒 / 支付不再抢同一条脏线。
+- Reality 被墙时有可执行手册，而不是无限换机场。
+- Agent 可带新手从安装客户端走到 S8 验收；旧配置可保留订阅与无关分流。
+
+---
+
+## 价值 Value
+
+把「出海网络」从玄学配置变成**可复现的工程**：规则可审、机密本地、验收有对照页、限制写在文档里。适合外贸、内容、开发与团队在封锁环境下**稳定使用海外大模型与社媒**，同时清楚：平台政策与设备指纹仍可能独立触发限制。
+
+---
+
+## 如何应用 How to apply
+
+### 1. 安装 Skill（推荐）
+
+```sh
+DO_NOT_TRACK=1 npx --yes skills add iPythoning/goglobal-infra \
+  --skill goglobal-proxy-routing --global --agent claude-code --copy --yes
+```
+
+Codex / Cursor / OpenCode / Copilot 将 `--agent` 换成对应值。国内起步、离线包、各端客户端见 [install.md](skills/goglobal-proxy-routing/references/install.md)。
+
+然后对 Agent 说：**「用 goglobal-proxy-routing 带我从零配置」**（S0–S9）。
+
+### 2. 或只用向导
+
+```sh
+python3 -m pip install pyyaml
+cd skills/goglobal-proxy-routing
+python3 scripts/setup_wizard.py
+python3 scripts/validate.py ~/.config/goglobal-proxy/profile.<时间>.yaml \
+  ~/.config/goglobal-proxy/values.env --fetch-core
+```
+
+导入客户端后跑验收：
+
+```sh
+python3 scripts/acceptance.py          # 默认只读报告
+# 外部对照：浏览器打开 ippure.com/claude.html 与 checkcc.org
+```
+
+### 3. 从哪里开始
 
 | 目标 | 入口 |
 | --- | --- |
-| 第一次使用，先安装并联网 | [从零中文教程](docs/tutorial.zh-CN.md) |
-| 已完成入门，排查 DNS/链路 | [Mihomo 进阶与历史案例](docs/advanced-routing.zh-CN.md) |
-| 让有本地权限的智能体协助 | [配置 Skill](skills/flclash-ai-privacy/SKILL.md) |
-| 确认 Clash 客户端与内核适配范围 | [兼容性说明](skills/flclash-ai-privacy/references/clash-compatibility.md) |
-| 准备基础域名与大陆直连规则 | [通用增量模板](skills/flclash-ai-privacy/templates/routing-policy.portable.yaml) |
-| 理解修改输入和安全边界 | [输入格式](skills/flclash-ai-privacy/references/plan-schema.md) · [智能体工作流](skills/flclash-ai-privacy/references/agent-workflow.md) |
-| 准备自己的配置计划 | [占位符模板](skills/flclash-ai-privacy/templates/network-plan.example.json) |
+| 主 Skill（分流 + 验收） | [goglobal-proxy-routing](skills/goglobal-proxy-routing/SKILL.md) |
+| 兼容旧工作流 | [flclash-ai-privacy](skills/flclash-ai-privacy/SKILL.md) |
+| 从零安装客户端 | [中文教程](docs/tutorial.zh-CN.md) · [English](docs/tutorial.en.md) |
+| 历史排障 | [进阶 / 案例](docs/advanced-routing.zh-CN.md) |
 
-## 跨客户端适配
+本仓案例实测客户端之一：macOS / FlClash **0.8.98**；其他客户端需按兼容性自行验收。
 
-工作流先核实实际客户端、内核版本及配置导入、覆写方式。基础模板使用内联规则，无需 MRS 或 `RULE-SET`；它是带占位符的增量参考片段，不能单独导入，域名覆盖也需要维护。按当前客户端支持的规则和代理组语法合并后，再验证匹配结果。
+---
 
-[Mihomo 高级片段](skills/flclash-ai-privacy/templates/routing-policy.redacted.yaml)和附带的 Python 助手需要相应的 Mihomo 配置能力，不能直接套给 legacy Clash 内核。链式拨号、DNS、TUN 和规则集格式须按兼容性说明逐项核实；支持通用工作流不等于所有客户端支持同一份高级 YAML。
+## 分流一览（优化展示）
 
-## 链路设计
-
-最新脱敏案例采用以下业务分流；[案例参考](skills/flclash-ai-privacy/references/sanitized-network-case.md)记录短测结果和限制。
+默认 9 个可见组（名称与出口可在 `answers.yaml` 改；地区池 `hidden`）：
 
 ```mermaid
-flowchart LR
-    A[浏览器 / AI CLI] --> B[系统代理 / TUN]
-    B --> C{有序业务规则}
-    C --> D[中国 AI / 中国大陆 DIRECT]
-    C --> E[海外 AI 固定出口组]
-    C --> F[其他网站既有自动组]
-    E --> G[直连固定住宅代理]
-    E -. 可选路径 .-> H[HK 上游 → 固定住宅代理]
+flowchart TB
+  subgraph clients[终端]
+    B[浏览器 / AI CLI / App]
+  end
+  B --> T[系统代理或 TUN]
+  T --> R{业务规则 · 有序匹配}
+  R --> RES[🏠 美国住宅<br/>Claude · LinkedIn · 支付 · 检测站]
+  R --> GPT[🤖 ChatGPT<br/>固定美国 VPS]
+  R --> GOOG[🔍 Google]
+  R --> SOC[🌐 社媒电商<br/>X / Meta / TikTok / Amazon]
+  R --> MEDIA[📺 国外媒体<br/>YouTube / Netflix …]
+  R --> TEL[✈️ 通讯<br/>Telegram / Discord …]
+  R --> DEV[🛠️ 开发者<br/>GitHub / npm …]
+  R --> DEF[🚀 默认代理<br/>其余国外流量]
+  R --> MAN[🔧 手动选节点]
+  RES --> IP[(同一静态住宅 IP)]
+  GPT --> VPS[(固定 VPS IPv4)]
 ```
 
-“住宅直连”表示不增加 HK 上游，仍然通过住宅代理连接。海外 AI 固定出口组不加入 `DIRECT`，不在失败时自动切到未验证出口；中国 AI 的 `DIRECT` 规则优先。HK 链式路径仅作可选方案，需要单独比较，不能承诺消除抖动。
+| 组 | 典型流量 | 默认出口策略 |
+| --- | --- | --- |
+| 🏠 美国住宅 | 海外 AI、LinkedIn、支付、IPPure/CheckCC | 仅同一住宅落地（可含中转链） |
+| 🤖 ChatGPT | OpenAI | 自建 VPS；机场备用无香港 |
+| 🔍 Google | Google（不含 YouTube） | 美国住宅 |
+| 🌐 社媒电商 | X / Meta / TikTok / Amazon | 美国·稳定（排除香港等误判出口） |
+| 📺 国外媒体 | YouTube / Netflix / Disney+ / Twitch | 台湾·稳定等（可配） |
+| ✈️ 通讯 | Telegram / Discord / Line | 新加坡·稳定等 |
+| 🛠️ 开发者 | GitHub / Docker / npm / PyPI | 亚洲自动 |
+| 🚀 默认代理 | 其余国外站 | 亚洲自动 |
+| 🔧 手动 | 调试 | 自选 |
 
-其他网站沿用既有 URLTest 自动组。本案例只选择了已有组，没有更改成员；候选同时包含机场和自定义住宅节点，不能称为机场专属组。若要排除住宅候选，需要另行审阅修改。DNS、WebRTC 和 IPv6 也需要独立验收，不能由这张路由图推断。
+大陆 AI / `geosite:cn` 等走 DIRECT（见模块 `modules/`）。DNS：国外 DoH 经住宅组，国内 DoH 解析大陆域名，**不配 fallback**。
 
-## 使用 Skill
+---
 
-支持 Skill 的工具可以安装整个 `skills/flclash-ai-privacy/` 目录。没有 Skill 注册机制的智能体也可以完整读取其中的 `SKILL.md` 和按需引用文件；它仍需要文件、网络和应用权限，文档不会授予权限。
+## 结论边界
 
-可以给智能体这样的任务：
+- 一次低风险分数 ≠ 账号安全；字体、支付地、设备指纹可能单独加分。
+- 节点名称里的「住宅」≠ 真实住宅属性。
+- 公开仓库只有占位符；订阅、UUID、Reality 密钥、私人域名不得提交。
+- 检测站与本仓无官方联合保证。
 
-> 读取本仓的 `skills/flclash-ai-privacy/SKILL.md` 和兼容性说明。先识别我明确指定的 Clash 家族客户端和内核，只审计指定配置和网络状态，生成适配该客户端的可审阅局部修改计划。保留其他网站分流与原订阅，不停止核心、TUN 或已有连接。凭据只由受信任本地运行时处理，不向对话或公开仓库输出。得到本次修改授权后应用，并分别验证业务规则、AI TCP 出口、DNS、WebRTC、IPv6 和订阅。
+## 来源
 
-附带的 Python 助手面向其文档规定的 Mihomo 配置，默认生成审阅结果，只有显式 `--apply` 才修改源配置。它不会自动加载客户端或控制网络核心，也不会自动实现新增业务分流模板。加载和验收由 Skill 按当前客户端能力完成。
+[FlClash](https://github.com/chen08209/FlClash) · [Mihomo](https://wiki.metacubex.one/en/config/) · [ACL4SSR](https://github.com/ACL4SSR/ACL4SSR) · [IPPure](https://ippure.com/claude.html) · [CheckCC](https://checkcc.org) · [FuckClaude](https://github.com/LinXiaoTao/FuckClaude)
 
-## 公开案例的结论边界
+仓库：[iPythoning/goglobal-infra](https://github.com/iPythoning/goglobal-infra) · 相关：[shop.paibao.ai](https://shop.paibao.ai)
 
-早期 FlClash 排障中，两条 AI TCP 路径曾验证到相同固定出口，DNS 扩展检测未显示当地运营商解析器；“住宅”候选曾显示 WARP，WebRTC 也曾显示另一代理出口。这些属于历史阶段的观察，不能作为最新配置或其他客户端的 DNS、WebRTC、IPv6 验收结果。
-
-最新案例回到海外 AI 住宅直连、中国 AI 与大陆直连、其他网站既有自动组。短测出现过普通请求耗时 5–6 秒；连续 30 次新连接成功也不证明长期稳定。匿名 HTTP 401/404 只能支持连通性判断，不能证明账号状态或 API 推理成功。固定出口、住宅属性、地域资格和账号安全需要各自的证据。
-
-教程保留这些限制，教你用证据定位问题。它不修改语言、时区或字体来追逐检测分数，也不提供零封号或零中断承诺。
-
-## 来源与相关链接
-
-原理和格式主要参考 [FlClash](https://github.com/chen08209/FlClash)、[Mihomo 文档](https://wiki.metacubex.one/en/config/)、[ACL4SSR AI 规则](https://github.com/ACL4SSR/ACL4SSR/blob/master/Clash/Ruleset/AI.list)。独立检测参考 [DNSLeakTest](https://dnsleaktest.com/)、[FuckClaude](https://github.com/LinXiaoTao/FuckClaude) 与 [check-cc](https://github.com/yacuo/check-cc)；这些项目与本仓不存在官方联合保证。
-
-项目：[iPythoning/goglobal-infra](https://github.com/iPythoning/goglobal-infra)。相关链接：[shop.paibao.ai](https://shop.paibao.ai)。
-
-公开内容仅含占位符和通用示例，不包含私人订阅、代理凭据、个人公网地址、设备路径或原始配置。
-
-## 维护内容导航站
-
-`site.json` 是站点标题、链接、日期和文章导航的配置来源。修改 Markdown 教程后，重新生成 `docs/` 下的静态 HTML；GitHub Pages 使用 `main` 分支的 `/docs`。
+## 维护内容站
 
 ```sh
 python3 -m pip install -r requirements.txt
 python3 scripts/build_site.py --config site.json
 ```
 
-本构建只使用公开文档，不读取本机网络配置或凭据。新增文章时，在 `site.json` 中登记实际存在的内容和更新时间；不要伪造验收或发布记录。
+`site.json` 为站点元数据唯一来源；GitHub Pages 使用 `main` 的 `/docs`。

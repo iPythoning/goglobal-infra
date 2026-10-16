@@ -1,0 +1,1263 @@
+[
+ {
+  "input": {
+   "name": "cn_full",
+   "languages": [
+    "zh-CN",
+    "zh",
+    "en"
+   ],
+   "timezone": "Asia/Shanghai",
+   "locale": "zh-CN",
+   "offsetHours": 8,
+   "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36 QQBrowser/13.0",
+   "platform": "Windows",
+   "brands": "Chromium / QQBrowser",
+   "fonts": [
+    "Microsoft YaHei",
+    "SimSun",
+    "SimHei",
+    "WPS Fangzheng"
+   ],
+   "country": "CN"
+  },
+  "expected": {
+   "name": "cn_full",
+   "matchedRegion": "cn",
+   "regionScore": 58,
+   "rawScore": 100,
+   "signals": [
+    {
+     "id": "timezone",
+     "score": 1,
+     "weight": 26,
+     "contribution": 26
+    },
+    {
+     "id": "language",
+     "score": 1,
+     "weight": 20,
+     "contribution": 20
+    },
+    {
+     "id": "languageVariant",
+     "score": 1,
+     "weight": 12,
+     "contribution": 12
+    },
+    {
+     "id": "chineseFonts",
+     "score": 0.99,
+     "weight": 16,
+     "contribution": 16
+    },
+    {
+     "id": "vendorFonts",
+     "score": 0.8,
+     "weight": 10,
+     "contribution": 8
+    },
+    {
+     "id": "domesticBrowser",
+     "score": 1,
+     "weight": 8,
+     "contribution": 8
+    },
+    {
+     "id": "browser",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "domesticDevice",
+     "score": 0,
+     "weight": 6,
+     "contribution": 0
+    },
+    {
+     "id": "device",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "os",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "locale",
+     "score": 1,
+     "weight": 6,
+     "contribution": 6
+    },
+    {
+     "id": "timezoneOffset",
+     "score": 0.7,
+     "weight": 4,
+     "contribution": 3
+    },
+    {
+     "id": "emojiStyle",
+     "score": 0.4,
+     "weight": 4,
+     "contribution": 2
+    }
+   ]
+  }
+ },
+ {
+  "input": {
+   "name": "clean_us_mac",
+   "languages": [
+    "en-US",
+    "en"
+   ],
+   "timezone": "America/Los_Angeles",
+   "locale": "en-US",
+   "offsetHours": -7,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15",
+   "platform": "macOS",
+   "brands": "",
+   "fonts": [],
+   "country": "US"
+  },
+  "expected": {
+   "name": "clean_us_mac",
+   "matchedRegion": null,
+   "regionScore": 0,
+   "rawScore": 1,
+   "signals": [
+    {
+     "id": "timezone",
+     "score": 0,
+     "weight": 26,
+     "contribution": 0
+    },
+    {
+     "id": "language",
+     "score": 0,
+     "weight": 20,
+     "contribution": 0
+    },
+    {
+     "id": "languageVariant",
+     "score": 0,
+     "weight": 12,
+     "contribution": 0
+    },
+    {
+     "id": "chineseFonts",
+     "score": 0,
+     "weight": 16,
+     "contribution": 0
+    },
+    {
+     "id": "vendorFonts",
+     "score": 0,
+     "weight": 10,
+     "contribution": 0
+    },
+    {
+     "id": "domesticBrowser",
+     "score": 0,
+     "weight": 8,
+     "contribution": 0
+    },
+    {
+     "id": "browser",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "domesticDevice",
+     "score": 0,
+     "weight": 6,
+     "contribution": 0
+    },
+    {
+     "id": "device",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "os",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "locale",
+     "score": 0,
+     "weight": 6,
+     "contribution": 0
+    },
+    {
+     "id": "timezoneOffset",
+     "score": 0,
+     "weight": 4,
+     "contribution": 0
+    },
+    {
+     "id": "emojiStyle",
+     "score": 0.2,
+     "weight": 4,
+     "contribution": 1
+    }
+   ]
+  }
+ },
+ {
+  "input": {
+   "name": "mac_default_cjk_fonts_sg",
+   "languages": [
+    "en-US",
+    "zh-CN"
+   ],
+   "timezone": "Asia/Singapore",
+   "locale": "en-US",
+   "offsetHours": 8,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36",
+   "platform": "macOS",
+   "brands": "Google Chrome / Chromium",
+   "fonts": [
+    "PingFang SC",
+    "Hiragino Sans GB",
+    "STHeiti",
+    "PingFang TC",
+    "Heiti TC"
+   ],
+   "country": "US"
+  },
+  "expected": {
+   "name": "mac_default_cjk_fonts_sg",
+   "matchedRegion": "cn",
+   "regionScore": 18,
+   "rawScore": 52,
+   "signals": [
+    {
+     "id": "timezone",
+     "score": 0,
+     "weight": 26,
+     "contribution": 0
+    },
+    {
+     "id": "language",
+     "score": 1,
+     "weight": 20,
+     "contribution": 20
+    },
+    {
+     "id": "languageVariant",
+     "score": 1,
+     "weight": 12,
+     "contribution": 12
+    },
+    {
+     "id": "chineseFonts",
+     "score": 0.99,
+     "weight": 16,
+     "contribution": 16
+    },
+    {
+     "id": "vendorFonts",
+     "score": 0,
+     "weight": 10,
+     "contribution": 0
+    },
+    {
+     "id": "domesticBrowser",
+     "score": 0,
+     "weight": 8,
+     "contribution": 0
+    },
+    {
+     "id": "browser",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "domesticDevice",
+     "score": 0,
+     "weight": 6,
+     "contribution": 0
+    },
+    {
+     "id": "device",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "os",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "locale",
+     "score": 0,
+     "weight": 6,
+     "contribution": 0
+    },
+    {
+     "id": "timezoneOffset",
+     "score": 0.7,
+     "weight": 4,
+     "contribution": 3
+    },
+    {
+     "id": "emojiStyle",
+     "score": 0.2,
+     "weight": 4,
+     "contribution": 1
+    }
+   ]
+  }
+ },
+ {
+  "input": {
+   "name": "hk_traditional",
+   "languages": [
+    "zh-HK",
+    "en"
+   ],
+   "timezone": "Asia/Hong_Kong",
+   "locale": "zh-HK",
+   "offsetHours": 8,
+   "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+   "platform": "iOS",
+   "brands": "",
+   "fonts": [
+    "PingFang TC"
+   ],
+   "country": "HK"
+  },
+  "expected": {
+   "name": "hk_traditional",
+   "matchedRegion": "cn",
+   "regionScore": 26,
+   "rawScore": 53,
+   "signals": [
+    {
+     "id": "timezone",
+     "score": 0.6,
+     "weight": 26,
+     "contribution": 16
+    },
+    {
+     "id": "language",
+     "score": 0.5,
+     "weight": 20,
+     "contribution": 10
+    },
+    {
+     "id": "languageVariant",
+     "score": 1,
+     "weight": 12,
+     "contribution": 12
+    },
+    {
+     "id": "chineseFonts",
+     "score": 0.5,
+     "weight": 16,
+     "contribution": 8
+    },
+    {
+     "id": "vendorFonts",
+     "score": 0,
+     "weight": 10,
+     "contribution": 0
+    },
+    {
+     "id": "domesticBrowser",
+     "score": 0,
+     "weight": 8,
+     "contribution": 0
+    },
+    {
+     "id": "browser",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "domesticDevice",
+     "score": 0,
+     "weight": 6,
+     "contribution": 0
+    },
+    {
+     "id": "device",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "os",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "locale",
+     "score": 0.5,
+     "weight": 6,
+     "contribution": 3
+    },
+    {
+     "id": "timezoneOffset",
+     "score": 0.7,
+     "weight": 4,
+     "contribution": 3
+    },
+    {
+     "id": "emojiStyle",
+     "score": 0.2,
+     "weight": 4,
+     "contribution": 1
+    }
+   ]
+  }
+ },
+ {
+  "input": {
+   "name": "huawei_harmony",
+   "languages": [
+    "zh-CN"
+   ],
+   "timezone": "Asia/Shanghai",
+   "locale": "zh-CN",
+   "offsetHours": 8,
+   "userAgent": "Mozilla/5.0 (Linux; Android 12; HarmonyOS; NOH-AN00; HMSCore 6.13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0 HuaweiBrowser/14.0 Mobile Safari/537.36",
+   "platform": "Android",
+   "brands": "",
+   "fonts": [
+    "HarmonyOS Sans",
+    "Noto Sans CJK SC"
+   ],
+   "country": "CN"
+  },
+  "expected": {
+   "name": "huawei_harmony",
+   "matchedRegion": "cn",
+   "regionScore": 64,
+   "rawScore": 100,
+   "signals": [
+    {
+     "id": "timezone",
+     "score": 1,
+     "weight": 26,
+     "contribution": 26
+    },
+    {
+     "id": "language",
+     "score": 1,
+     "weight": 20,
+     "contribution": 20
+    },
+    {
+     "id": "languageVariant",
+     "score": 1,
+     "weight": 12,
+     "contribution": 12
+    },
+    {
+     "id": "chineseFonts",
+     "score": 0.83,
+     "weight": 16,
+     "contribution": 13
+    },
+    {
+     "id": "vendorFonts",
+     "score": 0.8,
+     "weight": 10,
+     "contribution": 8
+    },
+    {
+     "id": "domesticBrowser",
+     "score": 1,
+     "weight": 8,
+     "contribution": 8
+    },
+    {
+     "id": "browser",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "domesticDevice",
+     "score": 1,
+     "weight": 6,
+     "contribution": 6
+    },
+    {
+     "id": "device",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "os",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "locale",
+     "score": 1,
+     "weight": 6,
+     "contribution": 6
+    },
+    {
+     "id": "timezoneOffset",
+     "score": 0.7,
+     "weight": 4,
+     "contribution": 3
+    },
+    {
+     "id": "emojiStyle",
+     "score": 0.4,
+     "weight": 4,
+     "contribution": 2
+    }
+   ]
+  }
+ },
+ {
+  "input": {
+   "name": "wechat_webview",
+   "languages": [
+    "zh-CN",
+    "zh"
+   ],
+   "timezone": "Asia/Shanghai",
+   "locale": "zh-CN",
+   "offsetHours": 8,
+   "userAgent": "Mozilla/5.0 (Linux; Android 13; 2211133C Build/TKQ1; wv) AppleWebKit/537.36 Chrome/116.0 XWEB/1160065 MMWEBSDK/20231202 MicroMessenger/8.0.47 Mobile Safari/537.36",
+   "platform": "Android",
+   "brands": "",
+   "fonts": [
+    "MiSans"
+   ],
+   "country": "CN"
+  },
+  "expected": {
+   "name": "wechat_webview",
+   "matchedRegion": "cn",
+   "regionScore": 58,
+   "rawScore": 100,
+   "signals": [
+    {
+     "id": "timezone",
+     "score": 1,
+     "weight": 26,
+     "contribution": 26
+    },
+    {
+     "id": "language",
+     "score": 1,
+     "weight": 20,
+     "contribution": 20
+    },
+    {
+     "id": "languageVariant",
+     "score": 1,
+     "weight": 12,
+     "contribution": 12
+    },
+    {
+     "id": "chineseFonts",
+     "score": 0,
+     "weight": 16,
+     "contribution": 0
+    },
+    {
+     "id": "vendorFonts",
+     "score": 0.8,
+     "weight": 10,
+     "contribution": 8
+    },
+    {
+     "id": "domesticBrowser",
+     "score": 1,
+     "weight": 8,
+     "contribution": 8
+    },
+    {
+     "id": "browser",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "domesticDevice",
+     "score": 0,
+     "weight": 6,
+     "contribution": 0
+    },
+    {
+     "id": "device",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "os",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "locale",
+     "score": 1,
+     "weight": 6,
+     "contribution": 6
+    },
+    {
+     "id": "timezoneOffset",
+     "score": 0.7,
+     "weight": 4,
+     "contribution": 3
+    },
+    {
+     "id": "emojiStyle",
+     "score": 0.4,
+     "weight": 4,
+     "contribution": 2
+    }
+   ]
+  }
+ },
+ {
+  "input": {
+   "name": "zh_first_us_exit",
+   "languages": [
+    "zh",
+    "en-US"
+   ],
+   "timezone": "America/New_York",
+   "locale": "en-US",
+   "offsetHours": -4,
+   "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36 Edg/141.0",
+   "platform": "Windows",
+   "brands": "Microsoft Edge / Chromium",
+   "fonts": [
+    "Microsoft YaHei",
+    "Microsoft JhengHei"
+   ],
+   "country": "US"
+  },
+  "expected": {
+   "name": "zh_first_us_exit",
+   "matchedRegion": "cn",
+   "regionScore": 18,
+   "rawScore": 49,
+   "signals": [
+    {
+     "id": "timezone",
+     "score": 0,
+     "weight": 26,
+     "contribution": 0
+    },
+    {
+     "id": "language",
+     "score": 1,
+     "weight": 20,
+     "contribution": 20
+    },
+    {
+     "id": "languageVariant",
+     "score": 1,
+     "weight": 12,
+     "contribution": 12
+    },
+    {
+     "id": "chineseFonts",
+     "score": 0.91,
+     "weight": 16,
+     "contribution": 15
+    },
+    {
+     "id": "vendorFonts",
+     "score": 0,
+     "weight": 10,
+     "contribution": 0
+    },
+    {
+     "id": "domesticBrowser",
+     "score": 0,
+     "weight": 8,
+     "contribution": 0
+    },
+    {
+     "id": "browser",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "domesticDevice",
+     "score": 0,
+     "weight": 6,
+     "contribution": 0
+    },
+    {
+     "id": "device",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "os",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "locale",
+     "score": 0,
+     "weight": 6,
+     "contribution": 0
+    },
+    {
+     "id": "timezoneOffset",
+     "score": 0,
+     "weight": 4,
+     "contribution": 0
+    },
+    {
+     "id": "emojiStyle",
+     "score": 0.4,
+     "weight": 4,
+     "contribution": 2
+    }
+   ]
+  }
+ },
+ {
+  "input": {
+   "name": "russia",
+   "languages": [
+    "ru-RU",
+    "ru",
+    "en"
+   ],
+   "timezone": "Europe/Moscow",
+   "locale": "ru-RU",
+   "offsetHours": 3,
+   "userAgent": "Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/141.0 YaBrowser/25.2 Safari/537.36",
+   "platform": "Windows",
+   "brands": "Yandex",
+   "fonts": [],
+   "country": "RU"
+  },
+  "expected": {
+   "name": "russia",
+   "matchedRegion": "ru",
+   "regionScore": 61,
+   "rawScore": 2,
+   "signals": [
+    {
+     "id": "timezone",
+     "score": 0,
+     "weight": 26,
+     "contribution": 0
+    },
+    {
+     "id": "language",
+     "score": 0,
+     "weight": 20,
+     "contribution": 0
+    },
+    {
+     "id": "languageVariant",
+     "score": 0,
+     "weight": 12,
+     "contribution": 0
+    },
+    {
+     "id": "chineseFonts",
+     "score": 0,
+     "weight": 16,
+     "contribution": 0
+    },
+    {
+     "id": "vendorFonts",
+     "score": 0,
+     "weight": 10,
+     "contribution": 0
+    },
+    {
+     "id": "domesticBrowser",
+     "score": 0,
+     "weight": 8,
+     "contribution": 0
+    },
+    {
+     "id": "browser",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "domesticDevice",
+     "score": 0,
+     "weight": 6,
+     "contribution": 0
+    },
+    {
+     "id": "device",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "os",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "locale",
+     "score": 0,
+     "weight": 6,
+     "contribution": 0
+    },
+    {
+     "id": "timezoneOffset",
+     "score": 0,
+     "weight": 4,
+     "contribution": 0
+    },
+    {
+     "id": "emojiStyle",
+     "score": 0.4,
+     "weight": 4,
+     "contribution": 2
+    }
+   ]
+  }
+ },
+ {
+  "input": {
+   "name": "linux_wqy_utc",
+   "languages": [
+    "en-GB"
+   ],
+   "timezone": "UTC",
+   "locale": "en-GB",
+   "offsetHours": 0,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0",
+   "platform": "Linux",
+   "brands": "",
+   "fonts": [
+    "WenQuanYi Micro Hei",
+    "Noto Sans CJK SC",
+    "Source Han Sans SC"
+   ],
+   "country": "US"
+  },
+  "expected": {
+   "name": "linux_wqy_utc",
+   "matchedRegion": null,
+   "regionScore": 0,
+   "rawScore": 16,
+   "signals": [
+    {
+     "id": "timezone",
+     "score": 0,
+     "weight": 26,
+     "contribution": 0
+    },
+    {
+     "id": "language",
+     "score": 0,
+     "weight": 20,
+     "contribution": 0
+    },
+    {
+     "id": "languageVariant",
+     "score": 0,
+     "weight": 12,
+     "contribution": 0
+    },
+    {
+     "id": "chineseFonts",
+     "score": 0.99,
+     "weight": 16,
+     "contribution": 16
+    },
+    {
+     "id": "vendorFonts",
+     "score": 0,
+     "weight": 10,
+     "contribution": 0
+    },
+    {
+     "id": "domesticBrowser",
+     "score": 0,
+     "weight": 8,
+     "contribution": 0
+    },
+    {
+     "id": "browser",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "domesticDevice",
+     "score": 0,
+     "weight": 6,
+     "contribution": 0
+    },
+    {
+     "id": "device",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "os",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "locale",
+     "score": 0,
+     "weight": 6,
+     "contribution": 0
+    },
+    {
+     "id": "timezoneOffset",
+     "score": 0,
+     "weight": 4,
+     "contribution": 0
+    },
+    {
+     "id": "emojiStyle",
+     "score": 0,
+     "weight": 4,
+     "contribution": 0
+    }
+   ]
+  }
+ },
+ {
+  "input": {
+   "name": "taipei_vendor2",
+   "languages": [
+    "zh-TW",
+    "en"
+   ],
+   "timezone": "Asia/Taipei",
+   "locale": "zh-TW",
+   "offsetHours": 8,
+   "userAgent": "Mozilla/5.0 (Linux; Android 14; Xiaomi 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36",
+   "platform": "Android",
+   "brands": "",
+   "fonts": [
+    "MiSans",
+    "OPPO Sans"
+   ],
+   "country": "TW"
+  },
+  "expected": {
+   "name": "taipei_vendor2",
+   "matchedRegion": "cn",
+   "regionScore": 32,
+   "rawScore": 60,
+   "signals": [
+    {
+     "id": "timezone",
+     "score": 0.6,
+     "weight": 26,
+     "contribution": 16
+    },
+    {
+     "id": "language",
+     "score": 0.5,
+     "weight": 20,
+     "contribution": 10
+    },
+    {
+     "id": "languageVariant",
+     "score": 1,
+     "weight": 12,
+     "contribution": 12
+    },
+    {
+     "id": "chineseFonts",
+     "score": 0,
+     "weight": 16,
+     "contribution": 0
+    },
+    {
+     "id": "vendorFonts",
+     "score": 1,
+     "weight": 10,
+     "contribution": 10
+    },
+    {
+     "id": "domesticBrowser",
+     "score": 0,
+     "weight": 8,
+     "contribution": 0
+    },
+    {
+     "id": "browser",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "domesticDevice",
+     "score": 0.7,
+     "weight": 6,
+     "contribution": 4
+    },
+    {
+     "id": "device",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "os",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "locale",
+     "score": 0.5,
+     "weight": 6,
+     "contribution": 3
+    },
+    {
+     "id": "timezoneOffset",
+     "score": 0.7,
+     "weight": 4,
+     "contribution": 3
+    },
+    {
+     "id": "emojiStyle",
+     "score": 0.4,
+     "weight": 4,
+     "contribution": 2
+    }
+   ]
+  }
+ },
+ {
+  "input": {
+   "name": "iran",
+   "languages": [
+    "fa-IR",
+    "en"
+   ],
+   "timezone": "Asia/Tehran",
+   "locale": "fa-IR",
+   "offsetHours": 3.5,
+   "userAgent": "Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/141.0 Safari/537.36",
+   "platform": "Windows",
+   "brands": "",
+   "fonts": [],
+   "country": "IR"
+  },
+  "expected": {
+   "name": "iran",
+   "matchedRegion": "ir",
+   "regionScore": 52,
+   "rawScore": 2,
+   "signals": [
+    {
+     "id": "timezone",
+     "score": 0,
+     "weight": 26,
+     "contribution": 0
+    },
+    {
+     "id": "language",
+     "score": 0,
+     "weight": 20,
+     "contribution": 0
+    },
+    {
+     "id": "languageVariant",
+     "score": 0,
+     "weight": 12,
+     "contribution": 0
+    },
+    {
+     "id": "chineseFonts",
+     "score": 0,
+     "weight": 16,
+     "contribution": 0
+    },
+    {
+     "id": "vendorFonts",
+     "score": 0,
+     "weight": 10,
+     "contribution": 0
+    },
+    {
+     "id": "domesticBrowser",
+     "score": 0,
+     "weight": 8,
+     "contribution": 0
+    },
+    {
+     "id": "browser",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "domesticDevice",
+     "score": 0,
+     "weight": 6,
+     "contribution": 0
+    },
+    {
+     "id": "device",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "os",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "locale",
+     "score": 0,
+     "weight": 6,
+     "contribution": 0
+    },
+    {
+     "id": "timezoneOffset",
+     "score": 0,
+     "weight": 4,
+     "contribution": 0
+    },
+    {
+     "id": "emojiStyle",
+     "score": 0.4,
+     "weight": 4,
+     "contribution": 2
+    }
+   ]
+  }
+ },
+ {
+  "input": {
+   "name": "empty",
+   "languages": [],
+   "timezone": null,
+   "locale": null,
+   "offsetHours": 0,
+   "userAgent": "",
+   "platform": null,
+   "brands": "",
+   "fonts": [],
+   "country": null
+  },
+  "expected": {
+   "name": "empty",
+   "matchedRegion": null,
+   "regionScore": 0,
+   "rawScore": 0,
+   "signals": [
+    {
+     "id": "timezone",
+     "score": 0,
+     "weight": 26,
+     "contribution": 0
+    },
+    {
+     "id": "language",
+     "score": 0,
+     "weight": 20,
+     "contribution": 0
+    },
+    {
+     "id": "languageVariant",
+     "score": 0,
+     "weight": 12,
+     "contribution": 0
+    },
+    {
+     "id": "chineseFonts",
+     "score": 0,
+     "weight": 16,
+     "contribution": 0
+    },
+    {
+     "id": "vendorFonts",
+     "score": 0,
+     "weight": 10,
+     "contribution": 0
+    },
+    {
+     "id": "domesticBrowser",
+     "score": 0,
+     "weight": 8,
+     "contribution": 0
+    },
+    {
+     "id": "browser",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "domesticDevice",
+     "score": 0,
+     "weight": 6,
+     "contribution": 0
+    },
+    {
+     "id": "device",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "os",
+     "score": 0,
+     "weight": 0,
+     "contribution": 0
+    },
+    {
+     "id": "locale",
+     "score": 0,
+     "weight": 6,
+     "contribution": 0
+    },
+    {
+     "id": "timezoneOffset",
+     "score": 0,
+     "weight": 4,
+     "contribution": 0
+    },
+    {
+     "id": "emojiStyle",
+     "score": 0,
+     "weight": 4,
+     "contribution": 0
+    }
+   ]
+  }
+ }
+]

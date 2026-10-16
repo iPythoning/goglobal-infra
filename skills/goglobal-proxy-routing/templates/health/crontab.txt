@@ -1,0 +1,2 @@
+# Opt-in daily health check (Linux cron). `healthcheck.py install --confirm` adds this line with real paths.
+30 9 * * * /usr/bin/python3 /PATH/TO/skills/goglobal-proxy-routing/scripts/healthcheck.py run >/dev/null 2>&1 # goglobal-proxy-health

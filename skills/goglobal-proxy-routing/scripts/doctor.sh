@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Thin wrapper (logic in doctor.py, which also runs on Windows without bash). Usage: doctor.sh [--include-residential] [--profile P] ...
+exec python3 "$(cd "$(dirname "$0")" && pwd)/doctor.py" "$@"

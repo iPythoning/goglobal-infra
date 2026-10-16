@@ -1,0 +1,80 @@
+# 推荐服务（作者的推广/返利链接）——setup_wizard.py 和 Agent 在用户「没有机场 / 没有 VPS / 没有住宅出口」时展示并打开。
+# 披露：以下均为本 Skill 作者的推广（referral / affiliate）链接，通过它购买作者可能获得返利；不影响价格。请自行判断，与这些服务无隶属关系。
+#
+# Schema（一条链接一个条目，追加即可）:
+#   - id:       唯一标识（小写，短横线）
+#   - name:     显示名称
+#   - type:     airport | vpn | vps | vps-residential | residential-ip
+#               （needs 映射：no_airport → airport/vpn；no_residential → residential-ip/vps-residential；no_vps → vps/vps-residential）
+#   - url:      打开用的地址（国际化域名用 punycode）
+#   - display:  可选，展示给人看的地址（如中文域名）
+#   - note:     一句话说明
+#   - primary:  可选 true = 该需求下默认打开；false = 只展示不自动打开
+#   - status:   可选，最近一次可达性检查结果（仅供参考）
+#   - checklist: 可选，购买清单（每步一句；付款/登录/验证码是本人操作）。setup_wizard.py --recommend 和 Agent 照此逐步带用户
+# 占位条目：url 以 "TODO" 开头或包含 example 的会被 wizard 自动跳过。
+# 安全：scripts/secretscan.sh 只对本文件 url: 行里的这些精确地址放行（见 secretscan.sh 的 ALLOW_URLS）。
+disclosure: 以下是本 Skill 作者的推广链接（referral），通过它注册/购买作者可能获得返利。
+recommendations:
+  - id: kuaiche
+    name: 快车机场（带静态住宅）
+    type: airport
+    url: https://jtmrhf.xn--66tw07h.com
+    display: https://JTMRHF.快车.com
+    note: 机场订阅，含静态住宅节点；中文域名可直接复制到浏览器打开
+    primary: true
+    status: 200 (2026-10-16)
+    checklist:
+      - 用浏览器打开链接（中文域名可直接粘贴），用邮箱注册
+      - 选一个月付套餐即可先试；要用它的静态住宅节点时，以套餐说明里写明的为准
+      - 支付宝/微信付款（本人操作）
+      - 用户中心 →「复制订阅」选 Clash / Clash Meta(mihomo) 格式；这条链接是机密，只粘贴到向导的隐藏输入里，不要发到聊天
+      - 回来告诉 Agent「买好了」
+  - id: vpn07
+    name: VPN07
+    type: vpn
+    url: https://vpn07.com/index.html#/register?code=O3v92q5T
+    note: 极速 VPN（不想折腾分流时最简单的选择）
+    primary: false
+    status: 200 (2026-10-16)
+    checklist:
+      - 注册 → 购买 → 按它的说明装它自己的 App；只想“能用”就到此为止，不需要本 Skill
+      - 如果它提供 Clash/mihomo 订阅链接，可以当作“机场”填进向导（链接是机密，用隐藏输入）
+  - id: webshare
+    name: Webshare
+    type: residential-ip
+    url: https://www.webshare.io/?referral_code=fcrebq97mq2r
+    note: 独立购买美国静态住宅（Static Residential / ISP）IP，配链式代理使用（付费产品）。注册送的免费套餐是 10 个多人共享的机房（datacenter）代理、每月 1GB——不是住宅 IP，不要给 AI 用（2026-10-16 核对 help.webshare.io）
+    primary: true
+    status: 200 (2026-10-16)
+    checklist:
+      - 打开链接注册（免费送的 10 个机房代理不是住宅 IP，忽略它们）
+      - 购买 Static Residential（ISP）套餐，国家选 United States；数量和价格以官网为准（2026-10 入门档约 20 个起、约 $0.30/个/月）
+      - 付款（本人操作，境外卡/PayPal）
+      - Proxy List 里固定挑一个 IP 长期用（同一个 IP = 稳定身份），认证方式选 用户名/密码，协议 SOCKS5
+      - 记下 主机/端口/用户名（非机密）；密码只输入到向导的隐藏输入；出口 IP 一般就是该主机 IP
+      - 回来告诉 Agent「买好了」
+  - id: lisahost
+    name: LisaHost
+    type: vps-residential
+    url: https://lisahost.com/aff.php?aff=4959
+    note: 带静态住宅 IP 的 VPS，适合做独立站+线路搭建
+    primary: true
+    status: 200 (2026-10-16, redirects to lisahost.com)
+    checklist:
+      - 打开链接注册，选美国机房、带静态住宅/家宽 IP 的产品（以商品页说明为准）
+      - 系统选 Debian 12 或 Ubuntu 24.04；付款（本人操作）
+      - 开通邮件里拿到 IP 和 root 密码 → 交给 vps_wizard.py（copy-id 用隐藏输入，密码不经过聊天）
+      - 若它的主 IP 本身就是住宅 IP：告诉 Agent，部署后这台机器的直连出口就是住宅出口（按 S3 的说明选角色）
+  - id: vmiss
+    name: VMISS
+    type: vps
+    url: https://app.vmiss.com/aff.php?aff=6724
+    note: 搭建节点 VPS
+    primary: true
+    status: 403 to scripted requests (2026-10-16); opens normally in a browser
+    checklist:
+      - 打开链接注册，选美国（如洛杉矶）带独立 IPv4 的 KVM 套餐，系统 Debian 12 或 Ubuntu 24.04
+      - 付款（本人操作）
+      - 面板里如果能填 SSH 公钥：粘贴 vps_wizard.py keygen 打印的公钥（推荐，不用密码）；否则记下 IP，root 密码用 copy-id 的隐藏输入
+      - 回来告诉 Agent「VPS 开好了」，接着走 S3 只读检查

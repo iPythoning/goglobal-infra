@@ -1,0 +1,53 @@
+# module: telecom — generated layout; edit freely. Targets use {{group-key}} placeholders resolved from answers.yaml
+id: telecom
+title: 通讯（Telegram / Discord / Line）
+groups:
+- telecom
+description: 默认新加坡（亚洲 Telegram 账号 DC5）。
+default_enabled: true
+rules:
+  platform_a:
+  - RULE-SET,rg-telegram,{{telecom}}
+  - RULE-SET,rg-discord,{{telecom}}
+  tail:
+  - DOMAIN-SUFFIX,telegram.org,{{telecom}}
+  - DOMAIN-SUFFIX,telegram.me,{{telecom}}
+  - DOMAIN-SUFFIX,t.me,{{telecom}}
+  - DOMAIN-SUFFIX,telegra.ph,{{telecom}}
+  - DOMAIN-SUFFIX,tdesktop.com,{{telecom}}
+  - DOMAIN-SUFFIX,line.me,{{telecom}}
+  - DOMAIN-SUFFIX,line-apps.com,{{telecom}}
+  - DOMAIN-SUFFIX,line-scdn.net,{{telecom}}
+  - DOMAIN-SUFFIX,discordapp.com,{{telecom}}
+  - DOMAIN-SUFFIX,discordapp.net,{{telecom}}
+  ip_tail:
+  - IP-CIDR,91.108.4.0/22,{{telecom}}
+  - IP-CIDR,91.108.8.0/22,{{telecom}}
+  - IP-CIDR,91.108.12.0/22,{{telecom}}
+  - IP-CIDR,91.108.16.0/22,{{telecom}}
+  - IP-CIDR,91.108.56.0/22,{{telecom}}
+  - IP-CIDR,109.239.140.0/24,{{telecom}}
+  - IP-CIDR,149.154.160.0/20,{{telecom}}
+  - RULE-SET,rg-telegram-ip,{{telecom}},no-resolve
+rule_providers:
+  rg-telegram:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-telegram.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs
+    interval: 86400
+  rg-telegram-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    path: ./rule-providers/rg-telegram-ip.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs
+    interval: 86400
+  rg-discord:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-discord.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/discord.mrs
+    interval: 86400

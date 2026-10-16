@@ -1,5 +1,9 @@
 # Work status
 
+- 2026-10-16: README rewrite (Pain→Feature→Advantage→Case→Benefit→Value→How to apply) + languages zh-CN/zh-TW/en/ru/fa/ar/vi; IPPure case image `docs/assets/cases/ippure-claude-acceptance.jpg`; routing mermaid updated for goglobal groups. No account-safety promises.
+- 2026-10-16 P2: Skill on `feat/goglobal-proxy-routing-skill` from archive `abd5be6c…27b3`; unittest 112 OK; secretscan 0 HIT. Merging to main when authorized; Release tag still deferred until owner OK after merge.
+- Next after merge: optional tag `goglobal-proxy-routing-v2026.10.16` + Release assets if owner confirms.
+- 2026-10-16: earlier commit added skill alongside flclash (wizard/modules/worker); README index rows.
 - Scope: GoGlobal Infra content navigation / SEO site; first topic is bilingual FlClash AI routing, DNS privacy and a portable Skill, with shop.paibao.ai links.
 - 2026-10-03 beginner edition: rewrote both tutorials for first-time users: download/install, literal node/provider concepts, subscription import, client operations, YAML edits and five copyable Skill conversation rounds.
 - Kept the former guides and existing public case additions in docs/advanced-routing.{zh-CN,en}.md; retained the three-page site URLs, original routing policy and flclash-ai-privacy installation name. No helper code or live client/core/network setting changed.

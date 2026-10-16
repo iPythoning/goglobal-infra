@@ -1,0 +1,4 @@
+interface:
+  display_name: "GoGlobal Proxy Routing"
+  short_description: "Novice-friendly staged setup: AI on one US residential IP, ChatGPT on own VPS, region-aware groups for mihomo/FlClash"
+  default_prompt: "Use $goglobal-proxy-routing. First run scripts/state.py status and resume from the next stage (S0–S9). Ask me one question at a time, detect what you can do on my machine (chat-only / shell / computer-use), ask my secret mode (strict by default), recommend providers only from references/recommendations.yaml, run read-only checks before any change, deploy a VPS only after I approve the listed changes, build and validate the profile, guide import, run the automated checks and the IPPure acceptance test. Report verified / failed / not exercised honestly; never promise no ban."

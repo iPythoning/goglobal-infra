@@ -1,0 +1,3 @@
+REM Opt-in daily health check (Windows Task Scheduler, no admin needed). `healthcheck.py install --confirm` runs this with real paths.
+schtasks /Create /F /SC DAILY /TN goglobal-proxy-health /TR "\"C:\Path\To\python.exe\" \"C:\Path\To\skills\goglobal-proxy-routing\scripts\healthcheck.py\" run" /ST 09:30
+REM remove: schtasks /Delete /F /TN goglobal-proxy-health

@@ -1,0 +1,22 @@
+# Copy to wrangler.toml (do not commit your copy). Run ./build.sh first.
+name = "cfg-hub"                      # neutral name; keep it away from business workers
+main = "dist/worker.js"
+compatibility_date = "2026-09-01"
+workers_dev = false                   # *.workers.dev is blocked in mainland China; use a custom domain
+routes = [ { pattern = "cfg.example.com", custom_domain = true } ]
+
+[[kv_namespaces]]
+binding = "CFG"
+id = "<KV_NAMESPACE_ID>"
+
+[[durable_objects.bindings]]
+name = "GUARD"                        # failed-login limiter (10 / 15 min per tenant+IP)
+class_name = "Guard"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Guard"]
+
+# Secrets (encrypted by Cloudflare, never in this file):
+#   openssl rand -base64 32 | npx wrangler secret put ENC_KEY       # AES-GCM key for answers' secrets in KV
+#   openssl rand -base64 32 | npx wrangler secret put SESSION_KEY   # HMAC key for admin session cookies

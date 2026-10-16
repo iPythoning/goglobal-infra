@@ -1,0 +1,94 @@
+# module: social — generated layout; edit freely. Targets use {{group-key}} placeholders resolved from answers.yaml
+id: social
+title: 社媒电商（X / Meta / TikTok / Amazon，账号敏感，固定出口）
+groups:
+- social
+description: 选项不含香港及被 TikTok 识别成别国的出口（constraints.tiktok_forbidden_filters）。
+default_enabled: true
+rules:
+  platform_a:
+  - DOMAIN-SUFFIX,capcut.com,{{social}}
+  - DOMAIN-SUFFIX,tiktokshop.com,{{social}}
+  - DOMAIN-SUFFIX,tiktokcdn.com,{{social}}
+  - DOMAIN-SUFFIX,tiktokcdn-us.com,{{social}}
+  - DOMAIN-SUFFIX,tiktokv.us,{{social}}
+  - DOMAIN-SUFFIX,tiktokw.us,{{social}}
+  - RULE-SET,rg-tiktok,{{social}}
+  - DOMAIN-SUFFIX,threads.net,{{social}}
+  - DOMAIN-SUFFIX,threads.com,{{social}}
+  - DOMAIN-SUFFIX,messenger.com,{{social}}
+  - RULE-SET,rg-facebook,{{social}}
+  - RULE-SET,rg-instagram,{{social}}
+  - RULE-SET,rg-whatsapp,{{social}}
+  - RULE-SET,rg-twitter,{{social}}
+  platform_b:
+  - RULE-SET,rg-primevideo,{{social}}
+  - RULE-SET,rg-amazon,{{social}}
+  tail:
+  - DOMAIN-SUFFIX,tiktok.com,{{social}}
+  - DOMAIN-SUFFIX,tiktokv.com,{{social}}
+  - DOMAIN-SUFFIX,ttlivecdn.com,{{social}}
+  - DOMAIN-SUFFIX,ibyteimg.com,{{social}}
+  - DOMAIN-SUFFIX,facebook.com,{{social}}
+  - DOMAIN-SUFFIX,fb.com,{{social}}
+  - DOMAIN-SUFFIX,fb.me,{{social}}
+  - DOMAIN-SUFFIX,fbcdn.net,{{social}}
+  - DOMAIN-SUFFIX,fbsbx.com,{{social}}
+  - DOMAIN-SUFFIX,instagram.com,{{social}}
+  - DOMAIN-SUFFIX,cdninstagram.com,{{social}}
+  - DOMAIN-SUFFIX,whatsapp.com,{{social}}
+  - DOMAIN-SUFFIX,whatsapp.net,{{social}}
+  - DOMAIN-SUFFIX,twitter.com,{{social}}
+  - DOMAIN-SUFFIX,x.com,{{social}}
+  - DOMAIN-SUFFIX,t.co,{{social}}
+  - DOMAIN-SUFFIX,twimg.com,{{social}}
+rule_providers:
+  rg-tiktok:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-tiktok.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs
+    interval: 86400
+  rg-twitter:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-twitter.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitter.mrs
+    interval: 86400
+  rg-facebook:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-facebook.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/facebook.mrs
+    interval: 86400
+  rg-instagram:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-instagram.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/instagram.mrs
+    interval: 86400
+  rg-whatsapp:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-whatsapp.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/whatsapp.mrs
+    interval: 86400
+  rg-amazon:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-amazon.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/amazon.mrs
+    interval: 86400
+  rg-primevideo:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-primevideo.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/primevideo.mrs
+    interval: 86400
