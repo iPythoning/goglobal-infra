@@ -1,82 +1,183 @@
-# GoGlobal Infra: Practical Infrastructure Guides and Resources
+# GoGlobal Infra
 
-[Content navigation site](https://ipythoning.github.io/goglobal-infra/) · [中文](README.md) · [Beginner guide](docs/tutorial.en.md) · [中文完整教程](docs/tutorial.zh-CN.md)
+[Site](https://ipythoning.github.io/goglobal-infra/) ·
+[简体中文](README.md) ·
+[繁體中文](README.zh-TW.md) ·
+[English](README.en.md) ·
+[Русский](README.ru.md) ·
+[فارسی](README.fa.md) ·
+[العربية](README.ar.md) ·
+[Tiếng Việt](README.vi.md)
 
-GoGlobal Infra is a content hub for practical, verifiable infrastructure guides and tools. Its first topic is **AI routing, fixed egress, and DNS privacy across the Clash family**: identify the client and core, configure routing for each service, verify egress and DNS independently, and preserve existing routing and subscription updates for other sites.
+Practical network infrastructure for people in **censored or heavily filtered regions** who need overseas LLMs and social platforms. Reviewable mihomo / Clash routing, fixed egress where it matters, and separate acceptance for DNS, WebRTC, timezone and related signals. **No promise of zero bans, anonymity, or zero disruption.**
 
-The first topic includes computer settings, detailed FlClash steps, independent acceptance checks, and a configuration Skill that different local agents can read. The Skill now covers a Clash-family adaptation workflow while retaining the existing `skills/flclash-ai-privacy/` path and name. **macOS / FlClash 0.8.98** is the only client tested in this repository's case; other clients, cores, and platforms need separate adaptation and validation. The beginner guide covers installation, subscriptions, YAML and Skill conversations; the [advanced guide](docs/advanced-routing.en.md) preserves the original investigation documented on **2026-10-02 UTC** and does not imply identical features across clients. An IP lookup, a node label, or a third-party score does not establish residential classification, consistent egress for every protocol, or account safety.
+Primary Skill: [goglobal-proxy-routing](skills/goglobal-proxy-routing/SKILL.md) (sibling of [flclash-ai-privacy](skills/flclash-ai-privacy/SKILL.md)).
 
-## Start here
+---
 
-| Goal | Resource |
+## Pain
+
+In mainland China, Iran, Russia, Vietnam, Myanmar, parts of the Middle East and Central Asia, and similar environments, the hard part is rarely “the site loads.” It is environment consistency:
+
+| Pain | What you see | Why it hurts |
+| --- | --- | --- |
+| Datacenter / shared VPN egress | CAPTCHA, soft blocks, endless re-auth on Claude / ChatGPT | Platforms treat cheap shared and cloud IPs as high risk |
+| DNS leak | Proxy on, resolution still via local ISP | US egress + domestic resolvers = contradictory signals |
+| WebRTC / IPv6 bypass | Browser exposes real IP or another proxy | Page IP ≠ app/API IP |
+| One node for everything | AI, payments, TikTok, Netflix share one dirty path | Region mismatches and risk stack together |
+| ChatGPT “reconnecting” | QUIC / drifting nodes / no sticky IPv4 | Sessions die; hard to debug |
+| Reality blocked | Handshake fails from the local network | Swapping airports without a runbook wastes time |
+| Fingerprint clash | UTC+8, local language, fonts, relay `BASE_URL` | Tools like IPPure / CheckCC score “local-user” risk |
+| Fake “residential” labels | Name says home broadband; ASN says datacenter | Short probes pass; account risk remains |
+
+Public notes: Anthropic documents **unsupported regions** and may act on accounts created from them; community checkers ([IPPure Claude](https://ippure.com/claude.html), [CheckCC](https://checkcc.org)) split egress, DNS, WebRTC, locale and fonts into measurable signals. This repo teaches you to **measure and fix layers separately**. It does not claim to bypass provider ToS or regional policy.
+
+---
+
+## Features
+
+- **Service routing, not one tunnel**: Claude / LinkedIn / payments → one US static residential exit; ChatGPT → fixed US VPS; social, streaming, chat and developer traffic by region.
+- **Invariant checks**: no airport members in the residential group; shared subs out of ChatGPT backup; DNS without fallback; Stripe/PayPal before OpenAI rulesets.
+- **Wizard + private home**: secrets via hidden input; all private files under `~/.config/goglobal-proxy/`.
+- **S8 acceptance**: `acceptance.py` aligned with IPPure; local CheckCC v1.1.1–parity page in `assets/envcheck/`.
+- **Reality-blocked runbook**: NIC-bound probe, rotate port/SNI/Hysteria2, CDN, re-IP, read-only 3x-ui import.
+- **Optional cfg-hub**: Worker subscription + deploy helper (secrets never printed).
+- **Multi-client notes**: macOS / Windows / Android / iOS; TUN on, system proxy off by default.
+
+---
+
+## Advantages
+
+| Common approach | This Skill |
 | --- | --- |
-| Install and connect for the first time | [English beginner guide](docs/tutorial.en.md) |
-| Investigate DNS and chaining after setup | [Advanced Mihomo case](docs/advanced-routing.en.md) |
-| Work with an agent that has local permissions | [Configuration Skill](skills/flclash-ai-privacy/SKILL.md) |
-| Interactive mihomo/Clash routing (AI residential exit, region-aware groups, wizard) | [goglobal-proxy-routing](skills/goglobal-proxy-routing/SKILL.md) |
-| Check client and core compatibility | [Compatibility reference](skills/flclash-ai-privacy/references/clash-compatibility.md) |
-| Prepare basic domain and mainland routing rules | [Portable policy fragment](skills/flclash-ai-privacy/templates/routing-policy.portable.yaml) |
-| Understand inputs and operating boundaries | [Plan schema](skills/flclash-ai-privacy/references/plan-schema.md) · [Agent workflow](skills/flclash-ai-privacy/references/agent-workflow.md) |
-| Prepare your own plan | [Placeholder template](skills/flclash-ai-privacy/templates/network-plan.example.json) |
+| Global VPN / single node | Per-platform groups; no silent failover to unverified exits |
+| “IP country only” | Also checks DNS, WebRTC, TUN, timezone, language, fonts |
+| Hand-edit YAML forever | Agent-readable S0–S9 flow; review before apply |
+| Guess-and-swap nodes | Layered evidence: invariants, doctor, validate, acceptance |
+| Chase detector scores | Does **not** rewrite fonts to game scores; network ≠ device layer |
 
-## Adapt to your client
+---
 
-The workflow first checks the actual client, core version, and profile import or override mechanism. The basic template uses inline rules without requiring MRS or `RULE-SET`. It is a fragment with placeholders, cannot be imported as a complete profile, and needs ongoing domain coverage maintenance. Merge it using the client's supported rule and group syntax, then verify which rules match.
+## Cases
 
-The [advanced Mihomo fragment](skills/flclash-ai-privacy/templates/routing-policy.redacted.yaml) and bundled Python helper require the corresponding Mihomo configuration capabilities; do not apply them directly to a legacy Clash core. Check chained dialing, DNS, TUN, and rule-set formats individually in the compatibility reference. A shared workflow does not mean every client supports the same advanced YAML.
+### 1) IPPure · Claude environment check
 
-## Routing design
+Live page: [https://ippure.com/claude.html](https://ippure.com/claude.html)
 
-The latest redacted case uses the following policy. Its [case reference](skills/flclash-ai-privacy/references/sanitized-network-case.md) records the short probes and their limits.
+Redacted screenshot from an acceptance run under this Skill (egress IPs blurred; local font signals may still add points—expected):
 
-```mermaid
-flowchart LR
-    A[Browser / AI CLI] --> B[System proxy / TUN]
-    B --> C{Ordered service rules}
-    C --> D[Chinese AI / mainland China DIRECT]
-    C --> E[Foreign AI fixed-egress group]
-    C --> F[Existing automatic group for other sites]
-    E --> G[Direct to fixed residential proxy]
-    E -. Optional path .-> H[HK upstream → fixed residential proxy]
+![IPPure Claude check: US egress, no WebRTC real-IP leak, no domestic DNS, low overall risk](docs/assets/cases/ippure-claude-acceptance.jpg)
+
+Signals visible in the shot:
+
+- `claude.ai` egress in the United States (Ashburn area)
+- WebRTC: **no real IP leak**
+- DNS: overseas resolvers only — **no domestic ISP DNS**
+- About **22 / 100 · low risk**; remaining weight often from **installed CJK fonts** (device layer, separate from routing)
+
+### 2) CheckCC · environment fingerprint
+
+Live page: [https://checkcc.org](https://checkcc.org)
+
+CheckCC scores dozens of signals (timezone, language, fonts, egress, WebRTC, DNS, reachability). This Skill ports the same class of checks into `acceptance.py envcheck` (MIT; see `THIRD_PARTY/`) and keeps checkcc.org / ippure.com as **external cross-checks** (both routed via the US residential group).
+
+> A case shows one measured network environment. It does **not** prove long-term stability, residential purity, or account safety.
+
+---
+
+## Benefits
+
+- Fewer “page works, account keeps tripping risk” loops: egress, DNS and WebRTC verified apart.
+- ChatGPT, Claude, social and payments stop sharing one dirty path.
+- When Reality is blocked, you get a runbook instead of endless node roulette.
+- An agent can walk a novice from client install to S8; unrelated routing and subscriptions stay intact.
+
+---
+
+## Value
+
+Turns “export networking” from folklore into **repeatable engineering**: reviewable rules, local secrets, public reference checkers, documented limits. Useful for trade, content and engineering teams that need overseas LLMs and social apps under censorship—while staying honest that **policy and device fingerprints can still block you**.
+
+---
+
+## How to apply
+
+### 1. Install the Skill
+
+```sh
+DO_NOT_TRACK=1 npx --yes skills add iPythoning/goglobal-infra \
+  --skill goglobal-proxy-routing --global --agent claude-code --copy --yes
 ```
 
-“Direct to residential proxy” still uses the residential proxy; it omits the HK upstream. The foreign AI group contains no `DIRECT` path and does not fail over to unverified egress; Chinese AI `DIRECT` rules take priority. The HK chain is optional and needs a separate comparison. It does not promise to eliminate jitter.
+Swap `--agent` for Codex / Cursor / OpenCode / Copilot. Bootstrap and offline notes: [install.md](skills/goglobal-proxy-routing/references/install.md).
 
-Other sites use the existing URLTest automatic group. This case selected that group without changing its membership: candidates include both subscription nodes and custom residential nodes, so it is not an airport-only group. Excluding residential candidates needs a separate reviewed change. DNS, WebRTC, and IPv6 also need independent validation; the routing diagram does not establish their behavior.
+Tell the agent: **“Use goglobal-proxy-routing to configure from scratch”** (S0–S9).
 
-## Use the Skill
+### 2. Wizard only
 
-A tool with Skill support can install the entire `skills/flclash-ai-privacy/` directory. An agent without a Skill registry can read its `SKILL.md` and referenced files directly. It still needs the appropriate file, network, and application permissions; a Markdown document does not grant them.
+```sh
+python3 -m pip install pyyaml
+cd skills/goglobal-proxy-routing
+python3 scripts/setup_wizard.py
+python3 scripts/validate.py ~/.config/goglobal-proxy/profile.<timestamp>.yaml \
+  ~/.config/goglobal-proxy/values.env --fetch-core
+python3 scripts/acceptance.py
+```
 
-Example task:
+Cross-check in a browser: ippure.com/claude.html and checkcc.org.
 
-> Read `skills/flclash-ai-privacy/SKILL.md` and the compatibility reference in this repository. First identify the Clash-family client and core I explicitly specify, audit only the designated profile and network context, and produce a reviewable patch plan adapted to that client. Preserve other routing and the original subscription. Do not stop the core or TUN or close existing connections. A trusted local runtime must handle credentials without exposing them to the conversation or public repository. After this change is authorized, apply it and independently verify service rules, AI TCP egress, DNS, WebRTC, IPv6, and subscription behavior.
+### 3. Start here
 
-The Python helper targets the Mihomo configuration documented for it. It produces a review by default and writes the source profile only with explicit `--apply`. It does not load a client, control the network core, or automatically implement the new service-routing templates. The Skill handles loading and verification according to the installed client's capabilities.
+| Goal | Link |
+| --- | --- |
+| Main Skill | [goglobal-proxy-routing](skills/goglobal-proxy-routing/SKILL.md) |
+| Legacy helper | [flclash-ai-privacy](skills/flclash-ai-privacy/SKILL.md) |
+| Beginner guides | [中文](docs/tutorial.zh-CN.md) · [English](docs/tutorial.en.md) |
+| Historical case | [Advanced](docs/advanced-routing.en.md) |
 
-## What the case established
+One documented live client in this repo: macOS / FlClash **0.8.98**. Other clients need their own acceptance.
 
-During the earlier FlClash investigation, two AI TCP paths reached the same fixed egress and the extended DNS test did not show the local ISP's resolvers. A candidate labeled residential exposed WARP, and WebRTC revealed another proxy egress. These are historical observations, not current DNS, WebRTC, or IPv6 validation results for the latest configuration or other clients.
+---
 
-The latest case returned foreign AI traffic to the residential proxy directly, Chinese AI and mainland traffic to `DIRECT`, and other sites to the existing automatic group. Short probes included ordinary requests taking 5–6 seconds; even 30 successful fresh connections do not establish long-term stability. Anonymous HTTP 401/404 responses support connectivity checks, not account status or successful API inference. Fixed egress, residential classification, regional eligibility, and account safety each need their own evidence.
+## Routing map
 
-The tutorial retains those limits and shows how to investigate them. It does not alter language, timezone, or fonts to chase a score, and makes no account-safety or zero-disruption promise.
+Nine visible groups by default (`answers.yaml` can rename / retarget; regional pools stay `hidden`):
 
-## Sources and related links
+```mermaid
+flowchart TB
+  subgraph clients[Clients]
+    B[Browser / AI CLI / App]
+  end
+  B --> T[System proxy or TUN]
+  T --> R{Ordered service rules}
+  R --> RES[US residential<br/>Claude · LinkedIn · pay · checkers]
+  R --> GPT[ChatGPT<br/>fixed US VPS]
+  R --> GOOG[Google]
+  R --> SOC[Social / commerce]
+  R --> MEDIA[Streaming]
+  R --> TEL[Messaging]
+  R --> DEV[Developers]
+  R --> DEF[Default proxy]
+  R --> MAN[Manual]
+  RES --> IP[(Same static residential IP)]
+  GPT --> VPS[(Sticky VPS IPv4)]
+```
 
-Primary configuration references are [FlClash](https://github.com/chen08209/FlClash), [Mihomo](https://wiki.metacubex.one/en/config/), and [ACL4SSR AI rules](https://github.com/ACL4SSR/ACL4SSR/blob/master/Clash/Ruleset/AI.list). Independent checks draw on [DNSLeakTest](https://dnsleaktest.com/), [FuckClaude](https://github.com/LinXiaoTao/FuckClaude), and [check-cc](https://github.com/yacuo/check-cc). Their inclusion does not imply an official joint guarantee.
+Mainland AI / `geosite:cn` stay DIRECT where configured. Foreign DoH via residential; domestic DoH for CN names; **no DNS fallback**.
 
-Repository: [iPythoning/goglobal-infra](https://github.com/iPythoning/goglobal-infra). Related: [shop.paibao.ai](https://shop.paibao.ai).
+---
 
-Public files contain placeholders and general examples, without private subscriptions, proxy credentials, personal public IP addresses, device paths, or exported configurations.
+## Limits
 
-## Maintain the navigation site
+Low detector score ≠ account safety. Node marketing labels ≠ residential ASN. Public files are placeholders only. Checkers and this repo share no official partnership.
 
-`site.json` supplies site metadata, links, dates and article navigation. After changing a Markdown guide, regenerate the static HTML in `docs/`. GitHub Pages serves `/docs` from `main`.
+## Sources
+
+[FlClash](https://github.com/chen08209/FlClash) · [Mihomo](https://wiki.metacubex.one/en/config/) · [IPPure](https://ippure.com/claude.html) · [CheckCC](https://checkcc.org)
+
+Repo: [iPythoning/goglobal-infra](https://github.com/iPythoning/goglobal-infra) · Related: [shop.paibao.ai](https://shop.paibao.ai)
 
 ```sh
 python3 -m pip install -r requirements.txt
 python3 scripts/build_site.py --config site.json
 ```
-
-This build reads public documents only. Register real content and accurate update dates when adding an article.
