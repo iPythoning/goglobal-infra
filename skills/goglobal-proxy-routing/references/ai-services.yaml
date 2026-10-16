@@ -1,0 +1,128 @@
+# AI / LLM service catalog — data for scripts/assign_ai_routes.py and scripts/check_invariants.py
+# exit:
+#   residential  -> the AI group (explicit select whose every option exits at ONE static-residential IP)
+#   dedicated:<key> -> a dedicated group passed with --dedicated <key>=<group> (e.g. openai on a fixed US VPS)
+# Every domain a service needs to work (auth, static, API, telemetry it blocks on) must be listed, otherwise
+# that part falls to an auto/url-test group with another exit country and the site half-loads or refuses.
+# quic_block: emit AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,x)),REJECT so browsers fall back to TCP
+#   (residential SOCKS5 usually has no UDP; QUIC otherwise takes a different path).
+# probe: hostnames used by reports/tests (default = each domain/suffix itself).
+version: 1
+rule_providers:
+  routing-ai-global:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs
+    path: ./rule-providers/routing-ai-global.mrs
+    interval: 86400
+services:
+  - id: anthropic
+    name: Claude / Anthropic / Claude Code
+    exit: residential
+    regions: Anthropic supported countries (not CN/HK/MO); keep ONE US residential IP
+    quic_block: true
+    domain_suffix: [anthropic.com, claude.ai, claude.com, claudeusercontent.com, clau.de]
+    domain: [cdn.usefathom.com, servd-anthropic-website.b-cdn.net]
+    notes: Hard rule. Never mix with airports.
+  - id: openai
+    name: ChatGPT / OpenAI / Sora / Codex
+    exit: dedicated:openai
+    allow_backup: true   # the dedicated group may contain a reviewed airport fallback (no HK) — reported as WARN
+    regions: not CN/HK/MO; fixed US IPv4 recommended
+    quic_block: true
+    domain_suffix: [openai.com, chatgpt.com, chat.com, oaistatic.com, oaiusercontent.com, sora.com, openaiapi-site.azureedge.net]
+    domain: [client-api.arkoselabs.com, events.statsigapi.net]
+    notes: Keep its own route; do not move ChatGPT into the residential group unless the user decides so.
+  - id: google-gemini
+    name: Gemini / AI Studio / NotebookLM / Google Labs / DeepMind
+    exit: residential
+    regions: Gemini available in US (and HK since 2026-03); account region is sticky — keep one country
+    quic_block: true
+    domain_suffix: [gemini.google.com, gemini.google, bard.google.com, aistudio.google.com, makersuite.google.com,
+                    generativelanguage.googleapis.com, alkalimakersuite-pa.clients6.google.com, ai.google.dev, ai.google,
+                    notebooklm.google.com, notebooklm.google, labs.google, labs.google.com, deepmind.google, deepmind.com]
+    notes: Needs the google-account-deps entry too — that was the real-world bug (page on residential, sign-in/static on airport auto-select).
+  - id: google-account-deps
+    name: Google sign-in / static / API domains that Gemini & NotebookLM load
+    exit: residential
+    required_by: [google-gemini]
+    quic_block: true
+    domain_suffix: [accounts.google.com, myaccount.google.com, accounts.youtube.com, apis.google.com, ogs.google.com,
+                    play.google.com, clients6.google.com, consent.google.com, www.google.com, googleapis.com, gstatic.com,
+                    recaptcha.net, google.dev]
+    domain: [lh3.googleusercontent.com, lh4.googleusercontent.com, lh5.googleusercontent.com, lh6.googleusercontent.com,
+             fonts.googleapis.com, fonts.gstatic.com, ssl.gstatic.com, www.gstatic.com, signaler-pa.googleapis.com,
+             waa-pa.clients6.google.com, content-autofill.googleapis.com]
+    probe: [accounts.google.com, www.gstatic.com, fonts.gstatic.com, apis.google.com, ogs.google.com, play.google.com,
+            signaler-pa.googleapis.com, waa-pa.clients6.google.com, alkalimakersuite-pa.clients6.google.com, lh3.googleusercontent.com, www.google.com]
+    notes: Tradeoff — googleapis/gstatic also serve some YouTube/Drive assets, which then use residential bandwidth. Keep youtube.com/googlevideo.com/ytimg.com on the YouTube group.
+  - id: microsoft-copilot
+    name: Microsoft Copilot / Bing chat
+    exit: residential
+    regions: many countries (HK supported 2026); keep one country for the Microsoft account
+    domain_suffix: [copilot.microsoft.com, copilot.cloud.microsoft, sydney.bing.com, edgeservices.bing.com, login.live.com, login.microsoftonline.com]
+  - id: github-copilot
+    name: GitHub Copilot
+    exit: residential
+    domain_suffix: [githubcopilot.com, copilot-proxy.githubusercontent.com, copilot-telemetry.githubusercontent.com]
+    probe: [api.githubcopilot.com, copilot-proxy.githubusercontent.com]
+  - id: perplexity
+    name: Perplexity
+    exit: residential
+    domain_suffix: [perplexity.ai, pplx.ai, perplexity.com]
+  - id: xai
+    name: Grok / xAI
+    exit: residential
+    domain_suffix: [x.ai, grok.com]
+    notes: Grok inside x.com follows the X group; use grok.com for the residential path.
+  - id: mistral
+    name: Mistral
+    exit: residential
+    domain_suffix: [mistral.ai]
+  - id: cohere
+    name: Cohere
+    exit: residential
+    domain_suffix: [cohere.com, cohere.ai]
+  - id: meta-ai
+    name: Meta AI
+    exit: residential
+    domain_suffix: [meta.ai]
+    notes: Login may use facebook.com (Meta group).
+  - id: poe
+    name: Poe
+    exit: residential
+    domain_suffix: [poe.com, poecdn.net]
+  - id: character-ai
+    name: Character.AI
+    exit: residential
+    domain_suffix: [character.ai, c.ai]
+  - id: huggingface
+    name: Hugging Face
+    exit: residential
+    domain_suffix: [huggingface.co, hf.co, hf.space]
+    notes: Large model downloads (cdn-lfs) use residential bandwidth; switch to a stable airport group explicitly if needed.
+  - id: api-aggregators
+    name: OpenRouter / Groq / Together / Replicate / Fireworks
+    exit: residential
+    domain_suffix: [openrouter.ai, groq.com, together.ai, together.xyz, replicate.com, replicate.delivery, fireworks.ai]
+  - id: coding-tools
+    name: Cursor / Windsurf / JetBrains AI / Augment / v0 / bolt / Lovable
+    exit: residential
+    domain_suffix: [cursor.com, cursor.sh, cursorapi.com, windsurf.com, codeium.com, codeiumdata.com, jetbrains.ai, grazie.ai,
+                    grazie.aws.intellij.net, augmentcode.com, v0.dev, v0.app, bolt.new, lovable.dev]
+  - id: search-assistants
+    name: You.com / Phind / Blackbox
+    exit: residential
+    domain_suffix: [you.com, phind.com, blackbox.ai]
+  - id: media-gen
+    name: Midjourney / Runway / ElevenLabs / Suno / Udio / Stability / Ideogram / Leonardo / Pika / Luma / HeyGen / Kling / Hailuo
+    exit: residential
+    domain_suffix: [midjourney.com, runwayml.com, elevenlabs.io, suno.com, suno.ai, udio.com, stability.ai, ideogram.ai, leonardo.ai,
+                    pika.art, lumalabs.ai, heygen.com, klingai.com, hailuoai.com, civitai.com]
+    notes: Midjourney bot itself runs in Discord (Discord group).
+  - id: catch-all
+    name: geosite category-ai-!cn (anything else AI, outside China)
+    exit: residential
+    rule_set: [routing-ai-global]
+    notes: Placed after the explicit lists. Chinese AI (category-ai-cn, DeepSeek, Kimi, Qwen…) stays DIRECT elsewhere.

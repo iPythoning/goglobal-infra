@@ -1,26 +1,447 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Configure AI network routing with an agent</title><meta name="description" content="Discover, prepare, review, apply with permission, and verify AI network routing.">
+<title>Your First Clash Setup: Installation, Subscriptions, YAML and Skills</title><meta name="description" content="A first-time guide to FlClash installation, nodes and providers, subscription import, browser connectivity, YAML edits and guided Skill conversations.">
 <link rel="canonical" href="https://ipythoning.github.io/goglobal-infra/articles/flclash-ai-privacy.en.html"><link rel="alternate" hreflang="zh-CN" href="https://ipythoning.github.io/goglobal-infra/articles/flclash-ai-privacy.zh-CN.html"><link rel="alternate" hreflang="en" href="https://ipythoning.github.io/goglobal-infra/articles/flclash-ai-privacy.en.html">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Configure AI network routing with an agent"><meta property="og:description" content="Discover, prepare, review, apply with permission, and verify AI network routing.">
+<meta property="og:title" content="Your First Clash Setup: Installation, Subscriptions, YAML and Skills"><meta property="og:description" content="A first-time guide to FlClash installation, nodes and providers, subscription import, browser connectivity, YAML edits and guided Skill conversations.">
 <meta property="og:url" content="https://ipythoning.github.io/goglobal-infra/articles/flclash-ai-privacy.en.html"><meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="https://ipythoning.github.io/goglobal-infra/assets/styles.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Configure AI network routing with an agent", "description": "Discover, prepare, review, apply with permission, and verify AI network routing.", "inLanguage": "en", "datePublished": "2026-10-02", "dateModified": "2026-10-16", "author": {"@type": "Person", "name": "iPythoning"}, "mainEntityOfPage": "https://ipythoning.github.io/goglobal-infra/articles/flclash-ai-privacy.en.html"}</script>
+<link rel="stylesheet" href="https://ipythoning.github.io/goglobal-infra/assets/styles.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Your First Clash Setup: Installation, Subscriptions, YAML and Skills", "description": "A first-time guide to FlClash installation, nodes and providers, subscription import, browser connectivity, YAML edits and guided Skill conversations.", "inLanguage": "en", "datePublished": "2026-10-02", "dateModified": "2026-10-03", "author": {"@type": "Person", "name": "iPythoning"}, "mainEntityOfPage": "https://ipythoning.github.io/goglobal-infra/articles/flclash-ai-privacy.en.html"}</script>
 </head><body><a class="skip" href="#content">Skip to content / 跳至正文</a>
 <header><a class="brand" href="https://ipythoning.github.io/goglobal-infra/">GoGlobal Infra</a>
-<nav aria-label="Project"><a href="https://github.com/iPythoning/goglobal-infra">GitHub</a><a href="https://github.com/iPythoning/goglobal-infra/blob/main/skills/goglobal-proxy-routing/SKILL.md">Agent Skill</a><a href="https://shop.paibaowork.com/products/jingtai-ip-geren">派宝网络服务</a></nav></header>
-<main id="content"><div class="breadcrumb"><a href="https://ipythoning.github.io/goglobal-infra/">GoGlobal Infra</a> / AI network privacy</div><div class="languages"><a lang="zh-CN" href="https://ipythoning.github.io/goglobal-infra/articles/flclash-ai-privacy.zh-CN.html">zh-CN</a> · <a lang="en" href="https://ipythoning.github.io/goglobal-infra/articles/flclash-ai-privacy.en.html">en</a></div><article><h1 id="configure-an-overseas-ai-network-with-an-agent">Configure an overseas AI network with an agent</h1>
-<p>Read the only maintained <a href="https://github.com/iPythoning/goglobal-infra/blob/main/skills/goglobal-proxy-routing/SKILL.md">goglobal-proxy-routing Skill</a>, its architecture and client references.</p>
+<nav aria-label="Project"><a href="https://github.com/iPythoning/goglobal-infra">GitHub</a><a href="https://github.com/iPythoning/goglobal-infra/blob/main/skills/flclash-ai-privacy/SKILL.md">Agent Skill</a><a href="https://shop.paibao.ai">shop.paibao.ai</a></nav></header>
+<main id="content"><div class="breadcrumb"><a href="https://ipythoning.github.io/goglobal-infra/">GoGlobal Infra</a> / AI network privacy</div><div class="languages"><a lang="zh-CN" href="https://ipythoning.github.io/goglobal-infra/articles/flclash-ai-privacy.zh-CN.html">zh-CN</a> · <a lang="en" href="https://ipythoning.github.io/goglobal-infra/articles/flclash-ai-privacy.en.html">en</a></div><article><h1 id="your-first-clash-setup-installation-subscriptions-yaml-and-skills">Your First Clash Setup: Installation, Subscriptions, YAML and Skills</h1>
+<p><a href="https://ipythoning.github.io/goglobal-infra/articles/flclash-ai-privacy.zh-CN.html">中文</a> · <a href="https://github.com/iPythoning/goglobal-infra/blob/main/README.en.md">Project home</a> · <a href="https://github.com/iPythoning/goglobal-infra/blob/main/docs/advanced-routing.en.md">Advanced troubleshooting</a></p>
+<p>Start here if you have never used Clash or written a configuration file. First get one ordinary browser connection working. Then learn how different sites use different routes, and how to ask a local agent to help. The initial steps require no terminal, residential proxy or Hong Kong server.</p>
+<p>Clash-family software handles network connections according to rules. You normally install a graphical client, such as FlClash or Clash Verge Rev. Its embedded <strong>core</strong> performs the forwarding. This guide demonstrates FlClash; the concepts apply across clients, but their buttons and supported fields differ.</p>
+<p>Sources were checked on <strong>2026-10-03</strong>: the official latest release was 0.8.99, with key controls checked in its public source. The only device-tested case remains <strong>macOS FlClash 0.8.98</strong>. Newer versions and other platforms have not been device-tested here. Locate controls by names/icons rather than fixed screen coordinates. For another client, read the <a href="https://github.com/iPythoning/goglobal-infra/blob/main/skills/flclash-ai-privacy/references/clash-compatibility.md">compatibility reference</a>.</p>
+<h2 id="1-download-and-install">1. Download and install</h2>
+<h3 id="choose-the-package-for-your-device">Choose the package for your device</h3>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>How to identify it</th>
+<th>Package name contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Apple Silicon Mac</td>
+<td>Apple menu → About This Mac shows an Apple M-series chip</td>
+<td><code>macos-arm64.dmg</code></td>
+</tr>
+<tr>
+<td>Intel Mac</td>
+<td>About This Mac shows Intel</td>
+<td><code>macos-amd64.dmg</code></td>
+</tr>
+<tr>
+<td>Intel/AMD Windows PC</td>
+<td>Settings → System → About shows an x64 system</td>
+<td><code>windows-amd64-setup.exe</code></td>
+</tr>
+<tr>
+<td>Windows ARM PC</td>
+<td>The same screen shows ARM64</td>
+<td><code>windows-arm64-setup.exe</code></td>
+</tr>
+<tr>
+<td>Android</td>
+<td>Match the device architecture; modern ARM phones usually use arm64-v8a</td>
+<td>The matching APK</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>Identify distribution and processor architecture</td>
+<td>Matching DEB, RPM or AppImage</td>
+</tr>
+</tbody>
+</table>
+<p>The official FlClash packages used for this guide do not include iPhone/iPad. An Android APK cannot be installed on an iPhone.</p>
 <ol>
-<li>Confirm local execution permissions, client/core versions, target services and existing resources. Never send credentials or subscription URLs to chat.</li>
-<li>Review the proposed policy: designated residential egress for Claude/LinkedIn/payments, a designated US VPS for ChatGPT, and platform-specific region groups. Verify applicability rather than assuming every platform supports these regions.</li>
-<li>Review port isolation, private-value escaping and diagnostic output before using helpers. Do not run probing or reconnect fixes automatically.</li>
-<li>Prepare a private candidate, validate with the actual supported core and preserve the original configuration.</li>
-<li>Apply only within explicit authorization, using the verified client loading method. Do not stop a running core or close connections without permission.</li>
-<li>Verify fresh business requests, routing and DNS separately; report failures, untested layers and rollback instructions. Configuration validity does not prove account eligibility or inference success.</li>
+<li>Open the <a href="https://github.com/chen08209/FlClash/releases/latest">official FlClash download page</a>.</li>
+<li>Expand <strong>Assets</strong>, the release's downloadable files.</li>
+<li>Select the package in the table. <strong>Source code</strong> is for developers, not a normal installer.</li>
+<li>Wait for the download, then open it from your browser's downloads or your Downloads folder.</li>
 </ol>
-<p>The template requires existing network resources; it does not buy or provision them. <a href="https://shop.paibaowork.com/products/jingtai-ip-geren">Network services</a>.</p>
-<p><a href="https://github.com/iPythoning/goglobal-infra/blob/main/docs/network-case-history.md">Historical observations</a> are not live proof of the new version. <a href="https://ipythoning.github.io/goglobal-infra/articles/flclash-ai-privacy.zh-CN.html">中文</a>.</p></article></main>
-<footer><p>GoGlobal Infra · <a href="https://github.com/iPythoning/goglobal-infra">Source &amp; updates</a> · <a href="https://shop.paibaowork.com/products/jingtai-ip-geren">Related: 派宝网络服务</a></p>
+<p><strong>Mac:</strong> open the DMG, drag FlClash into Applications, then launch it from Applications. If macOS blocks it, confirm the official source and use the normal system prompts; do not copy commands that disable system security.</p>
+<p><strong>Windows:</strong> open the setup EXE, check that the installer is FlClash, finish installation and launch it from Start. Administrator authorization may be required. A ZIP build does not establish that helper/TUN components were installed.</p>
+<p><strong>Android:</strong> open the APK and follow your device's installation authorization. A separate VPN permission appears when starting a connection later.</p>
+<p><strong>Linux:</strong> use the distribution's package installer for DEB/RPM. For AppImage, allow execution in file properties and run it. Follow <a href="https://github.com/chen08209/FlClash">FlClash's instructions</a> and <a href="https://docs.appimage.org/introduction/quickstart.html">AppImage's instructions</a>; an Ubuntu dependency command is not valid for every distribution.</p>
+<p><strong>Checkpoint:</strong> the app opens with Dashboard, Proxies and Profiles entries. An empty node list is normal before importing a service.</p>
+<h2 id="2-understand-nodes-providers-and-subscriptions">2. Understand nodes, providers and subscriptions</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Where you use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node</td>
+<td>Settings for one proxy connection: service address, port, protocol and authentication</td>
+<td>A selectable entry on Proxies</td>
+</tr>
+<tr>
+<td>“Airport”</td>
+<td>Chinese community terminology for a service provider offering a set of proxies</td>
+<td>The provider's account site, plans and usage instructions</td>
+</tr>
+<tr>
+<td>Subscription URL</td>
+<td>A private link for downloading and updating configuration</td>
+<td>Copy from the provider and paste into the client's URL import</td>
+</tr>
+<tr>
+<td>Profile / configuration</td>
+<td>A complete set of settings, commonly a YAML file</td>
+<td>One card on Profiles, containing nodes, groups and rules</td>
+</tr>
+<tr>
+<td>Proxy group</td>
+<td>A set of nodes or other groups with manual or automatic selection</td>
+<td>Group tabs such as Auto Select</td>
+</tr>
+<tr>
+<td>Rule / routing</td>
+<td>A match that sends a connection to DIRECT, a node or a group</td>
+<td>Request/connection records and the YAML rules list</td>
+</tr>
+<tr>
+<td>DIRECT</td>
+<td>Connect using the device's network without the selected proxy</td>
+<td>Mainland China and local-network routes where requested</td>
+</tr>
+<tr>
+<td>Static residential proxy</td>
+<td>A proxy service intended to have a fixed residential exit; those properties need separate verification</td>
+<td>Optional fixed egress for selected services</td>
+</tr>
+</tbody>
+</table>
+<p>Installing FlClash does not supply a subscription or a working proxy. Obtain a subscription or complete profile you are authorized to use. This guide does not select or endorse a provider.</p>
+<p>Subscription links can contain access credentials. Keep them in the client or private local files, away from chat, public comments and screenshots. Treat proxy passwords the same way.</p>
+<h2 id="3-import-your-subscription">3. Import your subscription</h2>
+<h3 id="copy-the-right-link">Copy the right link</h3>
+<ol>
+<li>In your provider's account site, find Subscription, Client Subscription or Usage Instructions.</li>
+<li>Choose a <strong>Clash / Clash Meta / Mihomo</strong> format compatible with your client.</li>
+<li>Use its copy-link button. The account webpage's address and another client's export format are not interchangeable with this URL.</li>
+</ol>
+<p>If the provider supplies a complete <code>.yaml</code> file, use file import below.</p>
+<h3 id="paste-it-into-flclash">Paste it into FlClash</h3>
+<ol>
+<li>Open <strong>Profiles</strong> (配置).</li>
+<li>Use <strong>+ Add Profile</strong> (添加配置), or the empty screen's Add Profile action.</li>
+<li>Choose <strong>URL</strong>.</li>
+<li>Paste the private subscription URL into the import dialog. In 0.8.99, an optional name is also available; use an identifiable name such as “Daily subscription”. The 0.8.98 dialog is titled “Import from URL”.</li>
+<li>Choose <strong>Submit</strong> (提交) and wait for the download.</li>
+<li>Click the new profile card to select it. With several profiles present, a new import is not necessarily active.</li>
+<li>Open <strong>Proxies</strong> and confirm that groups or actual nodes appeared.</li>
+</ol>
+<p>See the <a href="https://github.com/chen08209/FlClash/blob/v0.8.99/lib/views/profiles/add.dart">official import implementation</a>.</p>
+<p><strong>File import:</strong> Profiles → + → File → select the provider's complete YAML → select the resulting card. The repository's placeholder fragments are not complete importable profiles.</p>
+<p><strong>Checkpoint:</strong> a selected profile card and actual proxy members are visible. Solve import problems before adding DNS or TUN changes.</p>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>First check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Download failed</td>
+<td>Correct complete URL, working provider account page and active service; use the provider's complete file if needed</td>
+</tr>
+<tr>
+<td>Invalid configuration</td>
+<td>Correct Clash/Mihomo format; the response may instead be a login page</td>
+</tr>
+<tr>
+<td>Old nodes still appear</td>
+<td>Select the imported card on Profiles</td>
+</tr>
+<tr>
+<td>Several indistinguishable cards</td>
+<td>Give the intended profile an identifiable name in its edit screen</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-make-your-first-browser-connection">4. Make your first browser connection</h2>
+<p>These are first-install steps. Existing users should record their state and preserve the currently selected residential connection.</p>
+<h3 id="rule-mode">Rule mode</h3>
+<p>On <strong>Dashboard</strong>, find <strong>Outbound Mode</strong> and select <strong>Rule</strong>. Cards can be rearranged, so identify their labels.</p>
+<ul>
+<li><strong>Rule:</strong> use routing matches for each destination. This is the mode for the policy below.</li>
+<li><strong>Global:</strong> use the global group instead of ordinary per-site routing.</li>
+<li><strong>Direct:</strong> connect through the device's network; this does not implement fixed proxy egress for overseas AI.</li>
+</ul>
+<h3 id="desktop-run-the-client-and-enable-system-proxy">Desktop: run the client and enable system proxy</h3>
+<p>Click the <strong>▶ play icon</strong> to start forwarding. It becomes a pause icon while running; some layouts also show elapsed time. Then enable <strong>System Proxy</strong> on Dashboard. Applications that follow the operating system's proxy setting can now use the local proxy. <a href="https://github.com/chen08209/FlClash/blob/v0.8.99/lib/views/dashboard/widgets/start_button.dart">Official run control</a></p>
+<p><strong>Virtual Network Card / TUN is not required for this first browser step.</strong> System proxy does not cover every development tool, game or UDP flow. Inspect those applications later rather than assuming browser success covers the whole device.</p>
+<h3 id="android-authorize-vpn">Android: authorize VPN</h3>
+<p>Use the client's start control and accept Android's VPN connection prompt. Do not look for the desktop System Proxy card. Application exclusions and conflicts with other VPNs need their own checks. <a href="https://developer.android.com/develop/connectivity/vpn">Android VPN mechanism</a></p>
+<h3 id="choose-an-ordinary-route">Choose an ordinary route</h3>
+<ol>
+<li>Open Proxies.</li>
+<li>Locate the profile's ordinary-traffic group. Providers choose its name, such as Proxy or 节点列表; GLOBAL is not a universal ordinary-group name.</li>
+<li>Open that group and inspect its members.</li>
+<li>Choose its existing Auto Select / URLTest group if present, or a provider node. Clicking a card selects it for the group you are viewing.</li>
+<li>If needed, use <strong>Delay Test</strong>; 0.8.99 may show a <strong>⚡ icon</strong>. A smaller number describes one probe target. Timeout means that probe did not finish successfully in time.</li>
+<li>Open a familiar mainland site and a public overseas webpage such as <a href="https://github.com/">GitHub</a> without logging in.</li>
+</ol>
+<p><strong>Checkpoint:</strong> the client is running, pages load and new requests appear in Requests/Connections. If not, check the active profile, mode, proxy/VPN authorization and selected member before changing more settings.</p>
+<h2 id="5-how-the-proxy-page-and-rules-work-together">5. How the proxy page and rules work together</h2>
+<p>The order is: <strong>a site opens a connection → the first matching rule chooses a target → if that target is a group, the group's current policy chooses its member</strong>.</p>
+<p>Suppose there are separate Foreign AI and Ordinary groups. Claude rules target Foreign AI; ordinary pages target Ordinary. Selecting Japan in Ordinary changes traffic using Ordinary. It does not automatically change the residential node in Foreign AI.</p>
+<p>Tabs normally show different groups. Open the group name before checking its choice. A main group can select an automatic subgroup, which then selects the actual node.</p>
+<p>Verify a <strong>fresh request</strong> in Requests/Connections: hostname, matched rule and connection chain. Existing video, download or AI streams may retain their old route. Do not close every connection merely to check a change.</p>
+<h2 id="6-add-a-fixed-ai-exit-when-you-need-one">6. Add a fixed AI exit when you need one</h2>
+<p>The latest originating policy is:</p>
+<table>
+<thead>
+<tr>
+<th>Traffic</th>
+<th>Intended route</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chinese AI, such as DeepSeek and Kimi</td>
+<td>DIRECT</td>
+</tr>
+<tr>
+<td>Ordinary mainland China sites, such as Douyin</td>
+<td>DIRECT</td>
+</tr>
+<tr>
+<td>Selected overseas AI, such as Claude</td>
+<td>Verified fixed residential proxy, without an extra HK hop by default</td>
+</tr>
+<tr>
+<td>Other overseas sites</td>
+<td>Existing ordinary routing and automatic selection</td>
+</tr>
+</tbody>
+</table>
+<p>“Residential direct” still uses the residential proxy; it omits an additional upstream. It is different from Clash's DIRECT.</p>
+<p>You can finish ordinary connectivity without buying a residential service. If you need that fixed exit, obtain its actual protocol and authorized connection information locally. Renaming an airport node does not establish residential service, and HTTP settings cannot be inserted into a VLESS node.</p>
+<p>Record the existing residential node's <strong>exact name</strong>, including spaces and symbols. YAML references that name; authentication stays local. Classify Chinese AI according to the approved provider policy, not merely <code>.cn</code> or an assumed server country. Check the actual services, APIs and tools you use.</p>
+<h2 id="7-learn-to-write-a-yaml-change">7. Learn to write a YAML change</h2>
+<p>YAML stores settings as plain text. You already imported a complete profile, so start with a local change to it rather than manually rebuilding every provider node.</p>
+<h3 id="read-a-group-definition">Read a group definition</h3>
+<pre><code class="language-yaml">proxy-groups:
+  - name: &quot;Foreign AI&quot;
+    type: select
+    proxies:
+      - &quot;My residential node&quot;
+</code></pre>
+<p><code>proxy-groups</code> introduces the group list. The dash starts one item. <code>name</code> is its label; <code>type: select</code> means manual selection. The indented <code>proxies</code> list names existing nodes or groups. Replace the example node name with the exact name in your own profile.</p>
+<p>Use spaces, consistently indented; this example uses two spaces per level. Do not use tabs, smart quotes or a non-ASCII colon. A <code>#</code> starts a comment. Quotes keep spaces and symbols within one name.</p>
+<h3 id="the-three-sections-you-need-first">The three sections you need first</h3>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>proxies</code></td>
+<td>Individual connection settings; preserve the provider's original entries</td>
+</tr>
+<tr>
+<td><code>proxy-groups</code></td>
+<td>Group membership and selection policies</td>
+</tr>
+<tr>
+<td><code>rules</code></td>
+<td>Destination matches and their targets</td>
+</tr>
+</tbody>
+</table>
+<p>Other provider and DNS sections can already exist. Leave them intact. The <a href="https://github.com/iPythoning/goglobal-infra/blob/main/skills/flclash-ai-privacy/templates/routing-policy.portable.yaml">portable template</a> contains unresolved placeholders and is for planning, not replacing a complete subscription.</p>
+<p>For a separately supplied <strong>HTTP proxy</strong>, recognize this node structure:</p>
+<pre><code class="language-yaml">proxies:
+  - name: &quot;My residential node&quot;
+    type: http
+    server: &quot;&lt;provider-supplied-host&gt;&quot;
+    port: &lt;provider-supplied-port-number&gt;
+    username: &quot;&lt;provider-supplied-username&gt;&quot;
+    password: &quot;&lt;provider-supplied-password&gt;&quot;
+</code></pre>
+<p>This is an unfilled fragment. Fill every placeholder <strong>only in a private local editor</strong>; the port is a number. For source-IP authorization without username/password, omit those lines according to provider instructions. Have a trusted local tool encode quotes/backslashes correctly without exposing passwords. HTTPS, SOCKS5 and VLESS require their own fields. Append the node to the existing list without a second top-level <code>proxies</code> key. Its name does not establish residential qualification. <a href="https://wiki.metacubex.one/en/config/proxies/http/">HTTP fields</a></p>
+<h3 id="before-and-after">Before and after</h3>
+<p>Assume the complete profile already defines Auto Select and My residential node. These fragments show only the edited sections.</p>
+<p>Before:</p>
+<pre><code class="language-yaml">proxy-groups:
+  - name: &quot;Ordinary&quot;
+    type: select
+    proxies:
+      - &quot;Auto Select&quot;
+rules:
+  - &quot;MATCH,Ordinary&quot;
+</code></pre>
+<p>After:</p>
+<pre><code class="language-yaml">proxy-groups:
+  - name: &quot;Ordinary&quot;
+    type: select
+    proxies:
+      - &quot;Auto Select&quot;
+  - name: &quot;Foreign AI&quot;
+    type: select
+    proxies:
+      - &quot;My residential node&quot;
+rules:
+  # Preserve existing earlier rejection/security/LAN/VPN priorities.
+  - &quot;DOMAIN-SUFFIX,deepseek.com,DIRECT&quot;
+  - &quot;DOMAIN-SUFFIX,kimi.com,DIRECT&quot;
+  - &quot;DOMAIN-SUFFIX,kimi.ai,DIRECT&quot;
+  - &quot;DOMAIN-SUFFIX,moonshot.ai,DIRECT&quot;
+  - &quot;DOMAIN-SUFFIX,anthropic.com,Foreign AI&quot;
+  - &quot;DOMAIN-SUFFIX,claude.ai,Foreign AI&quot;
+  - &quot;DOMAIN-SUFFIX,douyin.com,DIRECT&quot;
+  # Retain existing mainland and other rules here after checking order.
+  - &quot;MATCH,Ordinary&quot;
+</code></pre>
+<p>A rule's comma-separated fields are match type, match content and target. DOMAIN-SUFFIX includes the root domain and its subdomains. MATCH is the final rule when none of the earlier entries match.</p>
+<p>Chinese AI goes before broad AI matches; foreign AI goes before broad China matches. This tiny list does not cover all sites, login dependencies or AI providers. Preserve existing China classification and add approved missing domains. Do not delete the old rules and paste only these examples.</p>
+<p>Add a group inside the one existing group list and rules inside the one existing rules list. Do not append duplicate top-level keys or duplicate group names. If your ordinary group lacks Auto Select, retain its complete original members. A referenced node must already exist.</p>
+<h3 id="edit-save-and-verify">Edit, save and verify</h3>
+<p>The FlClash path is <strong>profile-card menu → Edit → the Configuration row's ⋮ → Edit</strong>. Save the inner editor, then save the outer edit screen; 0.8.99 uses a <strong>✓ icon</strong> with a Save tooltip. <a href="https://github.com/chen08209/FlClash/blob/v0.8.99/lib/views/profiles/edit.dart">Official edit implementation</a></p>
+<ol>
+<li>Export a private backup: Profiles → the intended card's ⋮ → More → Export File. Full application backup is Tools → Backup and Restore → Local → Backup. Keep backup files private.</li>
+<li>Edit with the client editor or a plain-text editor. Use plain text in macOS TextEdit, UTF-8 in Windows Notepad, and a <code>.yaml</code> filename rather than <code>.yaml.txt</code>.</li>
+<li>Merge only the reviewed groups and rules; preserve credentials, providers, DNS and the final MATCH.</li>
+<li>Check indentation, unique names, valid references and the exact core's supported fields. Correct errors before loading.</li>
+<li>Load at a time when configuration reloading is acceptable. Existing connections can be affected; during an active meeting or stream, prepare the private copy without loading.</li>
+<li>In Proxies select Foreign AI → the actual residential node and confirm the ordinary group's intended choice.</li>
+<li>Check fresh requests for Claude, Chinese AI, Douyin and an ordinary overseas page.</li>
+</ol>
+<p>Editing a URL subscription can be overwritten by updates. FlClash may offer to disable automatic updating; doing so is not preservation of subscription updates. For a durable patch, have the Skill plan the installed version's supported override/merge mechanism.</p>
+<p><strong>Checkpoint:</strong> no configuration error, expected new-request routes, working ordinary traffic and retained subscription behavior. A saved file alone is not proof of live application.</p>
+<h2 id="8-install-the-skill-in-your-agent-tool">8. Install the Skill in your agent tool</h2>
+<p>A Skill contains instructions, references and an optional helper for a local agent such as <strong>Codex or Claude Code</strong>. FlClash still handles connections. The Skill supplies neither nodes nor account logins and grants no system permissions.</p>
+<p>The main path below uses conversation, not Python. The original helper is a documented Mihomo-only advanced subset and does not automatically implement this Chinese-AI priority split or ordinary automatic selection.</p>
+<h3 id="codex-ask-the-installer">Codex: ask the installer</h3>
+<p>In a local Codex conversation, send:</p>
+<blockquote>
+<p>$skill-installer Install skills/flclash-ai-privacy from https://github.com/iPythoning/goglobal-infra. Install only the Skill; do not change my network. If that name already exists, show its source/version before overwriting anything. Report the actual installation location and how I invoke it next.</p>
+</blockquote>
+<p>After completion, type <code>$flclash-ai-privacy</code> in the next message. If it is missing from the selector, try a new conversation, then follow the tool's restart instructions if necessary. Restarting Codex does not require restarting FlClash.</p>
+<p>Current Codex documentation lists <code>~/.agents/skills</code> for user skills; an older installer can use its own location. Follow the installation report rather than installing duplicates. <a href="https://developers.openai.com/codex/skills/">Codex skills documentation</a></p>
+<h3 id="claude-code-or-manual-download">Claude Code or manual download</h3>
+<ol>
+<li>Open the <a href="https://github.com/iPythoning/goglobal-infra/releases/latest">repository's release downloads</a> and download <code>goglobal-infra-VERSION.zip</code>.</li>
+<li>Extract it and find <code>skills/flclash-ai-privacy</code>. Keep the entire folder, including SKILL.md, references, templates and scripts.</li>
+<li>Personal Claude Code skills belong at <code>~/.claude/skills/flclash-ai-privacy/</code>. Ask the running local Claude Code instance to create missing directories and copy the public folder using the message below. This avoids requiring beginners to create hidden dot-folders in Finder. Native Windows and WSL have different user directories; use the one where Claude Code runs.</li>
+<li>Start a Claude Code session and type <code>/flclash-ai-privacy</code>. <a href="https://code.claude.com/docs/en/skills">Official locations and invocation</a></li>
+</ol>
+<p>Installation message:</p>
+<blockquote>
+<p>Install the complete extracted public flclash-ai-privacy folder I identify into this user's personal skill directory; create missing folders. If that name exists, report it before overwriting. Install only these public files without reading/changing network configuration. Explain how to invoke it afterward.</p>
+</blockquote>
+<p>If it needs the source location, select the folder in macOS Finder and press <strong>Option + Command + C</strong>, or use Windows Copy as path. Provide only the public Skill folder's location, not a private profile. Without local file capability, the tool must give manual steps rather than claim installation.</p>
+<p>A browser-only chat or cloud session may not access this computer's files/apps. Such a tool can provide manual instructions, not claim it changed the local client.</p>
+<p><strong>Checkpoint:</strong> the tool identifies the loaded Skill and content. The installation name remains flclash-ai-privacy; its display title covers the Clash family.</p>
+<h2 id="9-what-to-say-in-each-conversation-round">9. What to say in each conversation round</h2>
+<p>Use <code>$flclash-ai-privacy</code> in Codex or <code>/flclash-ai-privacy</code> in Claude Code. Send one round at a time and read the result.</p>
+<h3 id="round-1-confirm-capabilities">Round 1: confirm capabilities</h3>
+<blockquote>
+<p>$flclash-ai-privacy I am new to Clash. Confirm that you loaded this Skill and explain whether you can inspect this computer's client, configuration and fresh connections. If you cannot operate it, give me manual steps instead of claiming completion.</p>
+</blockquote>
+<p>Expect a clear capability statement. Identify the actual device if needed; do not send passwords.</p>
+<h3 id="round-2-inspect-without-changes">Round 2: inspect without changes</h3>
+<blockquote>
+<p>Read-only: identify the active profile, client/core versions, routing mode, system proxy/TUN and current group selections. Do not switch the residential node, restart the core, close connections or change DNS. Do not expose credentials, private subscription URLs or a raw profile. Explain what is confirmed and what remains untested.</p>
+</blockquote>
+<p>Expect actual configuration/mode/group findings, not a conclusion based only on delay cards.</p>
+<h3 id="round-3-request-a-concrete-plan">Round 3: request a concrete plan</h3>
+<blockquote>
+<p>Chinese AI and mainland sites should use DIRECT. The overseas AI I actually use should use my existing verified fixed residential node. Preserve ordinary routing, subscription updates and automatic-group membership. Prepare a private local candidate and explain the exact group/rule changes and recovery method. Do not load it yet.</p>
+</blockquote>
+<p>Add real application names: Claude web, its API, your development tool, DeepSeek or Douyin. Node names are sufficient in chat; authentication stays local. A missing qualified exit must remain a missing requirement rather than being replaced with the fastest ordinary node.</p>
+<p>Expect an inspectable patch, compatibility findings, reload effects and recovery steps.</p>
+<h3 id="round-4-choose-when-to-apply">Round 4: choose when to apply</h3>
+<p>If the patch is right and a brief reconnection is acceptable:</p>
+<blockquote>
+<p>Apply the explained local patch. Keep FlClash running and preserve the current residential choice. Do not stop/restart the core or close all connections. I accept possible brief reconnections from configuration loading. Validate locally, load through the verified client workflow and check fresh requests.</p>
+</blockquote>
+<p>If reloading is unacceptable now:</p>
+<blockquote>
+<p>Do not load now. Keep the checked private candidate and recovery steps; tell me where to resume when reloading is acceptable.</p>
+</blockquote>
+<p>Existing authorization for the same change remains valid. If this client must restart to load, the agent must explain the limit and distinguish a source edit from live application.</p>
+<h3 id="round-5-verify-outcomes">Round 5: verify outcomes</h3>
+<blockquote>
+<p>Use fresh requests to verify my overseas AI, Chinese AI, douyin.com and ordinary overseas routing. Preserve ongoing connections. Report effective settings, actual paths, failures and untested layers separately. Do not treat a generic IP page, HTTP 401/404 or a third-party score as a complete pass.</p>
+</blockquote>
+<p>Expect actual matched rules/groups. DNS, browser UDP/WebRTC and IPv6 are independent checks when available. Parsed YAML, reachable HTTP and a functioning account are different results.</p>
+<h3 id="later-a-timeout-or-a-new-application">Later: a timeout or a new application</h3>
+<p>For a failure:</p>
+<blockquote>
+<p>This application suddenly timed out around this time. Inspect the current path, local network, DNS and actual request failure stage first. Do not switch my residential exit, test every node in bulk or restart networking. Give evidence and one staged diagnostic proposal.</p>
+</blockquote>
+<p>For a new service:</p>
+<blockquote>
+<p>I added this AI application/domain. Check current coverage first, then prepare a local addition under our Chinese-AI DIRECT / overseas-AI fixed-exit policy. Preserve other routing and subscriptions.</p>
+</blockquote>
+<h2 id="10-common-first-time-problems">10. Common first-time problems</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>First check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Installed app, no nodes</td>
+<td>Import your authorized subscription in section 3</td>
+</tr>
+<tr>
+<td>Nodes appear, browser fails</td>
+<td>Active profile, running state, Rule mode, proxy/VPN authorization and group choice</td>
+</tr>
+<tr>
+<td>Browser works, development tool fails</td>
+<td>Its own proxy behavior; inspect before considering TUN</td>
+</tr>
+<tr>
+<td>Low delay but slow use</td>
+<td>Actual business requests and failure stages, not one probe URL</td>
+</tr>
+<tr>
+<td>Every card says Timeout</td>
+<td>Shared probe target, DNS, access network and upstream; cards alone do not identify the cause</td>
+</tr>
+<tr>
+<td>Chinese AI uses overseas proxy</td>
+<td>Actual API hostname and Chinese-AI precedence before broad AI</td>
+</tr>
+<tr>
+<td>YAML error</td>
+<td>Spaces, punctuation, exact names, duplicate keys and groups</td>
+</tr>
+<tr>
+<td>Update removed the patch</td>
+<td>A direct subscription edit needs a durable override/merge plan</td>
+</tr>
+<tr>
+<td>Agent claims success, nothing changed</td>
+<td>Verify effective configuration and fresh requests rather than just the candidate file</td>
+</tr>
+</tbody>
+</table>
+<p>Claude eligibility follows <a href="https://www.anthropic.com/supported-countries">Anthropic's current policy</a>. A US address, residential label or third-party score does not guarantee account safety. Anonymous 401/404 responses may establish HTTP reachability, not authentication or model access.</p>
+<h2 id="11-continue-only-when-needed">11. Continue only when needed</h2>
+<p>You have completed the beginner path when you can identify client versus provider, import/select a profile, connect in Rule mode, explain group selection, edit a private YAML candidate and ask the Skill to inspect, prepare, apply and verify in separate rounds.</p>
+<p>The <a href="https://github.com/iPythoning/goglobal-infra/blob/main/docs/advanced-routing.en.md">advanced guide</a> preserves the historical Mihomo DNS, WebRTC, IPv6 and HK-chain investigation. Those settings need version-specific checks; chaining and TUN do not guarantee zero jitter. The <a href="https://github.com/iPythoning/goglobal-infra/blob/main/skills/flclash-ai-privacy/references/sanitized-network-case.md">latest redacted case</a> records the current daily policy.</p>
+<p>Project: <a href="https://github.com/iPythoning/goglobal-infra">iPythoning/goglobal-infra</a> · <a href="https://github.com/iPythoning/goglobal-infra/blob/main/skills/flclash-ai-privacy/SKILL.md">Skill</a> · Related: <a href="https://shop.paibao.ai">shop.paibao.ai</a>.</p></article></main>
+<footer><p>GoGlobal Infra · <a href="https://github.com/iPythoning/goglobal-infra">Source &amp; updates</a> · <a href="https://shop.paibao.ai">Related: shop.paibao.ai</a></p>
 <p>Verify each layer. A fixed address alone does not prove residential access or account safety.</p></footer></body></html>

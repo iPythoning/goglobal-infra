@@ -1,4 +1,4 @@
 interface:
   display_name: "GoGlobal Proxy Routing"
   short_description: "AI split routing + region-aware platform groups for mihomo/FlClash/Clash Verge Rev"
-  default_prompt: "Use $goglobal-proxy-routing to inspect my Clash-family client, render and validate the profile from my private values.env, then guide me through reapplying and verifying it."
+  default_prompt: "Use $goglobal-proxy-routing to interview me step by step (airports, own VPS/relays, residential exit, exit countries, modules), build and validate my profile, recommend providers for anything I am missing, then guide me through reapplying and verifying it."

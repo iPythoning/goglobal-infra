@@ -42,9 +42,9 @@ def page_shell(config: dict[str, Any], title: str, description: str, language: s
 <link rel="stylesheet" href="{escape(style)}"><script type="application/ld+json">{data}</script>
 </head><body><a class="skip" href="#content">Skip to content / 跳至正文</a>
 <header><a class="brand" href="{escape(config["base_url"])}">{escape(config["name"])}</a>
-<nav aria-label="Project"><a href="{escape(config["repository"])}">GitHub</a><a href="{escape(urljoin(config["repository"] + "/blob/main/", config["skill_path"]))}">Agent Skill</a><a href="{escape(config["shop_url"])}">派宝网络服务</a></nav></header>
+<nav aria-label="Project"><a href="{escape(config["repository"])}">GitHub</a><a href="{escape(urljoin(config["repository"] + "/blob/main/", config["skill_path"]))}">Agent Skill</a><a href="{escape(config["shop_url"])}">shop.paibao.ai</a></nav></header>
 <main id="content">{body}</main>
-<footer><p>GoGlobal Infra · <a href="{escape(config["repository"])}">Source &amp; updates</a> · <a href="{escape(config["shop_url"])}">Related: 派宝网络服务</a></p>
+<footer><p>GoGlobal Infra · <a href="{escape(config["repository"])}">Source &amp; updates</a> · <a href="{escape(config["shop_url"])}">Related: shop.paibao.ai</a></p>
 <p>Verify each layer. A fixed address alone does not prove residential access or account safety.</p></footer></body></html>'''
 
 
@@ -89,10 +89,10 @@ def build(root: Path, config: dict[str, Any]) -> None:
 <p class="intro">{escape(home["intro"])}</p><p lang="en">{escape(home["english_intro"])}</p></section>
 <section aria-labelledby="guides"><div class="section-head"><h2 id="guides">AI 网络出口与 DNS 隐私</h2><span>01 / NETWORK</span></div>
 <ul class="cards">{"".join(links)}</ul></section>
-<section class="skill"><p class="eyebrow">PORTABLE AGENT SKILL</p><h2>先审阅配置，再应用修改。</h2><p>智能体读取新版 Skill，核对资源、准备候选配置并审阅后应用。脚本需先审查适配；实际业务、DNS 与账号状态分别验收。</p>
-<p lang="en">Read the current Skill, review helpers and verify the actual client and resources before applying. Live acceptance checks remain required.</p>
+<section class="skill"><p class="eyebrow">PORTABLE AGENT SKILL</p><h2>先审阅配置，再应用修改。</h2><p>智能体读取同一套说明，使用局部修改助手，并分别验收 AI TCP、DNS、WebRTC 和 IPv6。需要实际的本地权限；助手不会停止网络核心。</p>
+<p lang="en">A tool-independent workflow with a review-first helper. Local permissions and live acceptance checks are still required.</p>
 <a class="button" href="{escape(urljoin(config["repository"] + "/blob/main/", config["skill_path"]))}">Read the Skill / 阅读 Skill</a></section>
-<aside class="related"><h2>相关服务</h2><p><a href="{escape(config["shop_url"])}">派宝网络服务</a></p></aside>'''
+<aside class="related"><h2>相关服务</h2><p><a href="{escape(config["shop_url"])}">shop.paibao.ai</a></p></aside>'''
     structured = {"@context": "https://schema.org", "@type": "CollectionPage", "name": config["name"], "description": home["description"], "url": config["base_url"],
         "hasPart": [{"@type": "Article", "name": a["title"], "url": urljoin(config["base_url"], a["output"])} for a in config["articles"]]}
     (docs / "index.html").write_text(page_shell(config, home["title"], home["description"], "zh-CN", "", body, structured), encoding="utf-8")

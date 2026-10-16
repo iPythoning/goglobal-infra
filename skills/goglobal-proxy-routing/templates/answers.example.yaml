@@ -1,0 +1,112 @@
+# answers.yaml — 非机密的"问卷答案"（可以提交到你自己的私有仓库；机密值只放 values.env）
+# 由 scripts/setup_wizard.py 交互生成，或手动复制本文件修改。build_profile.py 读取它 + modules/ 生成配置。
+version: 1
+
+# 1) 启用哪些模块（modules/<id>.yaml）。base 必选。
+modules:
+  ai: true          # AI 住宅：所有 AI + LinkedIn + 支付 + Google → 美国住宅
+  chatgpt: true     # ChatGPT 专线（自建 VPS）；关闭则 OpenAI 并入住宅
+  social: true      # 社媒电商：X / Meta / TikTok / Amazon
+  streaming: true   # 国外媒体 + Spotify / 美区专用
+  telecom: true     # Telegram / Discord / Line
+  dev: true         # GitHub / Docker / npm / PyPI
+  adblock: false    # 广告拦截（可选，有误杀）
+
+# 2) 分组名（全部可改；脚本都从这里读，不写死）
+group_names:
+  proxy: 🚀 默认代理
+  residential: 🏠 美国住宅
+  chatgpt: 🤖 ChatGPT
+  chatgpt_backup: 🛟 ChatGPT·机场备用
+  google: 🔍 Google
+  social: 🌐 社媒电商
+  media: 📺 国外媒体
+  telecom: ✈️ 通讯
+  dev: 🛠️ 开发者
+  manual: 🔧 手动选节点
+  adblock: 🛑 广告拦截
+
+# 3) 机场订阅（URL 是机密 → values.env 里的变量名）
+airports:
+  - name: 机场A
+    env: AIRPORT_A_SUB_URL
+    path: ./providers/airport-a.yaml
+    interval: 86400
+  - name: 机场B
+    env: AIRPORT_B_SUB_URL
+    path: ./providers/airport-b.yaml
+    interval: 43200
+    prefix: 'B|'          # 两家同名节点时加前缀，避免重名
+    # user_agent: clash.meta      # 可选：订阅请求 UA（默认 clash.meta）
+    # download_via: residential   # 可选：机场订阅经住宅组下载（机场被墙时）
+
+# 4) 自建节点（VPS / 中转）。protocol: vless-reality | vmess-ws | trojan | hysteria2 | shadowsocks | socks5 | http
+#    role: chatgpt（ChatGPT 专线 + 住宅前置）| residential_relay（服务端已把流量转给住宅 IP → 出口=住宅）| general
+#    env: values.env 里的变量前缀（<ENV>_HOST / _PORT / _UUID / _PASSWORD / _SNI / _REALITY_PUBKEY / _REALITY_SHORTID / _CIPHER / _WS_PATH / _USER）
+nodes:
+  - name: 🇺🇸 HK中转·美国出口
+    protocol: vless-reality
+    env: HK_RELAY
+    role: residential_relay
+    mlkem: true           # Reality support-x25519mlkem768（需要 go1.26+ 内核）
+  - name: 🇺🇸 US-VPS·Reality
+    protocol: vless-reality
+    env: US_VPS
+    role: chatgpt
+
+# 5) 静态住宅出口（SOCKS5/HTTP 账号是机密 → values.env RESIDENTIAL_SOCKS5_*）
+#    chains: 客户端链式（dialer-proxy 经某个自建节点再连住宅）。residential_relay 节点自动加入住宅组。
+residential:
+  enabled: true
+  type: socks5
+  env: RESIDENTIAL_SOCKS5
+  chains:
+    - name: 🇺🇸 US-住宅·VPS链
+      via: 🇺🇸 US-VPS·Reality
+
+# 6) 底层池（hidden: true，界面不显示）。「·稳定」= 同一落地机房多入口 url-test，出口 IP 不变
+#    filter 用 node_probe.py 实测同出口后再填。
+hide_pools: true
+pools:
+  - {key: auto_asia, name: ♻️ 自动·亚洲, filter: '香港|日本|新加坡|台湾', exclude: '官网|流量|到期|剩余|家宽|住宅', interval: 300, tolerance: 50}
+  - {key: us, name: 🇺🇸 美国·稳定, filter: '美国一区', exclude: '官网|流量|到期|剩余', interval: 300, tolerance: 100}
+  - {key: jp, name: 🇯🇵 日本·稳定, filter: '日本一区', exclude: '官网|流量|到期|剩余', interval: 300, tolerance: 100}
+  - {key: sg, name: 🇸🇬 新加坡·稳定, filter: '新加坡一区', exclude: '官网|流量|到期|剩余', interval: 300, tolerance: 100}
+  - {key: tw, name: 🇹🇼 台湾·稳定, filter: '台湾一区', exclude: '官网|流量|到期|剩余', interval: 300, tolerance: 100}
+  - {key: hk, name: 🇭🇰 香港, filter: '香港', exclude: '官网|流量|到期|剩余|家宽', interval: 600, tolerance: 50}
+  - {key: uk, name: 🇬🇧 英国, filter: '英国', exclude: '官网|流量|到期|剩余', interval: 300, tolerance: 100}
+
+# 7) 每个分类的出口（第一个 = 默认）。可用: 池 key、residential、manual、DIRECT、REJECT
+categories:
+  proxy:   [auto_asia, us, jp, sg, tw, hk, uk, manual, DIRECT]
+  google:  [residential, us]
+  social:  [us, residential, tw, uk]
+  media:   [tw, sg, jp, us, hk, uk]
+  telecom: [sg, auto_asia, jp, us]
+  dev:     [auto_asia, us, hk]
+  adblock: [REJECT, DIRECT]
+# 直接钉到某个池、不单独建组的规则目标
+aliases:
+  spotify: us       # Spotify 锁账号国家：填你账号所在国家的池
+  us_media: us      # Hulu / HBO Max / Peacock / Paramount+ / ESPN
+
+# 8) ChatGPT 机场备用（fallback）只从这些地区挑，永远排除香港
+chatgpt_backup:
+  # use: [机场B, 机场A]   # 可选：fallback 的机场顺序（默认按 airports 顺序）
+  filter: '新加坡|日本|美国|台湾'
+  exclude: '官网|流量|到期|剩余|家宽|住宅|香港'
+
+# 9) 自定义规则（可选）：按 slot 追加到该段末尾，目标可用 {{key}} 占位符，例如
+# custom_rules:
+#   tail: ['DOMAIN-SUFFIX,my-own-site.example,DIRECT']
+custom_rules: {}
+
+# 10) 约束（check_invariants.py 用）
+constraints:
+  tiktok_forbidden_filters: [香港, 日本一区, 新加坡一区]   # 实测：日本一区被 TikTok 认成巴西，新加坡一区认成阿联酋
+
+# ---- 远程订阅（worker/ 里的 Cloudflare Worker 用；本地 build_profile.py 忽略）----
+subscription:
+  update_interval_hours: 6          # 响应头 profile-update-interval
+  filename: my-profile.yaml         # Content-Disposition 文件名
+  userinfo_from: AIRPORT_A_SUB_URL  # 透传这个机场的 subscription-userinfo（流量/到期）；删掉则不取

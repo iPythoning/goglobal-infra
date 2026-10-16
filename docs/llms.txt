@@ -1,7 +1,7 @@
 # GoGlobal Infra
 
-用智能体识别环境、准备候选配置、授权应用与验收出海AI网络。
+从零学习 Clash：下载和安装、节点与机场、导入订阅、规则分流、YAML 文件，以及安装 Skill 后的逐轮交互。
 
-- [用 AI 智能体完成出海网络搭建](https://ipythoning.github.io/goglobal-infra/articles/flclash-ai-privacy.zh-CN.html)
-- [Configure AI network routing with an agent](https://ipythoning.github.io/goglobal-infra/articles/flclash-ai-privacy.en.html)
-- [Agent Skill](https://github.com/iPythoning/goglobal-infra/blob/main/skills/goglobal-proxy-routing/SKILL.md)
+- [Clash 零基础教程：安装、订阅、YAML 与 Skill 一步步操作](https://ipythoning.github.io/goglobal-infra/articles/flclash-ai-privacy.zh-CN.html)
+- [Your First Clash Setup: Installation, Subscriptions, YAML and Skills](https://ipythoning.github.io/goglobal-infra/articles/flclash-ai-privacy.en.html)
+- [Agent Skill](https://github.com/iPythoning/goglobal-infra/blob/main/skills/flclash-ai-privacy/SKILL.md)

@@ -13,6 +13,6 @@
 3. Set SOCKS5 → `${RESIDENTIAL_SOCKS5_USER}:${RESIDENTIAL_SOCKS5_PASS}@${RESIDENTIAL_SOCKS5_HOST}:${RESIDENTIAL_SOCKS5_PORT}` (global).
 4. Client node: server = a **preferred Cloudflare IP** (test several; quality varies a lot, some return 403 or crawl), `servername`/`Host` = the custom domain, port 443/2053/2083/2087/2096/8443.
 5. Verify exit = residential IP (`/cdn-cgi/trace` via that node) and compare latency/throughput with your HK relay and US VPS chain. In one test: latency ≈ HK relay, non-CF throughput ≈ 1 MB/s, slower than a VPS chain.
-6. Add it only as an extra option inside `🇺🇸 US-住宅·直连` (it exits at the residential IP), list it in `RESIDENTIAL_RELAY_NODES`, and rerun `check_invariants.py`.
+6. Add it only as an extra option inside the residential group (`🏠 美国住宅`) (it exits at the residential IP), list it in `RESIDENTIAL_RELAY_NODES`, and rerun `check_invariants.py`.
 
 **Remove**: delete the route, custom domain (removes its DNS record), Worker, KV namespace.

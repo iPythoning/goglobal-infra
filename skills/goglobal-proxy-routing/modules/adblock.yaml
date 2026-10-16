@@ -1,0 +1,18 @@
+# module: adblock (optional)
+id: adblock
+title: 广告拦截（可选，有误杀）
+groups:
+- adblock
+description: geosite category-ads-all → 「广告拦截」组（默认 REJECT，可切 DIRECT）。默认关闭。
+default_enabled: false
+rules:
+  adblock:
+  - RULE-SET,rg-ads,{{adblock}}
+rule_providers:
+  rg-ads:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-ads.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.mrs
+    interval: 86400

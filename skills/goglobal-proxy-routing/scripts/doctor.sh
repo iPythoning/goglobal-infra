@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Item-by-item troubleshooting. Default never touches the residential path.
+# Env: RES_GROUP (residential group name, default from answers: 🏠 美国住宅)
 # Usage: doctor.sh [--include-residential]
-# Env: PROXY=http://127.0.0.1:7890 MIHOMO_BIN=... PROFILE=... RESIDENTIAL_EXIT_IP=... CHATGPT_EXPECTED_IP=...
+# Env: PROXY=http://127.0.0.1:7890 MIHOMO_BIN=... PROFILE=... CLIENT_CONFIG=<client generated config> RESIDENTIAL_EXIT_IP=... CHATGPT_EXPECTED_IP=...
 set -uo pipefail
 RES=0; [ "${1:-}" = --include-residential ] && RES=1
 PROXY=${PROXY:-http://127.0.0.1:7890}
@@ -16,6 +17,10 @@ if [ -n "${PROFILE:-}" ]; then
   grep -q '^  fallback:' "$PROFILE" && bad "dns.fallback present" || ok "no dns.fallback"
   grep -q 'respect-rules: true' "$PROFILE" && ok "respect-rules" || bad "dns.respect-rules not true"
   grep -q '^- DOMAIN-SUFFIX,linkedin.com,' "$PROFILE" && ok "LinkedIn rule present" || bad "no LinkedIn rule"
+fi
+if [ -n "${CLIENT_CONFIG:-}" ]; then  # e.g. FlClash: ~/Library/Application Support/com.follow.clash/config.yaml (generated on apply)
+  grep -qF "${RES_GROUP:-🏠 美国住宅}" "$CLIENT_CONFIG" && ok "client running config contains the AI group (profile was reapplied)" || bad "client running config has no AI group — the new profile has NOT been reapplied"
+  grep -q 'mode: *"*global' "$CLIENT_CONFIG" && bad "client is in Global mode (rules bypassed)" || ok "not in Global mode"
 fi
 echo "D. ChatGPT (fixed VPS IP)"
 T=$(C https://chatgpt.com/cdn-cgi/trace); IP=$(echo "$T" | sed -n 's/^ip=//p'); LOC=$(echo "$T" | sed -n 's/^loc=//p'); info "ip=$IP loc=$LOC"

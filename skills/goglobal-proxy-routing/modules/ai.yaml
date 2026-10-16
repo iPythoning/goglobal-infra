@@ -1,0 +1,166 @@
+# module: ai — generated layout; edit freely. Targets use {{group-key}} placeholders resolved from answers.yaml
+id: ai
+title: AI 住宅（Claude/Gemini/全部 AI + LinkedIn + 支付 + Google）
+groups:
+- residential
+- google
+catalog: references/ai-services.yaml
+description: 所有 AI/大模型及其依赖域名、LinkedIn、支付银行、IP 检测站只走「美国住宅」（只含落地同一个静态住宅 IP 的线路）。Google 全家桶默认也走住宅（与 Gemini 同一身份）。
+default_enabled: true
+slot_priority: {platform_b: 20}   # platform_b order: youtube/twitch → google → github → bing/microsoft → amazon (overlapping sets, first match wins)
+rules:
+  hard_top:
+  - DOMAIN-SUFFIX,linkedin.com,{{residential}}
+  - DOMAIN-SUFFIX,licdn.com,{{residential}}
+  - DOMAIN-SUFFIX,lnkd.in,{{residential}}
+  - DOMAIN-SUFFIX,linkedin.cn,{{residential}}
+  - DOMAIN-KEYWORD,linkedin,{{residential}}
+  - AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claude.ai)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,anthropic.com)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claudeusercontent.com)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claude.com)),REJECT
+  - RULE-SET,rg-stripe,{{residential}}
+  - RULE-SET,rg-paypal,{{residential}}
+  ai:
+  - RULE-SET,claude,{{residential}}
+  pre_a:
+  - DOMAIN-SUFFIX,checkcc.org,{{residential}}
+  - DOMAIN-SUFFIX,ipinfo.io,{{residential}}
+  - DOMAIN-SUFFIX,cloudflare.com,{{residential}}
+  - DOMAIN-SUFFIX,ip-api.com,{{residential}}
+  - DOMAIN-SUFFIX,ipapi.co,{{residential}}
+  - DOMAIN-SUFFIX,ipwho.is,{{residential}}
+  - DOMAIN-SUFFIX,ipdata.co,{{residential}}
+  - DOMAIN-SUFFIX,ipify.org,{{residential}}
+  - DOMAIN-SUFFIX,ipgeolocation.io,{{residential}}
+  - DOMAIN-SUFFIX,ipapi.is,{{residential}}
+  - DOMAIN-SUFFIX,ip.sb,{{residential}}
+  - DOMAIN-SUFFIX,ip138.com,{{residential}}
+  - DOMAIN-SUFFIX,ipleak.net,{{residential}}
+  - DOMAIN-SUFFIX,dnsleaktest.com,{{residential}}
+  - DOMAIN-SUFFIX,augmentcode.com,{{residential}}
+  - DOMAIN-SUFFIX,clau.de,{{residential}}
+  - DOMAIN-SUFFIX,ai.com,{{residential}}
+  - DOMAIN-SUFFIX,gemini.google.com,{{residential}}
+  - DOMAIN-SUFFIX,aistudio.google.com,{{residential}}
+  - DOMAIN-SUFFIX,generativelanguage.googleapis.com,{{residential}}
+  - DOMAIN-SUFFIX,ai.google.dev,{{residential}}
+  - DOMAIN-SUFFIX,notebooklm.google.com,{{residential}}
+  - DOMAIN-SUFFIX,makersuite.google.com,{{residential}}
+  - DOMAIN-SUFFIX,bard.google.com,{{residential}}
+  - DOMAIN-SUFFIX,labs.google.com,{{residential}}
+  - DOMAIN-SUFFIX,copilot.microsoft.com,{{residential}}
+  - DOMAIN-SUFFIX,copilot.cloud.microsoft,{{residential}}
+  - DOMAIN-SUFFIX,api.githubcopilot.com,{{residential}}
+  - DOMAIN-SUFFIX,copilot-proxy.githubusercontent.com,{{residential}}
+  - DOMAIN-SUFFIX,x.ai,{{residential}}
+  - DOMAIN-SUFFIX,grok.com,{{residential}}
+  - DOMAIN-SUFFIX,perplexity.ai,{{residential}}
+  - DOMAIN-SUFFIX,meta.ai,{{residential}}
+  - DOMAIN-SUFFIX,mistral.ai,{{residential}}
+  - DOMAIN-SUFFIX,deepseek.com,{{residential}}
+  - DOMAIN-SUFFIX,poe.com,{{residential}}
+  - DOMAIN-SUFFIX,character.ai,{{residential}}
+  - DOMAIN-SUFFIX,cohere.com,{{residential}}
+  - DOMAIN-SUFFIX,moonshot.ai,{{residential}}
+  - DOMAIN-SUFFIX,z.ai,{{residential}}
+  - DOMAIN-SUFFIX,huggingface.co,{{residential}}
+  - DOMAIN-SUFFIX,replicate.com,{{residential}}
+  - DOMAIN-SUFFIX,together.ai,{{residential}}
+  - DOMAIN-SUFFIX,api.together.xyz,{{residential}}
+  - DOMAIN-SUFFIX,groq.com,{{residential}}
+  - DOMAIN-SUFFIX,api.groq.com,{{residential}}
+  - DOMAIN-SUFFIX,console.groq.com,{{residential}}
+  - DOMAIN-SUFFIX,fireworks.ai,{{residential}}
+  - DOMAIN-SUFFIX,openrouter.ai,{{residential}}
+  - DOMAIN-SUFFIX,stability.ai,{{residential}}
+  - DOMAIN-SUFFIX,midjourney.com,{{residential}}
+  - DOMAIN-SUFFIX,ideogram.ai,{{residential}}
+  - DOMAIN-SUFFIX,leonardo.ai,{{residential}}
+  - DOMAIN-SUFFIX,civitai.com,{{residential}}
+  - DOMAIN-SUFFIX,runwayml.com,{{residential}}
+  - DOMAIN-SUFFIX,lumalabs.ai,{{residential}}
+  - DOMAIN-SUFFIX,pika.art,{{residential}}
+  - DOMAIN-SUFFIX,klingai.com,{{residential}}
+  - DOMAIN-SUFFIX,hailuoai.com,{{residential}}
+  - DOMAIN-SUFFIX,suno.com,{{residential}}
+  - DOMAIN-SUFFIX,udio.com,{{residential}}
+  - DOMAIN-SUFFIX,elevenlabs.io,{{residential}}
+  - DOMAIN-SUFFIX,heygen.com,{{residential}}
+  - DOMAIN-SUFFIX,cursor.com,{{residential}}
+  - DOMAIN-SUFFIX,cursor.sh,{{residential}}
+  - DOMAIN-SUFFIX,windsurf.com,{{residential}}
+  - DOMAIN-SUFFIX,codeium.com,{{residential}}
+  - DOMAIN-SUFFIX,v0.dev,{{residential}}
+  - DOMAIN-SUFFIX,bolt.new,{{residential}}
+  - DOMAIN-SUFFIX,phind.com,{{residential}}
+  - DOMAIN-SUFFIX,blackbox.ai,{{residential}}
+  - DOMAIN-SUFFIX,you.com,{{residential}}
+  - DOMAIN-SUFFIX,jetbrains.ai,{{residential}}
+  - DOMAIN-SUFFIX,grazie.ai,{{residential}}
+  - DOMAIN-KEYWORD,gemini,{{residential}}
+  - RULE-SET,ai,{{residential}}
+  - RULE-SET,routing-ai-global,{{residential}}
+  platform_a:
+  - DOMAIN-SUFFIX,wise.com,{{residential}}
+  - DOMAIN-SUFFIX,transferwise.com,{{residential}}
+  - DOMAIN-SUFFIX,payoneer.com,{{residential}}
+  - DOMAIN-SUFFIX,airwallex.com,{{residential}}
+  - DOMAIN-SUFFIX,mercury.com,{{residential}}
+  - DOMAIN-SUFFIX,revolut.com,{{residential}}
+  - DOMAIN-SUFFIX,brex.com,{{residential}}
+  - DOMAIN-SUFFIX,venmo.com,{{residential}}
+  - RULE-SET,rg-paypal,{{residential}}
+  - RULE-SET,rg-stripe,{{residential}}
+  platform_b:
+  - RULE-SET,rg-google,{{google}}
+  tail:
+  - DOMAIN-SUFFIX,google.com,{{google}}
+  - DOMAIN-SUFFIX,gstatic.com,{{google}}
+  - DOMAIN-SUFFIX,googleapis.com,{{google}}
+  - DOMAIN-SUFFIX,gmail.com,{{google}}
+  - DOMAIN-SUFFIX,appspot.com,{{google}}
+  - DOMAIN-SUFFIX,blogger.com,{{google}}
+rule_providers:
+  ai:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/AI.list
+    path: ./ruleset/ai.list
+    interval: 86400
+    format: text
+  claude:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Claude/Claude.yaml
+    path: ./rule-providers/claude.yaml
+    interval: 86400
+  rg-paypal:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-paypal.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs
+    interval: 86400
+  rg-stripe:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-stripe.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/stripe.mrs
+    interval: 86400
+  rg-google:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-google.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs
+    interval: 86400
+  routing-ai-global:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/routing-ai-global.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs
+    interval: 86400

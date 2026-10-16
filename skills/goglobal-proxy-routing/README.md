@@ -11,20 +11,39 @@
 - **DNS 不泄漏**：国外域名 DoH 经美国组发出；国内 DoH 只解析 geosite:cn；不配 fallback。
 - **逐项排查**：`doctor.sh` + [排查清单](references/troubleshooting.md)。
 
-## 快速开始
+## 快速开始（交互式）
 ```sh
-cp templates/values.example.env ~/private/values.env && chmod 600 ~/private/values.env   # 填你自己的值
 python3 -m pip install pyyaml
-python3 scripts/render_profile.py templates/profile.template.yaml ~/private/values.env -o ~/private/profile.new.yaml
-bash scripts/validate.sh ~/private/profile.new.yaml ~/private/values.env /path/to/mihomo   # 需 go1.26 构建的 mihomo
+python3 scripts/setup_wizard.py            # 逐步问答：机场 → 自建节点(协议) → 住宅出口 → 各类出口国家 → 模块；机密隐藏输入
+# 生成 ~/.config/goglobal-proxy/answers.yaml（非机密）+ values.env（机密, 600）+ profile.<时间>.yaml，并自动跑 check_invariants
+bash scripts/validate.sh ~/.config/goglobal-proxy/profile.*.yaml ~/.config/goglobal-proxy/values.env /path/to/mihomo   # go1.26 构建
 # 备份当前配置后替换，然后在 FlClash 里重新选中该配置（FlClash 不能被外部重载）
-PROXY=http://127.0.0.1:7890 PROFILE=~/private/profile.new.yaml bash scripts/doctor.sh
 ```
-换机场后先跑 `scripts/node_probe.py` 实测各节点出口和平台识别地区，再改 `*_STABLE_FILTER`。
+手动方式：复制 `templates/answers.example.yaml` 和 `templates/values.example.env`，然后
+`python3 scripts/build_profile.py answers.yaml --values values.env -o profile.yaml`。
+
+## 分组（默认，全部可在 answers.yaml 改名/改出口/开关模块）
+| 组 | 走什么 | 默认 |
+|---|---|---|
+| 🚀 默认代理 | 漏网之鱼、一般国外网站、微软/Bing | ♻️ 自动·亚洲 |
+| 🏠 美国住宅 | 所有 AI + 依赖域名、LinkedIn、支付、IP 检测、国外 DNS | 只有落地同一住宅 IP 的线路 |
+| 🤖 ChatGPT | OpenAI | 自建 VPS（机场备用隐藏、无香港） |
+| 🔍 Google | Google 全家桶（不含 YouTube） | 🏠 美国住宅 |
+| 🌐 社媒电商 | X / Meta / TikTok / Amazon | 🇺🇸 美国·稳定（无香港/误判出口） |
+| 📺 国外媒体 | YouTube / Netflix / Disney+ / Twitch | 🇹🇼 台湾·稳定 |
+| ✈️ 通讯 | Telegram / Discord / Line | 🇸🇬 新加坡·稳定 |
+| 🛠️ 开发者 | GitHub / Docker / npm / PyPI | ♻️ 自动·亚洲 |
+| 🔧 手动选节点 | 全部节点 | — |
+Spotify、Hulu/HBO 等直接钉在 🇺🇸 美国·稳定 池；地区池 `hidden: true` 不显示。模块在 `modules/`（插件式，可增删）。
+
+## 还没有机场 / VPS / 住宅 IP？
+向导会在缺什么时展示并（经你同意后）打开推荐链接：`python3 scripts/setup_wizard.py --recommend no_airport|no_residential|no_vps`。
+链接在 [references/recommendations.yaml](references/recommendations.yaml)，**是作者的推广链接**，可自行判断。
 
 ## 重要提醒
 - 这些设置降低“网络环境”类风险，**不保证不封号**；账号资格以各平台政策为准（如 Anthropic 支持地区）。
 - 机场节点名里的“住宅/家宽”不等于真正的住宅 IP。
+- 在线订阅：`worker/` 是一个只下发配置的 Cloudflare Worker（cfg-hub），输出与 build_profile.py 完全一致，可在线编辑、版本回滚，见 [remote-subscription.md](references/remote-subscription.md)。
 - 可选的 Cloudflare Worker（edgetunnel）线路违反 CF 条款，只能用独立小号和独立域名，见 [edgetunnel-worker.md](references/edgetunnel-worker.md)。
 
 ---

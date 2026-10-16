@@ -2,32 +2,32 @@
   "name": "GoGlobal Infra",
   "base_url": "https://ipythoning.github.io/goglobal-infra/",
   "repository": "https://github.com/iPythoning/goglobal-infra",
-  "shop_url": "https://shop.paibaowork.com/products/jingtai-ip-geren",
+  "shop_url": "https://shop.paibao.ai",
   "author": "iPythoning",
   "published": "2026-10-02",
-  "modified": "2026-10-16",
+  "modified": "2026-10-03",
   "stylesheet": "assets/styles.css",
-  "skill_path": "skills/goglobal-proxy-routing/SKILL.md",
+  "skill_path": "skills/flclash-ai-privacy/SKILL.md",
   "homepage": {
     "title": "GoGlobal Infra · 出海基础设施与内容导航",
-    "description": "用智能体识别环境、准备候选配置、授权应用与验收出海AI网络。",
-    "intro": "用智能体识别环境、准备候选配置、授权应用与验收出海AI网络。",
-    "english_intro": "Discover, prepare, review, apply with permission, and verify AI network routing."
+    "description": "从零学习 Clash：下载和安装、节点与机场、导入订阅、规则分流、YAML 文件，以及安装 Skill 后的逐轮交互。",
+    "intro": "第一次使用也能跟着做：从安装和导入订阅开始，逐步学会分流、修改 YAML，再让智能体协助检查。",
+    "english_intro": "Start with installation and subscription import, then learn routing, YAML edits and step-by-step conversations with a local agent."
   },
   "articles": [
     {
       "source": "docs/tutorial.zh-CN.md",
       "output": "articles/flclash-ai-privacy.zh-CN.html",
       "language": "zh-CN",
-      "title": "用 AI 智能体完成出海网络搭建",
-      "description": "用智能体识别环境、准备候选配置、授权应用与验收出海AI网络。"
+      "title": "Clash 零基础教程：安装、订阅、YAML 与 Skill 一步步操作",
+      "description": "面向从未使用过 Clash 的读者，用 FlClash 示范下载安装、理解节点和机场、导入订阅、首次联网、编辑 YAML，以及 Skill 安装后的每轮交互。"
     },
     {
       "source": "docs/tutorial.en.md",
       "output": "articles/flclash-ai-privacy.en.html",
       "language": "en",
-      "title": "Configure AI network routing with an agent",
-      "description": "Discover, prepare, review, apply with permission, and verify AI network routing."
+      "title": "Your First Clash Setup: Installation, Subscriptions, YAML and Skills",
+      "description": "A first-time guide to FlClash installation, nodes and providers, subscription import, browser connectivity, YAML edits and guided Skill conversations."
     }
   ]
 }

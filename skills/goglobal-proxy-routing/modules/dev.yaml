@@ -1,0 +1,31 @@
+# module: dev — generated layout; edit freely. Targets use {{group-key}} placeholders resolved from answers.yaml
+id: dev
+title: 开发者（GitHub / Docker / npm / PyPI / Homebrew）
+groups:
+- dev
+description: 不看地区，求快。Copilot/Cursor/Claude Code 属 AI → 住宅。
+default_enabled: true
+slot_priority: {platform_b: 30}   # platform_b order: youtube/twitch → google → github → bing/microsoft → amazon (overlapping sets, first match wins)
+rules:
+  platform_b:
+  - RULE-SET,rg-github,{{dev}}
+  tail:
+  - DOMAIN-SUFFIX,github.com,{{dev}}
+  - DOMAIN-KEYWORD,github,{{dev}}
+  - DOMAIN-SUFFIX,docker.com,{{dev}}
+  - DOMAIN-SUFFIX,docker.io,{{dev}}
+  - DOMAIN-SUFFIX,npmjs.com,{{dev}}
+  - DOMAIN-SUFFIX,npmjs.org,{{dev}}
+  - DOMAIN-SUFFIX,pypi.org,{{dev}}
+  - DOMAIN-SUFFIX,pythonhosted.org,{{dev}}
+  - DOMAIN-SUFFIX,brew.sh,{{dev}}
+  - DOMAIN-SUFFIX,vercel.com,{{dev}}
+  - DOMAIN-SUFFIX,stackoverflow.com,{{dev}}
+rule_providers:
+  rg-github:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-github.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs
+    interval: 86400

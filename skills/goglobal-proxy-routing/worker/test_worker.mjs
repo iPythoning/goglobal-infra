@@ -1,0 +1,58 @@
+import w, { Guard } from "./src/worker.js";
+import { BUNDLE } from "./src/bundle.js";
+import { renderProfile } from "./src/builder.js";
+import fs from "fs"; import { webcrypto as C } from "crypto";
+const store = new Map();
+const meta = new Map();
+const CFG = { get: async k => store.has(k) ? store.get(k) : null, put: async (k, v, o) => { store.set(k, v); if (o && o.metadata) meta.set(k, o.metadata); }, delete: async k => { store.delete(k); meta.delete(k); },
+  list: async ({ prefix }) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name, metadata: meta.get(name) })), list_complete: true }) };
+const rl = new Map(); const AUTH_RL = { limit: async ({ key }) => { const n = (rl.get(key) || 0) + 1; rl.set(key, n); return { success: n <= 10 }; } };
+const rnd = n => Buffer.from(C.getRandomValues(new Uint8Array(n))).toString("base64url");
+const objs = new Map();
+const GUARD = { idFromName: n => n, get: id => { if (!objs.has(id)) { const m = new Map(); objs.set(id, new Guard({ storage: { get: async k => m.get(k), put: async (k, v) => m.set(k, structuredClone(v)) } })); } const o = objs.get(id); return { fetch: u => o.fetch(new Request(u)) }; } };
+const env = { CFG, GUARD, ENC_KEY: Buffer.from(C.getRandomValues(new Uint8Array(32))).toString("base64"), SESSION_KEY: rnd(32) };
+const sha = async s => Buffer.from(await C.subtle.digest("SHA-256", new TextEncoder().encode(s))).toString("hex");
+const subT = rnd(32), admT = rnd(24), api = rnd(32), pw = "test-pass-123";
+const salt = Buffer.from(C.getRandomValues(new Uint8Array(16))).toString("base64");
+const k = await C.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+const hash = Buffer.from(await C.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: Buffer.from(salt, "base64"), iterations: 100000 }, k, 256)).toString("hex");
+store.set(`tok:sub:${await sha(subT)}`, "me"); store.set(`tok:adm:${await sha(admT)}`, "me");
+store.set("t:me:auth", JSON.stringify({ salt, iter: 100000, hash, api: await sha(api) }));
+const cstore = new Map(); globalThis.caches = { default: { match: async r => cstore.has(r.url) ? new Response(cstore.get(r.url)) : undefined, put: async (r, res) => cstore.set(r.url, await res.text()) } };
+const H = "https://h";
+const f = (p, o = {}) => w.fetch(new Request(H + p, o), env, { waitUntil() {} });
+const A = `/admin/${admT}`, B = { authorization: "Bearer " + api, "content-type": "application/json" };
+// Usage: node test_worker.mjs [answers.json values.json]  (default: templates/answers.example.yaml + values.example.env)
+const answers = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2])) : structuredClone(BUNDLE.exampleAnswers);
+const secrets = process.argv[3] ? JSON.parse(fs.readFileSync(process.argv[3])) : Object.fromEntries(fs.readFileSync(new URL("../templates/values.example.env", import.meta.url), "utf8").split("\n").filter(l => /^[A-Z0-9_]+=/.test(l)).map(l => { const i = l.indexOf("="); return [l.slice(0, i), l.slice(i + 1).replace(/^["']|["']$/g, "")]; }));
+if (answers.subscription) delete answers.subscription.userinfo_from; // no network in test
+const EXPECT = renderProfile(answers, secrets).yaml;
+const log = async (n, r) => { const t = await r.text(); console.log(n, r.status, t.slice(0, 160).replace(/\n/g, " ")); return t; };
+await log("sub before init", await f(`/sub/${subT}`));
+await log("unknown", await f(`/`)); await log("bad admin", await f(`/admin/${rnd(24)}`));
+await log("api no auth", await f(`${A}/api/state`));
+let r = await f(`${A}/api/state`, { method: "PUT", headers: B, body: JSON.stringify({ answers, secrets, note: "init" }) }); await log("put", r);
+r = await f(`/sub/${subT}`); const y = await r.text(); console.log("sub", r.status, [...r.headers].filter(([k]) => /profile|disposition|content-type/.test(k)));
+console.log("served == renderProfile:", y === EXPECT);
+const bad = structuredClone(answers); bad.custom_rules.hard_top = ["DOMAIN-SUFFIX,claude.ai,{{proxy}}"];
+await log("put bad", await f(`${A}/api/state`, { method: "PUT", headers: B, body: JSON.stringify({ answers: bad, note: "bad" }) }));
+await log("addsub", await f(`${A}/api/subscriptions`, { method: "POST", headers: B, body: JSON.stringify({ name: "机场C", url: "https://example.com/s?x=1", prefix: "C|" }) }));
+console.log("has C:", (await (await f(`/sub/${subT}`)).text()).includes("机场C"));
+await log("versions", await f(`${A}/api/versions`, { headers: B }));
+const vl = JSON.parse(await (await f(`${A}/api/versions`, { headers: B })).text()).versions; console.log("version count", vl.length);
+await log("rollback", await f(`${A}/api/rollback`, { method: "POST", headers: B, body: JSON.stringify({ version: vl[vl.length - 1].n }) }));
+for (let i = 0; i < 25; i++) { await new Promise(r => setTimeout(r, 2)); await f(`${A}/api/state`, { method: "PUT", headers: B, body: JSON.stringify({ note: "n" + i }) }); }
+console.log("versions kept after 25 more saves:", JSON.parse(await (await f(`${A}/api/versions`, { headers: B })).text()).versions.length);
+console.log("after rollback == original:", (await (await f(`/sub/${subT}`)).text()) === EXPECT);
+r = await f(`${A}/login`, { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "198.51.100.7" }, body: JSON.stringify({ password: pw }) });
+const ck = r.headers.get("set-cookie"); console.log("login", r.status, ck.replace(/s=[^;]+/, "s=***"));
+const cookie = ck.split(";")[0];
+await log("cookie GET", await f(`${A}/api/versions`, { headers: { cookie } }));
+await log("cookie POST no csrf hdr", await f(`${A}/api/validate`, { method: "POST", headers: { cookie }, body: "{}" }));
+await log("cookie POST validate", await f(`${A}/api/validate`, { method: "POST", headers: { cookie, "x-requested-with": "cfg-hub" }, body: "{}" }));
+await log("cookie on other admin path", await f(`/admin/${rnd(24)}/api/versions`, { headers: { cookie } }));
+for (let i = 0; i < 11; i++) r = await f(`${A}/login`, { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.9" }, body: '{"password":"x"}' });
+await log("11th wrong login", r);
+await log("good pw from limited ip", await f(`${A}/login`, { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.9" }, body: JSON.stringify({ password: pw }) }));
+console.log("KV cur has plaintext secret?", store.get("t:me:cur").includes(Object.values(secrets).find(v => String(v).length > 20)));
+await log("page", await f(A));

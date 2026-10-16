@@ -1,0 +1,218 @@
+# module: base — generated layout; edit freely. Targets use {{group-key}} placeholders resolved from answers.yaml
+id: base
+title: 基础：默认代理 / 国内直连 / 局域网 / 漏网之鱼
+required: true
+groups:
+- proxy
+- manual
+description: 总开关「默认代理」+ 手动选节点 + 隐藏的地区池；国内域名/IP 直连；MATCH 兜底。不能关闭。
+default_enabled: true
+slot_priority: {platform_b: 40}   # platform_b order: youtube/twitch → google → github → bing/microsoft → amazon (overlapping sets, first match wins)
+rules:
+  pre_a:
+  - DOMAIN-SUFFIX,feishu.cn,DIRECT
+  - DOMAIN-SUFFIX,feishucdn.com,DIRECT
+  - DOMAIN-SUFFIX,feishu-pre.cn,DIRECT
+  - DOMAIN-SUFFIX,larkoffice.com,DIRECT
+  - DOMAIN-SUFFIX,larkofficeapps.com,DIRECT
+  - DOMAIN-SUFFIX,larkofficecdn.com,DIRECT
+  - DOMAIN-SUFFIX,larkofficepre.cn,DIRECT
+  - DOMAIN-SUFFIX,larksuite.com,DIRECT
+  - DOMAIN-SUFFIX,larksuitecdn.com,DIRECT
+  - DOMAIN-SUFFIX,larksuiteoffice.com,DIRECT
+  - DOMAIN-SUFFIX,volces.com,DIRECT
+  - DOMAIN-SUFFIX,local,DIRECT
+  - IP-CIDR,192.168.0.0/16,DIRECT
+  - IP-CIDR,10.0.0.0/8,DIRECT
+  - IP-CIDR,172.16.0.0/12,DIRECT
+  - IP-CIDR,127.0.0.0/8,DIRECT
+  - RULE-SET,routing-private-domain,DIRECT
+  - RULE-SET,routing-private-ip,DIRECT,no-resolve
+  - RULE-SET,routing-ai-cn,DIRECT
+  - DOMAIN-SUFFIX,kimi.ai,DIRECT
+  - DOMAIN-SUFFIX,moonshot.ai,DIRECT
+  - DOMAIN-SUFFIX,dashscope.aliyuncs.com,DIRECT
+  - DOMAIN-SUFFIX,dashscope-intl.aliyuncs.com,DIRECT
+  - DOMAIN-SUFFIX,dashscope-us.aliyuncs.com,DIRECT
+  - DOMAIN-SUFFIX,maas.aliyuncs.com,DIRECT
+  cn_direct:
+  - DOMAIN-SUFFIX,douyincdn.com,DIRECT
+  - DOMAIN-SUFFIX,douyinpic.com,DIRECT
+  - DOMAIN-SUFFIX,douyinstatic.com,DIRECT
+  - DOMAIN-SUFFIX,douyinvod.com,DIRECT
+  - DOMAIN-SUFFIX,douyin.com,DIRECT
+  - RULE-SET,routing-cn-domain,DIRECT
+  platform_b:
+  - RULE-SET,rg-bing,{{proxy}}
+  - RULE-SET,rg-microsoft,{{proxy}}
+  cn_ip:
+  - RULE-SET,routing-cn-ip,DIRECT,no-resolve
+  tail:
+  - DOMAIN-SUFFIX,vimeo.com,{{proxy}}
+  - DOMAIN-SUFFIX,videopress.com,{{proxy}}
+  - DOMAIN-SUFFIX,soundcloud.com,{{proxy}}
+  - DOMAIN-SUFFIX,deezer.com,{{proxy}}
+  - DOMAIN-SUFFIX,pandora.com,{{proxy}}
+  - DOMAIN-SUFFIX,joox.com,{{proxy}}
+  - DOMAIN-SUFFIX,mytvsuper.com,{{proxy}}
+  - DOMAIN-SUFFIX,tvb.com,{{proxy}}
+  - DOMAIN-SUFFIX,viu.tv,{{proxy}}
+  - DOMAIN-SUFFIX,abema.tv,{{proxy}}
+  - DOMAIN-SUFFIX,abema.io,{{proxy}}
+  - DOMAIN-SUFFIX,ameba.jp,{{proxy}}
+  - DOMAIN-SUFFIX,bahamut.com.tw,{{proxy}}
+  - DOMAIN-SUFFIX,gamer.com.tw,{{proxy}}
+  - DOMAIN-SUFFIX,chocotv.com.tw,{{proxy}}
+  - DOMAIN-SUFFIX,fox.com,{{proxy}}
+  - DOMAIN-SUFFIX,foxplus.com,{{proxy}}
+  - DOMAIN-SUFFIX,foxplay.com,{{proxy}}
+  - DOMAIN-SUFFIX,foxnow.com,{{proxy}}
+  - DOMAIN-SUFFIX,fxnetworks.com,{{proxy}}
+  - DOMAIN-SUFFIX,vevo.com,{{proxy}}
+  - DOMAIN-SUFFIX,zattoo.com,{{proxy}}
+  - DOMAIN-SUFFIX,crackle.com,{{proxy}}
+  - DOMAIN-SUFFIX,dailymotion.com,{{proxy}}
+  - DOMAIN-SUFFIX,dnvod.tv,{{proxy}}
+  - DOMAIN-SUFFIX,dropbox.com,{{proxy}}
+  - DOMAIN-SUFFIX,dropboxusercontent.com,{{proxy}}
+  - DOMAIN-SUFFIX,reddit.com,{{proxy}}
+  - DOMAIN-SUFFIX,redditmedia.com,{{proxy}}
+  - DOMAIN-SUFFIX,quora.com,{{proxy}}
+  - DOMAIN-SUFFIX,medium.com,{{proxy}}
+  - DOMAIN-SUFFIX,wikipedia.org,{{proxy}}
+  - DOMAIN-SUFFIX,nytimes.com,{{proxy}}
+  - DOMAIN-SUFFIX,reuters.com,{{proxy}}
+  - DOMAIN-SUFFIX,bloomberg.com,{{proxy}}
+  - DOMAIN-SUFFIX,wsj.com,{{proxy}}
+  - DOMAIN-SUFFIX,duckduckgo.com,{{proxy}}
+  - DOMAIN-SUFFIX,signal.org,{{proxy}}
+  - DOMAIN-SUFFIX,torproject.org,{{proxy}}
+  - DOMAIN-SUFFIX,archive.org,{{proxy}}
+  - DOMAIN-SUFFIX,mega.nz,{{proxy}}
+  - DOMAIN-SUFFIX,pixiv.net,{{proxy}}
+  - DOMAIN-SUFFIX,steamcommunity.com,{{proxy}}
+  - DOMAIN-SUFFIX,store.steampowered.com,{{proxy}}
+  - DOMAIN-SUFFIX,api.steampowered.com,{{proxy}}
+  - DOMAIN-SUFFIX,media.steampowered.com,{{proxy}}
+  - DOMAIN-SUFFIX,live.com,{{proxy}}
+  - DOMAIN-SUFFIX,bing.com,{{proxy}}
+  - DOMAIN-SUFFIX,yahoo.com,{{proxy}}
+  - DOMAIN-SUFFIX,qq.com,DIRECT
+  - DOMAIN-SUFFIX,qpic.cn,DIRECT
+  - DOMAIN-SUFFIX,tencent.com,DIRECT
+  - DOMAIN-SUFFIX,weixin.qq.com,DIRECT
+  - DOMAIN-SUFFIX,wechat.com,DIRECT
+  - DOMAIN-SUFFIX,taobao.com,DIRECT
+  - DOMAIN-SUFFIX,tmall.com,DIRECT
+  - DOMAIN-SUFFIX,jd.com,DIRECT
+  - DOMAIN-SUFFIX,360buyimg.com,DIRECT
+  - DOMAIN-SUFFIX,alibaba.com,DIRECT
+  - DOMAIN-SUFFIX,alicdn.com,DIRECT
+  - DOMAIN-SUFFIX,amap.com,DIRECT
+  - DOMAIN-SUFFIX,dingtalk.com,DIRECT
+  - DOMAIN-SUFFIX,youku.com,DIRECT
+  - DOMAIN-SUFFIX,ykimg.com,DIRECT
+  - DOMAIN-SUFFIX,iqiyi.com,DIRECT
+  - DOMAIN-SUFFIX,iqiyipic.com,DIRECT
+  - DOMAIN-SUFFIX,mgtv.com,DIRECT
+  - DOMAIN-SUFFIX,hitv.com,DIRECT
+  - DOMAIN-SUFFIX,bilibili.com,DIRECT
+  - DOMAIN-SUFFIX,biliapi.com,DIRECT
+  - DOMAIN-SUFFIX,biliapi.net,DIRECT
+  - DOMAIN-SUFFIX,biligame.com,DIRECT
+  - DOMAIN-SUFFIX,biligame.net,DIRECT
+  - DOMAIN-SUFFIX,acg.tv,DIRECT
+  - DOMAIN-SUFFIX,acgvideo.com,DIRECT
+  - DOMAIN-SUFFIX,b23.tv,DIRECT
+  - DOMAIN-SUFFIX,hdslb.com,DIRECT
+  - DOMAIN-SUFFIX,baidu.com,DIRECT
+  - DOMAIN-SUFFIX,bdstatic.com,DIRECT
+  - DOMAIN-SUFFIX,163.com,DIRECT
+  - DOMAIN-SUFFIX,126.net,DIRECT
+  - DOMAIN-SUFFIX,163yun.com,DIRECT
+  - DOMAIN-SUFFIX,music.163.com,DIRECT
+  - DOMAIN-SUFFIX,music.126.net,DIRECT
+  - DOMAIN-SUFFIX,weibo.com,DIRECT
+  - DOMAIN-SUFFIX,weibo.cn,DIRECT
+  - DOMAIN-SUFFIX,zhihu.com,DIRECT
+  - DOMAIN-SUFFIX,zhimg.com,DIRECT
+  - DOMAIN-SUFFIX,xiaomi.com,DIRECT
+  - DOMAIN-SUFFIX,mifile.cn,DIRECT
+  - DOMAIN-SUFFIX,mi-img.com,DIRECT
+  - DOMAIN-SUFFIX,meituan.net,DIRECT
+  - DOMAIN-SUFFIX,yangkeduo.com,DIRECT
+  - DOMAIN-SUFFIX,toutiao.com,DIRECT
+  - DOMAIN-SUFFIX,snssdk.com,DIRECT
+  - DOMAIN-SUFFIX,pstatp.com,DIRECT
+  - DOMAIN-SUFFIX,bytecdn.cn,DIRECT
+  - DOMAIN-SUFFIX,ipip.net,DIRECT
+  - DOMAIN-SUFFIX,ip.cn,DIRECT
+  - DOMAIN-SUFFIX,ip.la,DIRECT
+  - DOMAIN-SUFFIX,whatismyip.com,DIRECT
+  - DOMAIN-KEYWORD,announce,DIRECT
+  - DOMAIN-KEYWORD,torrent,DIRECT
+  - DOMAIN-KEYWORD,tracker,DIRECT
+  - DOMAIN,lf3-static.bytednsdoc.com,DIRECT
+  - DOMAIN,v5-dy-o-abtest.zjcdn.com,DIRECT
+  - DOMAIN-SUFFIX,amemv.com,DIRECT
+  - DOMAIN-SUFFIX,idouyinvod.com,DIRECT
+  - DOMAIN-SUFFIX,ixigua.com,DIRECT
+  - DOMAIN-SUFFIX,ixiguavideo.com,DIRECT
+  - DOMAIN-SUFFIX,pstatp.com,DIRECT
+  - DOMAIN-SUFFIX,snssdk.com,DIRECT
+  - DOMAIN-SUFFIX,toutiao.com,DIRECT
+  ip_tail:
+  - IP-CIDR,100.64.0.0/10,DIRECT
+  final:
+  - GEOIP,CN,DIRECT
+  - MATCH,{{proxy}}
+rule_providers:
+  routing-private-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/routing-private-domain.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs
+    interval: 86400
+  routing-private-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    path: ./rule-providers/routing-private-ip.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs
+    interval: 86400
+  routing-ai-cn:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/routing-ai-cn.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-cn.mrs
+    interval: 86400
+  routing-cn-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/routing-cn-domain.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs
+    interval: 86400
+  routing-cn-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    path: ./rule-providers/routing-cn-ip.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs
+    interval: 86400
+  rg-microsoft:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-microsoft.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs
+    interval: 86400
+  rg-bing:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-bing.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bing.mrs
+    interval: 86400

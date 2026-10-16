@@ -1,0 +1,110 @@
+# module: streaming — generated layout; edit freely. Targets use {{group-key}} placeholders resolved from answers.yaml
+id: streaming
+title: 国外媒体（YouTube / Netflix / Disney+ / Twitch）+ Spotify / 美区专用
+groups:
+- media
+description: 媒体组默认台湾；Spotify（锁账号国家）和 Hulu/HBO/Peacock 等美区专用直接钉到 aliases 指定的池。
+default_enabled: true
+slot_priority: {platform_b: 10}   # platform_b order: youtube/twitch → google → github → bing/microsoft → amazon (overlapping sets, first match wins)
+rules:
+  platform_a:
+  - DOMAIN-SUFFIX,max.com,{{us_media}}
+  - DOMAIN-SUFFIX,peacocktv.com,{{us_media}}
+  - DOMAIN-SUFFIX,paramountplus.com,{{us_media}}
+  - DOMAIN-SUFFIX,espn.com,{{us_media}}
+  - RULE-SET,rg-hulu,{{us_media}}
+  - RULE-SET,rg-hbo,{{us_media}}
+  - RULE-SET,rg-netflix,{{media}}
+  - RULE-SET,rg-disney,{{media}}
+  - RULE-SET,rg-spotify,{{spotify}}
+  platform_b:
+  - RULE-SET,rg-youtube,{{media}}
+  - RULE-SET,rg-twitch,{{media}}
+  tail:
+  - DOMAIN-SUFFIX,netflix.com,{{media}}
+  - DOMAIN-SUFFIX,netflix.net,{{media}}
+  - DOMAIN-SUFFIX,nflxext.com,{{media}}
+  - DOMAIN-SUFFIX,nflximg.com,{{media}}
+  - DOMAIN-SUFFIX,nflximg.net,{{media}}
+  - DOMAIN-SUFFIX,nflxso.net,{{media}}
+  - DOMAIN-SUFFIX,nflxvideo.net,{{media}}
+  - DOMAIN-SUFFIX,disneyplus.com,{{media}}
+  - DOMAIN-SUFFIX,dssott.com,{{media}}
+  - DOMAIN-SUFFIX,bamgrid.com,{{media}}
+  - DOMAIN-SUFFIX,hbo.com,{{us_media}}
+  - DOMAIN-SUFFIX,hboasia.com,{{us_media}}
+  - DOMAIN-SUFFIX,hbogo.com,{{us_media}}
+  - DOMAIN-SUFFIX,hbogoasia.hk,{{us_media}}
+  - DOMAIN-SUFFIX,hulu.com,{{us_media}}
+  - DOMAIN-SUFFIX,huluim.com,{{us_media}}
+  - DOMAIN-SUFFIX,hulustream.com,{{us_media}}
+  - DOMAIN-SUFFIX,spotify.com,{{spotify}}
+  - DOMAIN-SUFFIX,scdn.co,{{spotify}}
+  - DOMAIN-SUFFIX,spoti.fi,{{spotify}}
+  - DOMAIN-SUFFIX,youtube.com,{{media}}
+  - DOMAIN-SUFFIX,youtu.be,{{media}}
+  - DOMAIN-SUFFIX,googlevideo.com,{{media}}
+  - DOMAIN-SUFFIX,ytimg.com,{{media}}
+  - DOMAIN-SUFFIX,twitch.tv,{{media}}
+  - DOMAIN-SUFFIX,twitchcdn.net,{{media}}
+  - DOMAIN-SUFFIX,jtvnw.net,{{media}}
+  - DOMAIN-SUFFIX,ttvnw.net,{{media}}
+  ip_tail:
+  - RULE-SET,rg-netflix-ip,{{media}},no-resolve
+rule_providers:
+  rg-netflix:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-netflix.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs
+    interval: 86400
+  rg-netflix-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    path: ./rule-providers/rg-netflix-ip.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.mrs
+    interval: 86400
+  rg-disney:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-disney.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/disney.mrs
+    interval: 86400
+  rg-hulu:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-hulu.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/hulu.mrs
+    interval: 86400
+  rg-hbo:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-hbo.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/hbo.mrs
+    interval: 86400
+  rg-youtube:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-youtube.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs
+    interval: 86400
+  rg-twitch:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-twitch.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitch.mrs
+    interval: 86400
+  rg-spotify:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/rg-spotify.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/spotify.mrs
+    interval: 86400
