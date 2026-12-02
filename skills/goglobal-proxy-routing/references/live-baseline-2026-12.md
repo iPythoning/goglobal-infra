@@ -86,7 +86,10 @@ dns:
 
 **已知限制（2026-12 实测）**：
 
-- 在自建中转（美国出口）下，支付类站点（尤其 Stripe 系）可能整域超时（`code=000`），而 PayPal / Wise / Payoneer / Airwallex 正常。此时换住宅路径逐条复测，而不是继续调规则。
+- **支付页必须同组同出口。** 原基线里 Stripe 走「默认代理」、hCaptcha 走「静态住宅」，同一个支付页的支付请求与验证请求来自两个 IP，hCaptcha 反复验证、Stripe 卡住。正确做法是单独建一个支付组，把 Stripe 全系（`stripe.com` / `dev` / `events` / `global` / `network` / `assets` / `cdn` / `link.com`）、`hcaptcha.com`、`hcaptcha.net`、`challenges.cloudflare.com`（Turnstile）、`rg-stripe`、`rg-paypal` 全部指向它。
+- **Stripe 拒绝的是落地 IP，不是规则。** 2026-12-02 实测：美国住宅落地（Wave Broadband）对 hCaptcha（`checksiteconfig` → `pass:true`）、PayPal（302）、Google（200）全部正常，唯独 Stripe 在 TLS 握手后被切断（curl `SSL_ERROR_SYSCALL`、openssl 发真实 GET 无任何响应）。同一台机器上 `Pulse-LA·Reality` 直连出口对 `stripe.com`、`js.stripe.com`、`checkout.stripe.com`、`dashboard.stripe.com` 全部 200/302，约 2 秒。换组名、加规则都绕不过去，只能换落地。
+- 香港中转（`HK中转·美国出口`）实测连 `api.hcaptcha.com` 都超时，不能进支付组候选。
+- 换落地时注意：节点名不等于落地。两个名字不同的「住宅」节点可能共用同一 `server:port`，实际是同一个出口——先比对 `proxies` 的 `server`/`port`，再谈"换节点"。排查支付站点的顺序是：先确认同组同 IP，再逐个落地复测，最后才动规则。
 - 把住宅组切到「美国·全部」这类大池，会因节点质量参差导致大面积超时；账号组应固定在少数已验收的出口上。
 - FlClash 的 TUN 开关由客户端控制，`config.yaml` 里的 `tun.enable` 不总是最终状态；排查"开 TUN 就断网"时先看 DNS 组和 fake-ip 设置。
 
