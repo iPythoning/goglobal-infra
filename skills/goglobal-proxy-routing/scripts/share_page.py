@@ -10,9 +10,9 @@ import argparse, hashlib, html, os, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent; ROOT = HERE.parent
-RELEASE_TAG = "goglobal-proxy-routing-v2026.10.17.4"
+RELEASE_TAG = "goglobal-proxy-routing-v2026.12.02"
 RELEASE_URL = f"https://github.com/iPythoning/goglobal-infra/releases/download/{RELEASE_TAG}/goglobal-proxy-skill.tar.gz"   # optional after GitHub is restored
-DOWNLOAD_URL = "https://www.paibaowork.com/skills/goglobal-proxy-routing/latest/goglobal-proxy-skill.tar.gz"   # primary (Cloudflare, no GitHub)
+DOWNLOAD_URL = "https://ipythoning.github.io/goglobal-infra/downloads/latest/goglobal-proxy-skill.tar.gz"   # primary (Cloudflare, no GitHub)
 try:
     import yaml
 except ImportError:

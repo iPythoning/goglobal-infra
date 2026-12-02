@@ -79,16 +79,16 @@ Default layout: 9 visible groups and hidden region pools.
 ## Stages (one question at a time; `state.py next` tells you where you are)
 
 **S0 – Install and China bootstrap (no proxy yet).** Details: [install.md](references/install.md).
-- **Installing the Skill (primary, no GitHub/npm):** page https://www.paibaowork.com/skills/goglobal-proxy-routing/
-  - macOS/Linux: `curl -fsSL https://www.paibaowork.com/skills/goglobal-proxy-routing/install.sh | sh -s -- --agent claude|agents|all`.
-  - PowerShell: `irm https://www.paibaowork.com/skills/goglobal-proxy-routing/install.ps1 | iex` (`$env:GGPR_AGENT='all'` first to skip the question).
+- **Installing the Skill (primary, GitHub-hosted, single source):** https://ipythoning.github.io/goglobal-infra/downloads/
+  - macOS/Linux: `curl -fsSL https://ipythoning.github.io/goglobal-infra/downloads/install.sh | sh -s -- --agent claude|agents|all`.
+  - PowerShell: `irm https://ipythoning.github.io/goglobal-infra/downloads/install.ps1 | iex` (`$env:GGPR_AGENT='all'` first to skip the question).
   - The scripts only download, verify SHA-256, extract and copy the skill folder. Old copies go to `~/.config/goglobal-proxy/skill-backups/`.
-  - Usually reachable from mainland China without a proxy (Cloudflare edge).
-- **Optional after GitHub is restored:** `DO_NOT_TRACK=1 npx --yes skills add iPythoning/goglobal-infra --skill goglobal-proxy-routing --global --agent <id> --copy --yes` (PowerShell: `$env:DO_NOT_TRACK='1'; npx …`). Agent ids and dirs checked against skills@1.7.2.
+  - Package and scripts are served by GitHub Pages; if GitHub is unreachable, use `--file` with an offline tarball (checksum still applies).
+- **Alternative (GitHub + npm):** `DO_NOT_TRACK=1 npx --yes skills add iPythoning/goglobal-infra --skill goglobal-proxy-routing --global --agent <id> --copy --yes` (PowerShell: `$env:DO_NOT_TRACK='1'; npx …`). Agent ids and dirs checked against skills@1.7.2.
 - **Nothing reachable yet:** follow this order.
   1. Buy a temporary airport through the S2 link (domestic-reachable, Alipay/WeChat).
   2. Install the client (S1) and import the airport.
-  3. Then install the agent and the Skill. (The Skill download page usually works even before step 1.)
+  3. Then install the agent and the Skill. (The GitHub-hosted package is one more thing to fetch; a mirror copy is fine as long as the SHA-256 matches.)
 - **Agent:** until the proxy works, use a China-reachable agent (Trae CN, Qwen Code, Kimi Code CLI, Lingma, CodeBuddy, iFlow CLI, Qoder CN) or chat-only mode.
 - **Mirrors:**
   - npm `https://registry.npmmirror.com`;

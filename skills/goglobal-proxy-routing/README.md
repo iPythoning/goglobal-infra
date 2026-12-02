@@ -12,8 +12,8 @@
 - **不保证不封号**：每项只报 verified / failed / not exercised
 
 ### 国内起步与安装（S0）
-- **下载页一键安装（不依赖 GitHub / npm，国内通常无需代理即可打开）**：https://www.paibaowork.com/skills/goglobal-proxy-routing/ ——`curl … | sh`、PowerShell `irm … | iex`，自动校验 SHA-256；页面带「一键复制给 AI 智能体」
-- GitHub 恢复后可选：`npx skills add iPythoning/goglobal-infra --skill goglobal-proxy-routing`（Claude Code / Codex / Cursor / OpenCode / Copilot）
+- **GitHub Pages 一键安装（单一来源，脚本自动校验 SHA-256）**：https://ipythoning.github.io/goglobal-infra/downloads/ ——`curl … | sh`、PowerShell `irm … | iex`，自动校验 SHA-256；目录页列出各版本与校验值
+- 另一条路径（GitHub + npm）：`npx skills add iPythoning/goglobal-infra --skill goglobal-proxy-routing`（Claude Code / Codex / Cursor / OpenCode / Copilot）
 - 国内无代理时：先买临时机场 → 装客户端 → 再装 Agent/Skill；npmmirror / 清华·阿里 pip；离线 tar + sha256；`share_page.py` 静态分享页（可选二维码）
 - 详见 [references/install.md](references/install.md)
 
@@ -101,20 +101,20 @@
 - **默认 TUN 开、系统代理关**：配置自带 `tun:`（mixed 栈、自动路由、劫持 53 端口 DNS、strict-route）；Claude Code 等命令行**不要**导出 HTTPS_PROXY（会被 IPPure 一类检测识别），靠 TUN。
 - **多端新手引导**：iPhone（Shadowrocket）/ Android / Windows / macOS / Linux / OpenWrt / 软路由 / 电视盒。
 - **国内托管的 AI 一律直连（v2026.10.17.3，设计决定）**：DeepSeek（含 api.deepseek.com，OpenCode 用的国内接口）、Kimi 国内版、通义千问、豆包、智谱 bigmodel/chatglm 显式 DIRECT，排在 AI 目录之前；名单在 `references/platform-regions.yaml` 的 `china_hosted_ai`，`test_china_ai_direct.py` 防止被悄悄改成住宅。z.ai、kimi.ai 等海外版仍走 🏠 美国住宅
-- **ChatGPT 不再无限重连（v2026.10.17.4）**：配置加 TCP 保活（`keep-alive-idle: 60`、`keep-alive-interval: 30`），长时间没数据的连接不会被中间设备悄悄掐断；`🤖 ChatGPT` 改成自动故障转移（fallback）：平时走自建 ChatGPT 节点，节点连不上时自动切到机场备用（不含香港 / 住宅 / 共享订阅），恢复后切回；永远不会落到直连或住宅组。
+- **ChatGPT 不再无限重连（v2026.12.02）**：配置加 TCP 保活（`keep-alive-idle: 60`、`keep-alive-interval: 30`），长时间没数据的连接不会被中间设备悄悄掐断；`🤖 ChatGPT` 改成自动故障转移（fallback）：平时走自建 ChatGPT 节点，节点连不上时自动切到机场备用（不含香港 / 住宅 / 共享订阅），恢复后切回；永远不会落到直连或住宅组。
 - **逐项排查**（Python，Windows 无需 bash）：`doctor.py` + `validate.py`（可自动下载固定版本、校验 SHA-256 的 mihomo 测试内核）+ [排查清单](references/troubleshooting.md)。
 
 ## 安装 & 让 Agent 带你走（推荐）
-下载页：**https://www.paibaowork.com/skills/goglobal-proxy-routing/**（中文说明、每段都能一键复制，还有一段可以直接粘贴给智能体的安装提示词；不依赖 GitHub / npm，国内通常无需代理即可打开）
+下载页：**https://ipythoning.github.io/goglobal-infra/downloads/**（中文说明、版本与 SHA-256 清单；由 GitHub Pages 托管，不再维护独立站点副本）
 
 macOS / Linux：
 ```sh
-curl -fsSL https://www.paibaowork.com/skills/goglobal-proxy-routing/install.sh | sh
+curl -fsSL https://ipythoning.github.io/goglobal-infra/downloads/install.sh | sh
 # 指定装给谁：| sh -s -- --agent claude（Claude Code）| agents（Codex / Cursor / OpenCode / Copilot，~/.agents/skills/）| all
 ```
 Windows PowerShell：
 ```powershell
-irm https://www.paibaowork.com/skills/goglobal-proxy-routing/install.ps1 | iex
+irm https://ipythoning.github.io/goglobal-infra/downloads/install.ps1 | iex
 ```
 脚本只做「下载 → 校验 SHA-256 → 解压 → 复制 Skill 文件夹」，旧版移到 `~/.config/goglobal-proxy/skill-backups/`，不运行包里的其他东西。离线安装、固定版本见 [references/install.md](references/install.md)。
 
@@ -200,4 +200,4 @@ python3 scripts/validate.py ~/.config/goglobal-proxy/profile.<时间>.yaml ~/.co
 ---
 
 ## English (brief)
-An installable agent Skill that renders a complete mihomo profile from a placeholder template plus a private `values.env`: Claude/LinkedIn/payments pinned to one US static-residential IP (statically enforced), ChatGPT on a fixed US VPS with QUIC blocked, LinkedIn forced to the US exit, region-aware platform groups (TikTok never via HK; same-exit "stable" groups pick the fastest entry while keeping one exit IP), leak-free DNS, a one-click ChatGPT reconnect fixer and a doctor for item-by-item troubleshooting (all checks are Python, so Windows needs no bash; validate can fetch a pinned, SHA-256-verified mihomo test core). Profiles ship TUN on / system proxy off; CLIs such as Claude Code should rely on TUN instead of proxy environment variables. Install without GitHub: `curl -fsSL https://www.paibaowork.com/skills/goglobal-proxy-routing/install.sh | sh` (Windows: `irm https://www.paibaowork.com/skills/goglobal-proxy-routing/install.ps1 | iex`; page https://www.paibaowork.com/skills/goglobal-proxy-routing/); optional after GitHub is restored: `npx skills add … --agent <id>` (see references/install.md); per-OS client guides in references/clients/; plain-language wizard presets; controller-based node selection for Clash Verge Rev. Start with `SKILL.md`: a staged, resumable S0–S9 flow (state in `~/.config/goglobal-proxy/`), strict secret handling by default, optional own-VPS deploy (`vps_wizard.py`, read-only check + explicit approval) and an acceptance stage (`acceptance.py`: scripted IPPure checks plus a bundled local check page porting all CheckCC v1.1.1 signals, MIT © yacuo/CheckCC; ippure.com and checkcc.org as external cross-checks). Also: Reality-blocked runbook (`reality_check.py`, `vps_wizard.py rotate`, read-only `xui_import.py`), opt-in `healthcheck.py`, and `worker/deploy.py` for cfg-hub. Also: a default-on **direct-apps** module (remote desktop / mesh VPN / meeting apps go DIRECT by process name and CN service domain, placed after every AI/residential rule), optional **₿ crypto** group for non-custodial tooling, **platform-regions** allow/deny checks, and multi-platform beginner guides (Shadowrocket on iOS; FlClash on desktop/Android; OpenClash on OpenWrt/soft router; TV via gateway or FlClash). See **完整特性列表** above for the full checklist. No account-safety guarantee.
+An installable agent Skill that renders a complete mihomo profile from a placeholder template plus a private `values.env`: Claude/LinkedIn/payments pinned to one US static-residential IP (statically enforced), ChatGPT on a fixed US VPS with QUIC blocked, LinkedIn forced to the US exit, region-aware platform groups (TikTok never via HK; same-exit "stable" groups pick the fastest entry while keeping one exit IP), leak-free DNS, a one-click ChatGPT reconnect fixer and a doctor for item-by-item troubleshooting (all checks are Python, so Windows needs no bash; validate can fetch a pinned, SHA-256-verified mihomo test core). Profiles ship TUN on / system proxy off; CLIs such as Claude Code should rely on TUN instead of proxy environment variables. Install: `curl -fsSL https://ipythoning.github.io/goglobal-infra/downloads/install.sh | sh` (Windows: `irm https://ipythoning.github.io/goglobal-infra/downloads/install.ps1 | iex`; files https://ipythoning.github.io/goglobal-infra/downloads/); or `npx skills add … --agent <id>` (see references/install.md); per-OS client guides in references/clients/; plain-language wizard presets; controller-based node selection for Clash Verge Rev. Start with `SKILL.md`: a staged, resumable S0–S9 flow (state in `~/.config/goglobal-proxy/`), strict secret handling by default, optional own-VPS deploy (`vps_wizard.py`, read-only check + explicit approval) and an acceptance stage (`acceptance.py`: scripted IPPure checks plus a bundled local check page porting all CheckCC v1.1.1 signals, MIT © yacuo/CheckCC; ippure.com and checkcc.org as external cross-checks). Also: Reality-blocked runbook (`reality_check.py`, `vps_wizard.py rotate`, read-only `xui_import.py`), opt-in `healthcheck.py`, and `worker/deploy.py` for cfg-hub. Also: a default-on **direct-apps** module (remote desktop / mesh VPN / meeting apps go DIRECT by process name and CN service domain, placed after every AI/residential rule), optional **₿ crypto** group for non-custodial tooling, **platform-regions** allow/deny checks, and multi-platform beginner guides (Shadowrocket on iOS; FlClash on desktop/Android; OpenClash on OpenWrt/soft router; TV via gateway or FlClash). See **完整特性列表** above for the full checklist. No account-safety guarantee.

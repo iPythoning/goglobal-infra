@@ -11,7 +11,7 @@
 
 > **从 GitHub 过来？先去官方入口，别在这里猜怎么装。**
 > 实战页与「复制给智能体」的一键指令 → https://www.paibaowork.com/new-work/network/#agent-skill
-> 固定版本安装包 + SHA-256 校验 → https://www.paibaowork.com/skills/goglobal-proxy-routing/
+> 固定版本安装包 + SHA-256 校验 → https://ipythoning.github.io/goglobal-infra/downloads/v2026.12.02/goglobal-proxy-skill.tar.gz
 >
 > GitHub 只放源码与文档；安装包、校验值、客户端教程和验收记录以官网为准，避免拿到过期版本。
 

@@ -9,7 +9,7 @@
 [العربية](README.ar.md) ·
 [Tiếng Việt](README.vi.md)
 
-> **Cổng chính thức:** trang thực hành và câu lệnh cho agent → https://www.paibaowork.com/new-work/network/#agent-skill · gói bản cố định kèm SHA-256 → https://www.paibaowork.com/skills/goglobal-proxy-routing/
+> **Cổng chính thức:** trang thực hành và câu lệnh cho agent → https://www.paibaowork.com/new-work/network/#agent-skill · gói bản cố định kèm SHA-256 → https://ipythoning.github.io/goglobal-infra/downloads/v2026.12.02/goglobal-proxy-skill.tar.gz
 
 Hạ tầng định tuyến cho người dùng ở **vùng chặn / lọc mạnh** cần LLM và mạng xã hội nước ngoài. Hồ sơ mihomo / Clash có thể rà soát, egress cố định khi cần, nghiệm thu tách DNS / WebRTC / múi giờ. **Không cam kết không khóa tài khoản, ẩn danh hay không gián đoạn.**
 

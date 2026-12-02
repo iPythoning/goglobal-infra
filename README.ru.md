@@ -9,7 +9,7 @@
 [العربية](README.ar.md) ·
 [Tiếng Việt](README.vi.md)
 
-> **Официальный вход:** практическая страница и готовая команда для агента → https://www.paibaowork.com/new-work/network/#agent-skill · фиксированный пакет с SHA-256 → https://www.paibaowork.com/skills/goglobal-proxy-routing/
+> **Официальный вход:** практическая страница и готовая команда для агента → https://www.paibaowork.com/new-work/network/#agent-skill · фиксированный пакет с SHA-256 → https://ipythoning.github.io/goglobal-infra/downloads/v2026.12.02/goglobal-proxy-skill.tar.gz
 
 Инфраструктура маршрутизации для пользователей в **зонах блокировок и жёсткой фильтрации**, которым нужны зарубежные LLM и соцсети. Проверяемые профили mihomo / Clash, фиксированный egress там, где это важно, отдельная приёмка DNS / WebRTC / локали. **Нет обещаний нулевых банов, анонимности или нулевых сбоев.**
 

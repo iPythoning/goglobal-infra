@@ -1,28 +1,28 @@
 # Install the Skill, and the China bootstrap (stage S0)
 
-## 1. Primary: the download page (no GitHub, no npm)
-Page (Chinese, with copy buttons and a ready-made prompt for your agent): **https://www.paibaowork.com/skills/goglobal-proxy-routing/**
+## 1. Primary: the GitHub-hosted package (one source)
+Package, checksum, and the install scripts live in this repository and are served by GitHub Pages: **https://ipythoning.github.io/goglobal-infra/downloads/** — one source of truth, no separate host to keep in sync.
 
-It is served from Cloudflare's edge, so it usually opens from mainland China **before** any proxy exists, and it doesn't depend on GitHub or npm.
+If your network cannot reach GitHub, download the tarball on another machine and install from the file with `--file` (see §3); the checksum below still applies.
 
 macOS / Linux / WSL:
 ```sh
-curl -fsSL https://www.paibaowork.com/skills/goglobal-proxy-routing/install.sh | sh
-curl -fsSL https://www.paibaowork.com/skills/goglobal-proxy-routing/install.sh | sh -s -- --agent all      # claude | agents | all
+curl -fsSL https://ipythoning.github.io/goglobal-infra/downloads/install.sh | sh
+curl -fsSL https://ipythoning.github.io/goglobal-infra/downloads/install.sh | sh -s -- --agent all      # claude | agents | all
 ```
 Windows PowerShell:
 ```powershell
-irm https://www.paibaowork.com/skills/goglobal-proxy-routing/install.ps1 | iex
-$env:GGPR_AGENT='all'; irm https://www.paibaowork.com/skills/goglobal-proxy-routing/install.ps1 | iex
+irm https://ipythoning.github.io/goglobal-infra/downloads/install.ps1 | iex
+$env:GGPR_AGENT='all'; irm https://ipythoning.github.io/goglobal-infra/downloads/install.ps1 | iex
 ```
-- `install.sh` / `install.ps1` only download `goglobal-proxy-skill.tar.gz` + `.sha256`, verify SHA-256, extract to a temp dir and copy `skills/goglobal-proxy-routing` into the skill dir. They run nothing else. Read them first if you like: `https://www.paibaowork.com/skills/goglobal-proxy-routing/install.sh`.
+- `install.sh` / `install.ps1` only download `goglobal-proxy-skill.tar.gz` + `.sha256`, verify SHA-256, extract to a temp dir and copy `skills/goglobal-proxy-routing` into the skill dir. They run nothing else. Read them first if you like: `https://ipythoning.github.io/goglobal-infra/downloads/install.sh`.
 - `--agent claude` → `~/.claude/skills/` (`$CLAUDE_CONFIG_DIR/skills` if set). `--agent agents` → `~/.agents/skills/` (Codex, Cursor, OpenCode, GitHub Copilot, generic). `--agent all` → both. Without the flag it asks, or installs to both when there is no terminal.
 - An existing copy is moved to `~/.config/goglobal-proxy/skill-backups/`, outside the skill dir, so agents never load two copies. Nothing is deleted.
-- Pin a version: `--version v2026.10.17.4` (files at `https://www.paibaowork.com/skills/goglobal-proxy-routing/v2026.10.17.4/`). Require an exact hash: `--sha256 <hex>`.
-- Files: `https://www.paibaowork.com/skills/goglobal-proxy-routing/latest/goglobal-proxy-skill.tar.gz` and `https://www.paibaowork.com/skills/goglobal-proxy-routing/latest/goglobal-proxy-skill.tar.gz.sha256`.
-- **Agent-driven install:** the page has a "一键复制给 AI 智能体" button. It copies a prompt telling the agent to download, check the SHA-256 shown on the page, copy only the skill folder, run nothing else, then start at S0.
+- Pin a version: `--version v2026.12.02` (files at `https://ipythoning.github.io/goglobal-infra/downloads/v2026.12.02/`). Require an exact hash: `--sha256 <hex>`.
+- Files: `https://ipythoning.github.io/goglobal-infra/downloads/latest/goglobal-proxy-skill.tar.gz` and `https://ipythoning.github.io/goglobal-infra/downloads/latest/goglobal-proxy-skill.tar.gz.sha256`.
+- **Agent-driven install:** paste this to your agent: download `https://ipythoning.github.io/goglobal-infra/downloads/v2026.12.02/goglobal-proxy-skill.tar.gz`, verify SHA-256 `ff31e98b4e3d16ca0e42982322f19791335d7d9ef55e36ad75e98bf952f70cfc`, copy only `skills/goglobal-proxy-routing` into the skill dir, run nothing else, then start at S0.
 
-## 2. Optional after GitHub is restored: the `skills` installer (GitHub + npm)
+## 2. Alternative: the `skills` installer (GitHub + npm)
 macOS / Linux:
 ```sh
 DO_NOT_TRACK=1 npx --yes skills add iPythoning/goglobal-infra --skill goglobal-proxy-routing --global --agent <id> --copy --yes
@@ -81,9 +81,9 @@ Order matters. Get a working connection first, then the agent and Skill, then th
      - Windows: `py -3 -m pip install pyyaml -i https://pypi.tuna.tsinghua.edu.cn/simple`.
    - mihomo test core: `python3 scripts/mihomo_core.py fetch`. It tries GitHub, then GitHub accelerators, and checks a pinned SHA-256 before unpacking.
 4. **Offline package** (no GitHub at all). Get `goglobal-proxy-skill.tar.gz` plus its `.sha256`:
-   - from the download page: `https://www.paibaowork.com/skills/goglobal-proxy-routing/latest/goglobal-proxy-skill.tar.gz` (+ `.sha256`), then `sh install.sh --file ./goglobal-proxy-skill.tar.gz --sha256 <hex> --agent all` (PowerShell: `& ./install.ps1 -File .\goglobal-proxy-skill.tar.gz -Sha256 <hex> -Agent all`);
+   - from the download page: `https://ipythoning.github.io/goglobal-infra/downloads/latest/goglobal-proxy-skill.tar.gz` (+ `.sha256`), then `sh install.sh --file ./goglobal-proxy-skill.tar.gz --sha256 <hex> --agent all` (PowerShell: `& ./install.ps1 -File .\goglobal-proxy-skill.tar.gz -Sha256 <hex> -Agent all`);
    - optional after GitHub is restored, the GitHub release asset:
-     `https://github.com/iPythoning/goglobal-infra/releases/download/goglobal-proxy-routing-v2026.10.17.4/goglobal-proxy-skill.tar.gz`
+     `https://github.com/iPythoning/goglobal-infra/releases/download/goglobal-proxy-routing-v2026.12.02/goglobal-proxy-skill.tar.gz`
      (and `….tar.gz.sha256`; open it through an accelerator below if GitHub is blocked, then verify);
    - or from someone who has it, a USB stick, or a share page made with `scripts/share_page.py`.
    - Verify:
@@ -97,13 +97,13 @@ Order matters. Get a working connection first, then the agent and Skill, then th
      ```
      Or copy `goglobal-proxy-skill/skills/goglobal-proxy-routing` into the agent's skill dir from the table above.
 5. **GitHub file mirrors (trust warning).**
-   - **jsDelivr** (`https://cdn.jsdelivr.net/gh/iPythoning/goglobal-infra@goglobal-proxy-routing-v2026.10.17.4/skills/goglobal-proxy-routing/SKILL.md`) is a large public CDN that serves single repo files. It is pinned to the release tag, not `main`. It can't serve a whole folder or the release tarball, so use it to read SKILL.md / install.md, and get the tarball from the release asset.
+   - **jsDelivr** (`https://cdn.jsdelivr.net/gh/iPythoning/goglobal-infra@goglobal-proxy-routing-v2026.12.02/skills/goglobal-proxy-routing/SKILL.md`) is a large public CDN that serves single repo files. It is pinned to the release tag, not `main`. It can't serve a whole folder or the release tarball, so use it to read SKILL.md / install.md, and get the tarball from the release asset.
    - **GitHub accelerators** (`ghfast.top`, `gh-proxy.com`, `ghproxy.net`: prefix + original GitHub URL) are community-run proxies with no affiliation to GitHub. They could alter what they serve. Only use them for files you then verify against a SHA-256 obtained separately, e.g. the `.sha256` from the release page or from the person who shared the package. A branch zip (`archive/refs/heads/main.zip`) has no fixed checksum, so prefer the release tarball.
 
 Record S0 with `python3 scripts/state.py caps --os <os> --agent <name> …` and `state.py set S0 verified`.
 
 ## 4. Share the offline package (optional)
-`python3 scripts/share_page.py --tarball goglobal-proxy-skill.tar.gz [--url <where you host it>] -o share/` writes a static `index.html`. The default download link is the download page's latest tarball (`https://www.paibaowork.com/skills/goglobal-proxy-routing/latest/goglobal-proxy-skill.tar.gz`):
+`python3 scripts/share_page.py --tarball goglobal-proxy-skill.tar.gz [--url <where you host it>] -o share/` writes a static `index.html`. The default download link is the download page's latest tarball (`https://ipythoning.github.io/goglobal-infra/downloads/latest/goglobal-proxy-skill.tar.gz`):
 - the SHA-256;
 - the verify and install commands above;
 - the referral links from recommendations.yaml (with the disclosure);

@@ -9,7 +9,7 @@
 [العربية](README.ar.md) ·
 [Tiếng Việt](README.vi.md)
 
-> **Official entry:** the playbook and one-click agent prompt → https://www.paibaowork.com/new-work/network/#agent-skill · pinned package with SHA-256 → https://www.paibaowork.com/skills/goglobal-proxy-routing/
+> **Official entry:** the playbook and one-click agent prompt → https://www.paibaowork.com/new-work/network/#agent-skill · pinned package with SHA-256 → https://ipythoning.github.io/goglobal-infra/downloads/v2026.12.02/goglobal-proxy-skill.tar.gz
 
 Practical network infrastructure for people in **censored or heavily filtered regions** who need overseas LLMs and social platforms. Reviewable mihomo / Clash routing, fixed egress where it matters, and separate acceptance for DNS, WebRTC, timezone and related signals. **No promise of zero bans, anonymity, or zero disruption.**
 
