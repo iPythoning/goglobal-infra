@@ -48,11 +48,16 @@ class Schema(unittest.TestCase):
     def test_every_entry_has_source_and_date(self):
         for sec in ("platforms", "informational"):
             for k, p in D[sec].items():
-                self.assertTrue(str(p["source"]).startswith("https://"), k); self.assertEqual(str(p["checked"]), "2026-10-16", k)
+                self.assertEqual(str(p["checked"]), "2026-10-16", k)
+                if p.get("verified") == "unverified": continue   # listed as unverified in the md, no source claimed
+                self.assertTrue(str(p["source"]).startswith("https://"), k)
         self.assertEqual(str(D["checked"]), "2026-10-16")
         md = (ROOT / "references" / "platform-regions.md").read_text(encoding="utf-8")
         for sec in ("platforms", "informational"):
-            for k, p in D[sec].items(): self.assertIn(p["source"].split("?")[0], md, k)
+            for k, p in D[sec].items():
+                if p.get("source"): self.assertIn(p["source"].split("?")[0], md, k)
+        for g in D["groups"].values():
+            for p in g.get("platforms") or []: self.assertIn(p, D["platforms"], p)
 
     def test_markets_and_exchanges_are_informational_only(self):
         """No routing group, module rule, answers key or Worker bundle entry may target prediction markets / exchanges."""
@@ -60,7 +65,8 @@ class Schema(unittest.TestCase):
         self.assertEqual(set(D["informational"]), names)
         self.assertFalse(names & set(D["groups"]))
         blob = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "modules").glob("*.yaml")) + ANS.read_text(encoding="utf-8")
-        self.assertFalse(re.search(r"(?i)polymarket|binance|okx|bybit|coinbase", blob))
+        code = "\n".join(l.split("#", 1)[0] for l in blob.splitlines())   # comments may explain the exclusion
+        self.assertFalse(re.search(r"(?i)polymarket|binance|okx|bybit|coinbase|backpack|jup\.ag|gmgn|photon", code))
         md = (ROOT / "references" / "platform-regions.md").read_text(encoding="utf-8")
         self.assertIn("遵守平台条款", md); self.assertIn("不提供", md)
 
@@ -137,6 +143,67 @@ class Invariants(unittest.TestCase):
         self.assertEqual(c.returncode, 0); self.assertIn("exits in AE", c.stdout)
 
 
+def crypto_ans():
+    a = ans(); a["modules"]["crypto"] = True; return a
+
+
+def first(out, host):
+    from routing_sim import first_match
+    d = yaml.safe_load(Path(out).read_text(encoding="utf-8")); return first_match(d["rules"], host)["target"]
+
+
+class Crypto(unittest.TestCase):
+    """₿ 加密: non-custodial tooling only, never HK/CN, exchanges / Polymarket / CN-excluding frontends never routed."""
+    def test_group_built_clean_and_defaults_to_jp(self):
+        a = crypto_ans(); ap, out = build(a); r = check(out, ap)
+        self.assertEqual(r.returncode, 0, r.stdout); self.assertNotIn("platform-regions", r.stdout)
+        d = yaml.safe_load(Path(out).read_text(encoding="utf-8")); g = {x["name"]: x for x in d["proxy-groups"]}
+        self.assertEqual(g["₿ 加密"]["proxies"], ["🇯🇵 日本·稳定", "🇸🇬 新加坡·稳定", "🇹🇼 台湾·稳定"])
+        G = a["group_names"]
+        for h in ("phantom.app", "api.phantom.app", "mainnet.helius-rpc.com", "api.mainnet-beta.solana.com", "solscan.io",
+                  "etherscan.io", "raydium.io", "pump.fun", "dexscreener.com", "api.coingecko.com", "defillama.com", "mainnet.infura.io"):
+            self.assertEqual(first(out, h), G["crypto"], h)
+        for h in PR.not_routed_hosts(): self.assertNotIn(first(out, h), (G["crypto"], G["residential"], G["chatgpt"]), h)
+        self.assertEqual(first(out, "gemini.com"), G["proxy"]); self.assertEqual(first(out, "gemini.google.com"), G["residential"])
+
+    def test_off_by_default(self):
+        ap, out = build(ans()); self.assertNotIn("₿ 加密", Path(out).read_text(encoding="utf-8"))
+
+    def test_hk_exit_fails_us_exit_warns(self):
+        a = crypto_ans(); a["categories"]["crypto"] = ["jp", "hk"]; ap, out = build(a); r = check(out, ap)
+        self.assertEqual(r.returncode, 1); self.assertIn("FAIL  platform-regions: '₿ 加密' can reach pool '🇭🇰 香港' that exits in HK", r.stdout)
+        a = crypto_ans(); a["categories"]["crypto"] = ["jp", "us"]; ap, out = build(a); r = check(out, ap)
+        self.assertEqual(r.returncode, 0, r.stdout); self.assertIn("WARN  platform-regions: '₿ 加密' can reach pool '🇺🇸 美国·稳定' that exits in US", r.stdout)
+
+    def test_routing_an_exchange_or_cn_excluding_frontend_fails(self):
+        for rule in ("DOMAIN-SUFFIX,jup.ag,{{crypto}}", "DOMAIN-SUFFIX,polymarket.com,{{residential}}", "DOMAIN-KEYWORD,okx,{{crypto}}"):
+            a = crypto_ans(); a["custom_rules"] = {"hard_top": [rule]}; ap, out = build(a); r = check(out, ap)
+            self.assertEqual(r.returncode, 1, rule); self.assertIn("FAIL  not-routed host", r.stdout)
+
+    def test_missing_group_name_is_a_clear_error(self):
+        a = crypto_ans(); del a["group_names"]["crypto"]
+        td = tempfile.mkdtemp(); ap = os.path.join(td, "a.yaml"); Path(ap).write_text(yaml.safe_dump(a, allow_unicode=True), encoding="utf-8")
+        r = subprocess.run([sys.executable, str(S / "build_profile.py"), ap, "-o", os.path.join(td, "p.yaml")], capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0); self.assertIn("group_names.crypto", r.stderr)
+
+
+class Regroup(unittest.TestCase):
+    """Audit moves: Signal → 通讯, cloud consoles → 开发者 ahead of rg-amazon, cloud AI APIs stay on 住宅, ecommerce → 社媒电商."""
+    def test_moves(self):
+        a = ans(); G = a["group_names"]; ap, out = build(a)
+        want = {"signal.org": "telecom", "updates.signal.org": "telecom", "console.aws.amazon.com": "dev", "s3.amazonaws.com": "dev",
+                "portal.azure.com": "dev", "cloud.digitalocean.com": "dev", "gitlab.com": "dev", "crates.io": "dev",
+                "admin.shopify.com": "social", "x.myshopify.com": "social", "www.ebay.com": "social", "i.pinimg.com": "social",
+                "www.crunchyroll.com": "media", "bedrock-runtime.us-east-1.amazonaws.com": "residential",
+                "x.openai.azure.com": "residential", "us-central1-aiplatform.googleapis.com": "residential",
+                "checkout.paddle.com": "residential", "www.linkedin.com": "residential", "web.whatsapp.com": "social"}
+        for h, k in want.items(): self.assertEqual(first(out, h), G[k], h)
+        self.assertNotIn("DOMAIN-SUFFIX,signal.org," + G["proxy"], Path(out).read_text(encoding="utf-8"))
+        rules = yaml.safe_load(Path(out).read_text(encoding="utf-8"))["rules"]
+        az = rules.index("DOMAIN-SUFFIX,openai.azure.com," + G["residential"]); oa = rules.index("RULE-SET,openai," + G["chatgpt"])
+        self.assertLess(az, oa)   # RULE-SET,openai has DOMAIN-KEYWORD,openai → Azure OpenAI must match first
+
+
 class Doctor(unittest.TestCase):
     def test_chatgpt_exit_in_unsupported_country_fails(self):
         import argparse, doctor
@@ -167,6 +234,23 @@ class JSMirror(unittest.TestCase):
         r = subprocess.run([NODE, "-e", js, aj, vj], capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(sorted(json.loads(r.stdout)), py_lines)
         self.assertTrue(py_lines)
+
+    def test_worker_crypto_and_not_routed_match_python(self):
+        wd = Path(tempfile.mkdtemp()); shutil.copy(ROOT / "worker" / "src" / "builder.js", wd / "builder.js")
+        subprocess.run([sys.executable, str(ROOT / "worker" / "gen_bundle.py"), str(ROOT), str(wd / "bundle.js")], check=True, capture_output=True)
+        a = crypto_ans(); a["categories"]["crypto"] = ["jp", "hk"]; a["custom_rules"] = {"hard_top": ["DOMAIN-SUFFIX,jup.ag,{{crypto}}"]}
+        ap, out = build(a); py = check(out, ap).stdout
+        td = tempfile.mkdtemp(); aj = os.path.join(td, "a.json"); vj = os.path.join(td, "v.json")
+        Path(aj).write_text(json.dumps(a, ensure_ascii=False), encoding="utf-8")
+        from render_profile import load_env
+        Path(vj).write_text(json.dumps(load_env(str(VAL))), encoding="utf-8")
+        js = ("import('%s').then(m=>{const fs=require('fs');const r=m.renderProfile(JSON.parse(fs.readFileSync(process.argv[1])),"
+              "JSON.parse(fs.readFileSync(process.argv[2])));console.log(JSON.stringify({fails:r.report.fails,yaml:r.yaml}))})") % (wd / "builder.js").as_uri()
+        r = subprocess.run([NODE, "-e", js, aj, vj], capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stderr)
+        res = json.loads(r.stdout)
+        self.assertEqual(res["yaml"], Path(out).read_text(encoding="utf-8"))   # byte-identical with crypto on
+        self.assertTrue(any(f.startswith("not-routed host jup.ag") for f in res["fails"])); self.assertIn("not-routed host jup.ag", py)
+        self.assertTrue(any("'₿ 加密' can reach pool '🇭🇰 香港' that exits in HK" in f for f in res["fails"]))
 
 
 if __name__ == "__main__":

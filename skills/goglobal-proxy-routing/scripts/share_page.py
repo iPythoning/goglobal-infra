@@ -2,7 +2,7 @@
 """Static landing page for sharing the offline package (S0). No secrets: never point it at profiles or values.env.
 
   share_page.py --tarball goglobal-proxy-skill.tar.gz [--url https://host/goglobal-proxy-skill.tar.gz] [-o share/]
-Default --url: the GitHub release asset (RELEASE_URL below); pass --url "" for "ask the sharer".
+Default --url: the download page's latest tarball (DOWNLOAD_URL below); pass --url "" for "ask the sharer".
 Writes share/index.html (+ qr.svg when the optional `qrcode` package is installed). Referral links come only from
 references/recommendations.yaml, shown with its disclosure line.
 """
@@ -10,8 +10,9 @@ import argparse, hashlib, html, os, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent; ROOT = HERE.parent
-RELEASE_TAG = "goglobal-proxy-routing-v2026.10.16"
-RELEASE_URL = f"https://github.com/iPythoning/goglobal-infra/releases/download/{RELEASE_TAG}/goglobal-proxy-skill.tar.gz"
+RELEASE_TAG = "goglobal-proxy-routing-v2026.10.17.4"
+RELEASE_URL = f"https://github.com/iPythoning/goglobal-infra/releases/download/{RELEASE_TAG}/goglobal-proxy-skill.tar.gz"   # optional after GitHub is restored
+DOWNLOAD_URL = "https://www.paibaowork.com/skills/goglobal-proxy-routing/latest/goglobal-proxy-skill.tar.gz"   # primary (Cloudflare, no GitHub)
 try:
     import yaml
 except ImportError:
@@ -58,7 +59,7 @@ DO_NOT_TRACK=1 npx --yes skills add ./goglobal-proxy-skill --skill goglobal-prox
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--tarball", required=True); ap.add_argument("--url", default=RELEASE_URL); ap.add_argument("-o", "--out", default="share")
+    ap.add_argument("--tarball", required=True); ap.add_argument("--url", default=DOWNLOAD_URL); ap.add_argument("-o", "--out", default="share")
     a = ap.parse_args(argv)
     t = Path(a.tarball)
     if any(f in t.name for f in FORBIDDEN): sys.exit("refusing: that looks like a private file, not the skill package")

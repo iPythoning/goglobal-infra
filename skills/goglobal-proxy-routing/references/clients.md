@@ -1,6 +1,6 @@
 # Clients
 
-> Per-OS install guides (macOS, Windows, Android, iOS), the TUN-first policy and S6 node selection: see [clients/](clients/README.md). This page keeps client internals (paths, core replacement, test core).
+> Beginner install guides for iPhone/Android/Windows/macOS/Linux/OpenWrt/soft-router/TV, TUN-first policy, cfg-hub QR status and S6 selection: see [clients/](clients/README.md). This page keeps desktop client internals (paths, core replacement, test core).
 
 ## FlClash (primary, macOS)
 - Profiles: `~/Library/Application Support/com.follow.clash/profiles/<id>.yaml`; providers cache in `profiles/providers/<id>/`.

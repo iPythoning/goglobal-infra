@@ -21,6 +21,9 @@ subscription; every client (FlClash, Clash Verge, mihomo on phones) auto-updates
   on business domains or next to unrelated Workers. This Worker serves config only; it proxies no traffic.
 - **Client switch.** FlClash: 配置 → 添加 → URL, auto-update 6 h. After switching, reselect manual choices (residential chain in
   the residential group, your VPS in the ChatGPT group). Keep the previous local profile as a fallback.
+- **QR for phones (checked 2026-10-17).** The admin HTML page does **not** render a subscription QR; copy the `/sub/<long-random-token>` URL.
+  `deploy.py run … --qr` prints a terminal QR of `SUB_URL`. Shadowrocket can scan a QR that encodes that full HTTPS URL, or paste the URL.
+  Do not paste the token URL into third-party online QR websites. Multi-platform import steps: [clients/](clients/README.md).
 - **SaaS path.** All keys are `t:<tenant>:…` and tokens map to a tenant, so more users = `make_tenant.mjs` + their own answers;
   per-user residential IPs / relays are just per-tenant nodes; the invariant gate stays server-side.
 

@@ -9,6 +9,8 @@
 [العربية](README.ar.md) ·
 [Tiếng Việt](README.vi.md)
 
+> **ورودی رسمی:** صفحهٔ عملی و دستور آمادهٔ عامل → https://www.paibaowork.com/new-work/network/#agent-skill · بستهٔ نسخهٔ ثابت با SHA-256 → https://www.paibaowork.com/skills/goglobal-proxy-routing/
+
 زیرساخت مسیریابی برای کاربران در **مناطق فیلترینگ شدید** که به مدل‌های زبانی و شبکه‌های اجتماعی خارجی نیاز دارند. پروفایل قابل‌بازبینی mihomo / Clash، خروجی ثابت در نقاط حساس، و پذیرش جداگانهٔ DNS / WebRTC / منطقهٔ زمانی. **هیچ تضمینی برای عدم بن، ناشناس‌ماندن یا قطع‌نشدن نیست.**
 
 Skill: [goglobal-proxy-routing](skills/goglobal-proxy-routing/SKILL.md)

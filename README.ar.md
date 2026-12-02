@@ -9,6 +9,8 @@
 [العربية](README.ar.md) ·
 [Tiếng Việt](README.vi.md)
 
+> **المدخل الرسمي:** صفحة التطبيق والأمر الجاهز → https://www.paibaowork.com/new-work/network/#agent-skill · الحزمة المثبتة مع SHA-256 → https://www.paibaowork.com/skills/goglobal-proxy-routing/
+
 بنية توجيه لمن يعيش في **مناطق حجب أو تصفية قوية** ويحتاج نماذج لغوية ومنصات اجتماعية خارجية. ملفات mihomo / Clash قابلة للمراجعة، مخرج ثابت حيث يلزم، وقبول منفصل لـ DNS / WebRTC / المنطقة الزمنية. **لا وعد بصفر حظر أو إخفاء هوية أو صفر انقطاع.**
 
 المهارة: [goglobal-proxy-routing](skills/goglobal-proxy-routing/SKILL.md)

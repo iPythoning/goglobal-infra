@@ -23,6 +23,7 @@ rules:
   tail:
   - DOMAIN-SUFFIX,netflix.com,{{media}}
   - DOMAIN-SUFFIX,netflix.net,{{media}}
+  - DOMAIN-SUFFIX,crunchyroll.com,{{media}}
   - DOMAIN-SUFFIX,nflxext.com,{{media}}
   - DOMAIN-SUFFIX,nflximg.com,{{media}}
   - DOMAIN-SUFFIX,nflximg.net,{{media}}

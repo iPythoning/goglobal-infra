@@ -63,6 +63,18 @@ def disallow(key, data=None):
     return set(data.get("baseline_disallow") or []) | set(g.get("disallow") or []), g.get("severity", "warn")
 
 
+def hard_disallow(key, data=None):
+    """Countries that FAIL even in a warn-severity group (groups.<key>.fail_disallow, e.g. ₿ 加密 → CN/HK)."""
+    data = data or load(); g = (data.get("groups") or {}).get(key) or {}
+    return set(g.get("fail_disallow") or [])
+
+
+def not_routed_hosts(data=None):
+    """Hosts that must never first-match ₿ 加密 / residential / ChatGPT (exchanges, prediction markets, CN-excluding frontends)."""
+    data = data or load()
+    return list((data.get("not_routed") or {}).get("hosts") or [])
+
+
 def allowed_nodes(key, names, data=None):
     """Filter candidate node names for a group: drop names that map to a disallowed exit country."""
     bad, _ = disallow(key, data)
@@ -93,21 +105,22 @@ def check(groups, G, data=None, known_exits=()):
     for key in (data.get("groups") or {}):
         top = G.get(key)
         if not top or top not in groups: continue
-        bad, sev = disallow(key, data); sink = fails if sev == "fail" else warns
+        bad, sev = disallow(key, data); hard = hard_disallow(key, data)
+        def sink_for(hit): return fails if sev == "fail" or set(hit) & hard else warns
         for gname in sorted(reach(top)):
             g = groups[gname]
             if not g.get("use"): continue
             pc = pool_countries(g, data)
             if pc is None:
-                if sev == "fail": sink.append(f"platform-regions: '{top}' can reach unfiltered airport pool '{gname}' (may exit in {'/'.join(sorted(bad))})")
+                if sev == "fail" or hard: fails.append(f"platform-regions: '{top}' can reach unfiltered airport pool '{gname}' (may exit in {'/'.join(sorted(bad))})")
                 continue
             hit = sorted(pc & bad)
             if hit and (gname, tuple(hit)) in seen: continue
             seen.add((gname, tuple(hit)))
-            if hit: sink.append(f"platform-regions: '{top}' can reach pool '{gname}' that exits in {'/'.join(hit)} — refused/blocked there (references/platform-regions.md)")
+            if hit: sink_for(hit).append(f"platform-regions: '{top}' can reach pool '{gname}' that exits in {'/'.join(hit)} — refused/blocked there (references/platform-regions.md)")
         for n in sorted(set(leaves(top)) - set(known_exits)):
             hit = sorted(countries(n, data, node=True) & bad)
-            if hit: sink.append(f"platform-regions: '{top}' option '{n}' looks like a {'/'.join(hit)} exit — refused/blocked there (references/platform-regions.md)")
+            if hit: sink_for(hit).append(f"platform-regions: '{top}' option '{n}' looks like a {'/'.join(hit)} exit — refused/blocked there (references/platform-regions.md)")
     return fails, warns
 
 

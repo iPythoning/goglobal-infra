@@ -3,7 +3,7 @@
 import json, os, sys, yaml
 SK = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "src", "bundle.js")
-MOD_ORDER = ["base", "ai", "chatgpt", "social", "streaming", "telecom", "dev", "adblock"]
+MOD_ORDER = ["base", "ai", "chatgpt", "social", "streaming", "telecom", "dev", "crypto", "adblock"]
 known = sorted(f[:-5] for f in os.listdir(os.path.join(SK, "modules")) if f.endswith(".yaml"))
 order = [m for m in MOD_ORDER if m in known] + [m for m in known if m not in MOD_ORDER]
 mods = [yaml.safe_load(open(os.path.join(SK, "modules", m + ".yaml"), encoding="utf-8")) for m in order]

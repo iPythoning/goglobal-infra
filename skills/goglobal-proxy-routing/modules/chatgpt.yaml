@@ -14,12 +14,17 @@ rules:
   - AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,oaistatic.com)),REJECT
   - AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,oaiusercontent.com)),REJECT
   chatgpt:
+  # Arkose (ChatGPT login/signup challenge) is not in geosite openai — pin it to the ChatGPT exit explicitly.
+  - DOMAIN,openai-api.arkoselabs.com,{{chatgpt}}
+  - DOMAIN,client-api.arkoselabs.com,{{chatgpt}}
+  # MetaCubeX geosite openai (v2026.10.17.2; replaced blackmatrix7 OpenAI.yaml, which also carried the Vultr ASN,
+  # DigitalOcean IPs and shared SaaS such as sentry/intercom/statsig — those now go residential, see ai.yaml hard_top).
   - RULE-SET,openai,{{chatgpt}}
 rule_providers:
   openai:
     type: http
-    behavior: classical
-    format: yaml
-    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/OpenAI/OpenAI.yaml
-    path: ./rule-providers/openai.yaml
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.mrs
+    path: ./rule-providers/openai.mrs
     interval: 86400

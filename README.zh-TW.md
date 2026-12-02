@@ -9,6 +9,8 @@
 [العربية](README.ar.md) ·
 [Tiếng Việt](README.vi.md)
 
+> **官方入口**：實戰頁與一鍵指令 → https://www.paibaowork.com/new-work/network/#agent-skill · 固定版本安裝包與 SHA-256 → https://www.paibaowork.com/skills/goglobal-proxy-routing/
+
 給**網路封鎖／強審查地區**使用者的出海網路基礎建設：可審閱的 mihomo / Clash 分流、固定出口與 DNS／WebRTC 分層驗收。**不保證零封號、匿名或零中斷。**
 
 主 Skill：[goglobal-proxy-routing](skills/goglobal-proxy-routing/SKILL.md)

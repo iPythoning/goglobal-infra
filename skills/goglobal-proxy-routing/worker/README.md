@@ -14,12 +14,31 @@ Personal use first; everything is keyed by tenant id, so it can become multi-ten
 |---|---|
 | `GET /sub/<sub-token>` | Full YAML. `Content-Type: text/yaml`, `profile-update-interval` (answers `subscription.update_interval_hours`, default 6), `Content-Disposition` filename, `subscription-userinfo` passed through from the airport named in `subscription.userinfo_from` (cached 1 h, omitted if it fails). |
 | `/admin/<admin-token>` | Admin page (password login, HttpOnly/Secure/SameSite=Strict cookie scoped to this path, 12 h). Edit answers JSON + secrets, validate, preview YAML, save, add subscription, version list with one-click rollback. |
+| `GET /rp/<name>.<mrs\|yaml\|list>` | **Rule-provider mirror** (public lists only): the pinned last-known-good copy of each upstream rule list in the bundle; no copy yet → `302` to the upstream URL. `GET /rp/status.json` (last refresh, errors, pinned sha256s, held candidates), `GET /rp/LICENSE.txt`. `?v=candidate` serves a held upstream update for review. |
 | `/admin/<admin-token>/api/*` | JSON API, `Authorization: Bearer <API token>` (or the admin cookie + `X-Requested-With: cfg-hub`). |
 | anything else | `404 Not Found`, no hint. |
 
 API: `GET state` · `PUT state` `{answers?, secrets? | secrets_merge?, note?}` (validated + invariants, then saved as a new version) ·
 `POST validate` / `POST preview` `{answers?, secrets?}` · `GET render` · `POST subscriptions` `{name, url, prefix?, user_agent?, interval?, download_via?, region?, shared?}` · `GET subscriptions` (list airports + allowed regions) · `PATCH subscriptions` `{name, region?, shared?, prefix?, user_agent?}` (edit an existing airport; URL untouched) ·
-`GET versions` · `POST rollback` `{version}` · `GET example`.
+`GET versions` · `POST rollback` `{version}` · `GET example` ·
+`POST rp/refresh` (run the mirror fetch now) · `POST rp/promote` `{names: [..] | "all"}` (pin held candidates) · `POST rp/rollback` `{names}` (pin := previous copy).
+
+## Rule-provider mirror (`/rp/`, v2026.10.17.2)
+Set `rule_provider_mirror: https://<this Worker's host>/rp/` in answers and every rule-provider URL in the profile becomes
+`<mirror><name>.<ext>` (paths unchanged, so clients keep their cache). Why: one place pins the exact lists that passed the
+routing simulation, upstream breakage / takeover cannot silently change AI routing, and mainland clients fetch from one host.
+- **Cron** (`17 */6 * * *`, Worker schedule) fetches every upstream, validates (size, zstd magic for `.mrs`, `payload:` for yaml,
+  no HTML), stores by sha256 (`rp:blob:<sha>`, current + previous only).
+- **Pinned**: lists that move AI traffic (`openai, claude, ai, routing-ai-global, routing-ai-cn, rg-google, rg-stripe, rg-paypal`)
+  never auto-update; a new upstream copy waits in `rp:cand`. Review: `ruleset_snapshot.py` on a profile copy whose URLs end in
+  `?v=candidate`, then `check_invariants.py --providers`, then `POST rp/promote`. CN / private lists (DNS split) auto-update
+  only within ±10 % size; the rest unless they shrink below 50 %.
+- **Fallback**: no pinned copy → 302 to upstream. If the Worker is down, mihomo keeps the cached provider files (lists freeze,
+  they do not empty); first-ever start without the mirror leaves RULE-SETs empty → explicit lines + `empty-fallback` still hold,
+  and the rule-set DNS split falls back to foreign DoH (no leak, only less local CDN).
+- **Monitor** (new single point of failure): `doctor.py --rp-mirror https://<host>/rp/` (FAIL if no good refresh for 36 h,
+  WARN on fetch errors or candidates held > 7 days); `doctor.py --controller …` shows providers with 0 rules on the client.
+- Keep it on the subscription host (never a business / marketing domain). Remove `rule_provider_mirror` to go back to upstream URLs.
 
 ## Storage (KV binding `CFG`)
 `tok:sub:<sha256>` / `tok:adm:<sha256>` → tenant · `t:<tid>:auth` (PBKDF2-SHA256 100k password hash, sha256 of API token) ·

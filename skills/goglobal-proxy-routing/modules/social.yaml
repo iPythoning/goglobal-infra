@@ -1,6 +1,6 @@
 # module: social — generated layout; edit freely. Targets use {{group-key}} placeholders resolved from answers.yaml
 id: social
-title: 社媒电商（X / Meta / TikTok / Amazon，账号敏感，固定出口）
+title: 社媒电商（X / Meta / TikTok / Amazon / Shopify / eBay，账号敏感，固定出口）
 groups:
 - social
 description: 选项不含香港及被 TikTok 识别成别国的出口（constraints.tiktok_forbidden_filters）。
@@ -21,6 +21,23 @@ rules:
   - RULE-SET,rg-instagram,{{social}}
   - RULE-SET,rg-whatsapp,{{social}}
   - RULE-SET,rg-twitter,{{social}}
+  # WhatsApp stays here (same Meta account / device identity as FB/IG → same pinned exit), not in 通讯
+  # seller / storefront accounts: one stable exit per account
+  - DOMAIN-SUFFIX,shopify.com,{{social}}
+  - DOMAIN-SUFFIX,myshopify.com,{{social}}
+  - DOMAIN-SUFFIX,shopifycdn.com,{{social}}
+  - DOMAIN-SUFFIX,shopifysvc.com,{{social}}
+  - DOMAIN-SUFFIX,shopify.dev,{{social}}
+  - DOMAIN-SUFFIX,shop.app,{{social}}
+  - DOMAIN-SUFFIX,ebay.com,{{social}}
+  - DOMAIN-SUFFIX,ebayimg.com,{{social}}
+  - DOMAIN-SUFFIX,ebaystatic.com,{{social}}
+  - DOMAIN-SUFFIX,etsy.com,{{social}}
+  - DOMAIN-SUFFIX,etsystatic.com,{{social}}
+  - DOMAIN-SUFFIX,pinterest.com,{{social}}
+  - DOMAIN-SUFFIX,pinimg.com,{{social}}
+  - DOMAIN-SUFFIX,snapchat.com,{{social}}
+  - DOMAIN-SUFFIX,sc-cdn.net,{{social}}
   platform_b:
   - RULE-SET,rg-primevideo,{{social}}
   - RULE-SET,rg-amazon,{{social}}

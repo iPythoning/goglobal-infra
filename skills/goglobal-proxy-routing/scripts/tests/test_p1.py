@@ -62,6 +62,15 @@ class SkillLayout(unittest.TestCase):
                   "`cursor`", "`opencode`", "`github-copilot`", "~/.agents/skills", "trust warning"):
             self.assertIn(s, t)
 
+    def test_install_doc_primary_is_download_page(self):
+        u = "https://www.paibaowork.com/skills/goglobal-proxy-routing"
+        t = (ROOT / "references" / "install.md").read_text(encoding="utf-8")
+        self.assertLess(t.index(u + "/install.sh"), t.index("npx --yes skills add iPythoning"))   # page first, npx optional
+        self.assertIn("Optional after GitHub is restored", t); self.assertIn(u + "/install.ps1", t)
+        for f in ("SKILL.md", "README.md"):
+            self.assertIn(u + "/install.sh", (ROOT / f).read_text(encoding="utf-8"), f)
+        self.assertIn(u + "/latest/goglobal-proxy-skill.tar.gz", (S / "share_page.py").read_text(encoding="utf-8"))
+
     def test_wrappers_are_thin(self):
         for n in ("doctor", "validate", "chatgpt_reconnect"):
             sh = (S / f"{n}.sh").read_text(encoding="utf-8")

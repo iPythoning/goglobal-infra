@@ -7,9 +7,14 @@ groups:
 catalog: references/ai-services.yaml
 description: 所有 AI/大模型及其依赖域名、LinkedIn、支付银行、IP 检测站只走「美国住宅」（只含落地同一个静态住宅 IP 的线路）。Google 全家桶默认也走住宅（与 Gemini 同一身份）。
 default_enabled: true
-slot_priority: {platform_b: 20}   # platform_b order: youtube/twitch → google → github → bing/microsoft → amazon (overlapping sets, first match wins)
+slot_priority: {platform_b: 20, platform_a: 10}   # platform_a: ai (payments → residential) first, then direct-apps (15), then the rest (50). platform_b order: youtube/twitch → google → github → bing/microsoft → amazon (overlapping sets, first match wins)
 rules:
   hard_top:
+  # gemini.com = the Gemini KYC exchange, NOT Google Gemini: keep it on the default proxy (as any exchange) so the
+  # DOMAIN-KEYWORD,gemini rule below cannot pull it onto the residential line. check_invariants rule 10.
+  - DOMAIN-SUFFIX,gemini.com,{{proxy}}
+  # Azure OpenAI (Microsoft-hosted API, not ChatGPT): residential, and kept ahead of the chatgpt slot in case the OpenAI list grows a keyword
+  - DOMAIN-SUFFIX,openai.azure.com,{{residential}}
   - DOMAIN-SUFFIX,linkedin.com,{{residential}}
   - DOMAIN-SUFFIX,licdn.com,{{residential}}
   - DOMAIN-SUFFIX,lnkd.in,{{residential}}
@@ -19,10 +24,50 @@ rules:
   - AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,anthropic.com)),REJECT
   - AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claudeusercontent.com)),REJECT
   - AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claude.com)),REJECT
+  # QUIC by rule set (v2026.10.17.2): every domain of the residential AI lists, not just the four above. The residential
+  # SOCKS5 has no UDP, so QUIC would otherwise leave through another path. Google: see platform_b.
+  - AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,claude)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,routing-ai-global)),REJECT
+  # Shared third-party SaaS that the old blackmatrix7 OpenAI list pulled onto ChatGPT (MetaCubeX openai.mrs still lists
+  # o33249.ingest.sentry.io and browser-intake-datadoghq.com). User decision 2026-10-17: residential, NOT ChatGPT.
+  # Must stay ahead of the chatgpt slot. Catalog service shared-saas mirrors this list for check_invariants rule 6.
+  - DOMAIN-SUFFIX,sentry.io,{{residential}}
+  - DOMAIN-SUFFIX,intercom.io,{{residential}}
+  - DOMAIN-SUFFIX,intercomcdn.com,{{residential}}
+  - DOMAIN-SUFFIX,auth0.com,{{residential}}
+  - DOMAIN-SUFFIX,segment.io,{{residential}}
+  - DOMAIN-SUFFIX,launchdarkly.com,{{residential}}
+  - DOMAIN-SUFFIX,algolia.net,{{residential}}
+  - DOMAIN-SUFFIX,identrust.com,{{residential}}
+  - DOMAIN-SUFFIX,cloudflareinsights.com,{{residential}}
+  - DOMAIN-SUFFIX,statsig.com,{{residential}}
+  - DOMAIN-SUFFIX,statsigapi.net,{{residential}}
+  - DOMAIN-SUFFIX,featuregates.org,{{residential}}
+  - DOMAIN-SUFFIX,browser-intake-datadoghq.com,{{residential}}
+  - DOMAIN-SUFFIX,observeit.net,{{residential}}
   - RULE-SET,rg-stripe,{{residential}}
   - RULE-SET,rg-paypal,{{residential}}
   ai:
   - RULE-SET,claude,{{residential}}
+  # DESIGN DECISION (user, 2026-10-17, v2026.10.17.3): China-hosted AI stays DIRECT — DeepSeek, Kimi CN, Qwen CN,
+  # Doubao, Zhipu bigmodel/chatglm. They run on mainland servers; the user's OpenCode uses the DeepSeek CN endpoint
+  # (api.deepseek.com), so a US residential exit only adds latency. Explicit and ahead of the AI catalog block so a
+  # catalog / geosite change cannot silently flip them. Source of truth: references/platform-regions.yaml
+  # china_hosted_ai (test_china_ai_direct.py keeps the two in sync). NOT here: z.ai (Zhipu international, Singapore-
+  # hosted → residential via catalog zai-intl), kimi.ai / moonshot.ai (Kimi international → residential).
+  - DOMAIN-SUFFIX,deepseek.com,DIRECT
+  - DOMAIN-SUFFIX,deepseeksvc.com,DIRECT
+  - DOMAIN-SUFFIX,kimi.com,DIRECT
+  - DOMAIN-SUFFIX,moonshot.cn,DIRECT
+  - DOMAIN-SUFFIX,tongyi.com,DIRECT
+  - DOMAIN-SUFFIX,tongyi.aliyun.com,DIRECT
+  - DOMAIN-SUFFIX,qianwen.com,DIRECT
+  - DOMAIN-SUFFIX,qianwen.aliyun.com,DIRECT
+  - DOMAIN-SUFFIX,doubao.com,DIRECT
+  - DOMAIN-SUFFIX,doubaocdn.com,DIRECT
+  - DOMAIN-SUFFIX,bigmodel.cn,DIRECT
+  - DOMAIN-SUFFIX,chatglm.cn,DIRECT
+  - DOMAIN-SUFFIX,zhipuai.cn,DIRECT
   pre_a:
   - DOMAIN-SUFFIX,checkcc.org,{{residential}}
   - DOMAIN-SUFFIX,ping0.cc,{{residential}}
@@ -76,12 +121,10 @@ rules:
   - DOMAIN-SUFFIX,perplexity.ai,{{residential}}
   - DOMAIN-SUFFIX,meta.ai,{{residential}}
   - DOMAIN-SUFFIX,mistral.ai,{{residential}}
-  - DOMAIN-SUFFIX,deepseek.com,{{residential}}
   - DOMAIN-SUFFIX,poe.com,{{residential}}
   - DOMAIN-SUFFIX,character.ai,{{residential}}
   - DOMAIN-SUFFIX,cohere.com,{{residential}}
   - DOMAIN-SUFFIX,moonshot.ai,{{residential}}
-  - DOMAIN-SUFFIX,z.ai,{{residential}}
   - DOMAIN-SUFFIX,huggingface.co,{{residential}}
   - DOMAIN-SUFFIX,replicate.com,{{residential}}
   - DOMAIN-SUFFIX,together.ai,{{residential}}
@@ -99,8 +142,6 @@ rules:
   - DOMAIN-SUFFIX,runwayml.com,{{residential}}
   - DOMAIN-SUFFIX,lumalabs.ai,{{residential}}
   - DOMAIN-SUFFIX,pika.art,{{residential}}
-  - DOMAIN-SUFFIX,klingai.com,{{residential}}
-  - DOMAIN-SUFFIX,hailuoai.com,{{residential}}
   - DOMAIN-SUFFIX,suno.com,{{residential}}
   - DOMAIN-SUFFIX,udio.com,{{residential}}
   - DOMAIN-SUFFIX,elevenlabs.io,{{residential}}
@@ -116,8 +157,14 @@ rules:
   - DOMAIN-SUFFIX,you.com,{{residential}}
   - DOMAIN-SUFFIX,jetbrains.ai,{{residential}}
   - DOMAIN-SUFFIX,grazie.ai,{{residential}}
+  # cloud AI APIs that live under cloud-console domains (dev group takes amazonaws.com / azure.com; google group googleapis.com)
+  - DOMAIN-KEYWORD,bedrock-runtime,{{residential}}
+  - DOMAIN-KEYWORD,bedrock-agent-runtime,{{residential}}
+  - DOMAIN-SUFFIX,cognitiveservices.azure.com,{{residential}}
+  - DOMAIN-SUFFIX,ai.azure.com,{{residential}}
+  - DOMAIN-SUFFIX,aiplatform.googleapis.com,{{residential}}
   - DOMAIN-KEYWORD,gemini,{{residential}}
-  - RULE-SET,ai,{{residential}}
+  - RULE-SET,ai,{{residential}},no-resolve
   - RULE-SET,routing-ai-global,{{residential}}
   platform_a:
   - DOMAIN-SUFFIX,wise.com,{{residential}}
@@ -128,9 +175,17 @@ rules:
   - DOMAIN-SUFFIX,revolut.com,{{residential}}
   - DOMAIN-SUFFIX,brex.com,{{residential}}
   - DOMAIN-SUFFIX,venmo.com,{{residential}}
+  - DOMAIN-SUFFIX,paddle.com,{{residential}}
+  - DOMAIN-SUFFIX,lemonsqueezy.com,{{residential}}
+  - DOMAIN-SUFFIX,squareup.com,{{residential}}
+  - DOMAIN-SUFFIX,adyen.com,{{residential}}
+  - DOMAIN-SUFFIX,checkout.com,{{residential}}
   - RULE-SET,rg-paypal,{{residential}}
   - RULE-SET,rg-stripe,{{residential}}
   platform_b:
+  # Google QUIC off (v2026.10.17.2): the Google group defaults to the residential line (no UDP). rg-youtube / rg-twitch
+  # (streaming, priority 10) match first, so YouTube/media keep QUIC exactly as before.
+  - AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,rg-google)),REJECT
   - RULE-SET,rg-google,{{google}}
   tail:
   - DOMAIN-SUFFIX,google.com,{{google}}
@@ -147,12 +202,12 @@ rule_providers:
     path: ./ruleset/ai.list
     interval: 86400
     format: text
-  claude:
+  claude:   # MetaCubeX geosite anthropic (claude.ai/.com/.dev, anthropic.com, clau.de, claudeusercontent, claudemcp*)
     type: http
-    behavior: classical
-    format: yaml
-    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Claude/Claude.yaml
-    path: ./rule-providers/claude.yaml
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/anthropic.mrs
+    path: ./rule-providers/claude.mrs
     interval: 86400
   rg-paypal:
     type: http

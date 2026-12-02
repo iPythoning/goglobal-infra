@@ -35,10 +35,10 @@ Airports often expose one landing server through several entries (直连/AWSJP/A
 7. **Platform group A — before CN-direct:** TikTok, Meta (FB/IG/WA/Threads), X, Telegram, Discord, Hulu/HBO (before Disney: geosite `disney` contains hulu), Netflix/Disney+, Spotify, payments. These have no mainland business, so they must never fall into DIRECT.
 8. douyin DIRECT; `RULE-SET,routing-cn-domain` → DIRECT
 9. **Platform group B — after CN-direct:** YouTube/Twitch, Google (default option = 🏠 美国住宅 so Google sign-in matches Gemini), GitHub, Bing/Microsoft, Prime Video/Amazon. They have mainland CDNs that should stay direct.
-10. `routing-cn-ip` (no-resolve) DIRECT … Telegram/Netflix IP sets (no-resolve) … `GEOIP,CN,DIRECT` … `MATCH,🚀 默认代理`.
+10. `routing-cn-ip` (no-resolve) DIRECT … Telegram/Netflix IP sets (no-resolve) … `RULE-SET,routing-cn-ip,DIRECT` (resolving; replaced `GEOIP,CN` in v2026.10.17.2, so no geodata is needed) … `MATCH,🚀 默认代理`.
 
 ## Rule providers
-MetaCubeX `meta-rules-dat` (`geo/geosite/<name>.mrs`, `geo/geoip/<name>.mrs`, behavior domain/ipcidr, format mrs, interval 86400) plus blackmatrix7 Claude/OpenAI (classical yaml) and ACL4SSR AI.list. If downloads fail on first load, the explicit DOMAIN-SUFFIX lines still route the main sites.
+MetaCubeX `meta-rules-dat` (`geo/geosite/<name>.mrs`, `geo/geoip/<name>.mrs`, behavior domain/ipcidr, format mrs, interval 86400) incl. `geosite/openai.mrs` (provider `openai`, ChatGPT slot, plus explicit Arkose lines) and `geosite/anthropic.mrs` (provider `claude`), plus ACL4SSR AI.list (classical, `no-resolve`). Every group carries `empty-fallback: REJECT`; UDP/443 is rejected per rule set for claude / routing-ai-global / rg-google (YouTube keeps QUIC: rg-youtube matches first). `scripts/ruleset_snapshot.py` downloads the lists (converting .mrs with `mihomo convert-ruleset`) so routing_sim / check_invariants `--providers` evaluate them for real. If downloads fail on first load, the explicit DOMAIN-SUFFIX lines still route the main sites. cfg-hub can serve all lists from its own `/rp/` mirror (`rule_provider_mirror`; pinned, last-known-good, see worker/README).
 
 ## DNS (leak-free)
 ```yaml
@@ -49,7 +49,8 @@ dns:
   default-nameserver: [223.5.5.5, 119.29.29.29]          # bootstraps DoH hostnames only
   proxy-server-nameserver: [https://223.5.5.5/dns-query]  # resolves proxy server names, must be direct
   direct-nameserver: [https://223.5.5.5/dns-query]        # for DIRECT traffic (nearby CDN)
-  nameserver-policy: {"geosite:cn,private": [https://223.5.5.5/dns-query]}
+  nameserver-policy: {"rule-set:routing-cn-domain,routing-private-domain": [https://223.5.5.5/dns-query]}  # same .mrs as the rules
+  # geodata-mode: false — no GEOSITE/GEOIP anywhere (v2026.10.17.2)
   respect-rules: true
   # no fallback / fallback-filter
 ```

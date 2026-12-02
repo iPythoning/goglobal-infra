@@ -13,7 +13,7 @@ What it does (text-level edit, comments elsewhere preserved, idempotent via mana
 Usage:
   assign_ai_routes.py PROFILE [--answers answers.yaml] --ai-members '<residential line 1>,<line 2>' \
       [--dedicated openai='<ChatGPT group>'] [--ai-group '<group>'] [--default-to-ai '<Google group>'] \
-      [--anchor-regex '^- RULE-SET,claude,'] [--sanitize '<group>'] -o NEW_PROFILE   (report only: omit -o)
+      [--anchor-regex '^- RULE-SET,claude,'] [--sanitize '<group>'] [--providers SNAPDIR] -o NEW_PROFILE   (report only: omit -o)
 """
 import argparse, os, re, sys
 try:
@@ -86,6 +86,7 @@ def main():
     ap.add_argument("--default-to-ai", action="append", default=[], help="select group that should default to the AI group")
     ap.add_argument("--sanitize", action="append", default=[], help="extra groups to strip auto/provider options from")
     ap.add_argument("--anchor-regex", default=r"^- RULE-SET,claude,")
+    ap.add_argument("--providers", help="rule-set snapshot dir from scripts/ruleset_snapshot.py (evaluate RULE-SETs for real)")
     ap.add_argument("-o", "--output")
     a = ap.parse_args()
     import names as N
@@ -162,7 +163,8 @@ def main():
             if "\nrule-providers:\n" in text: text = text.replace("\nrule-providers:\n", "\nrule-providers:\n" + blk, 1)
             else: text = text.rstrip("\n") + "\nrule-providers:\n" + blk
     d = yaml.safe_load(text)
-    rows, bad = report(d, cat, a.ai_group, dedicated)
+    from ruleset_snapshot import provider_files
+    rows, bad = report(d, cat, a.ai_group, dedicated, provider_files(a.providers))
     print(f"{'service':<20} {'probe host':<44} {'rule#':>5}  {'target':<14} status")
     for sid, h, idx, tgt, st, lv in rows:
         print(f"{sid:<20} {h:<44} {str(idx):>5}  {str(tgt):<14} {st}  {', '.join(lv)}")

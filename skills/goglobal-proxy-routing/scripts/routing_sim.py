@@ -2,7 +2,8 @@
 
 Used by assign_ai_routes.py and check_invariants.py. No network.
 - DOMAIN / DOMAIN-SUFFIX / DOMAIN-KEYWORD / DOMAIN-REGEX / MATCH are evaluated.
-- RULE-SET: evaluated if a local classical/domain text|yaml file is supplied (provider_files[name]);
+- RULE-SET: evaluated if a local classical/domain text|yaml file is supplied (provider_files[name]; build the files
+  with scripts/ruleset_snapshot.py, which downloads the providers and converts .mrs via `mihomo convert-ruleset`);
   otherwise it is *opaque*: recorded in `opaque_before` and skipped (it might match earlier in reality).
 - GEOSITE: opaque. IP rules: skipped (domain flows; with fake-ip most never resolve locally).
 - AND/OR/NOT: skipped (UDP-only QUIC rules etc.).
@@ -14,7 +15,7 @@ AUTO_TYPES = {"url-test", "fallback", "load-balance"}
 def load_ruleset_file(path):
     doms = []
     try:
-        txt = open(path, encoding="utf-8", errors="ignore").read()
+        with open(path, encoding="utf-8", errors="ignore") as fh: txt = fh.read()
     except OSError:
         return None
     for line in txt.splitlines():

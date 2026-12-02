@@ -1,12 +1,28 @@
 # module: dev — generated layout; edit freely. Targets use {{group-key}} placeholders resolved from answers.yaml
 id: dev
-title: 开发者（GitHub / Docker / npm / PyPI / Homebrew）
+title: 开发者（GitHub / Docker / npm / PyPI / 云控制台）
 groups:
 - dev
 description: 不看地区，求快。Copilot/Cursor/Claude Code 属 AI → 住宅。
 default_enabled: true
 slot_priority: {platform_b: 30}   # platform_b order: youtube/twitch → google → github → bing/microsoft → amazon (overlapping sets, first match wins)
 rules:
+  platform_a:
+  # cloud consoles / APIs — before RULE-SET,rg-amazon (社媒电商, platform_b) which would otherwise swallow AWS.
+  # Google Cloud console stays with 🔍 Google (google.com identity); Cloudflare dashboard stays with cloudflare.com → 住宅.
+  - DOMAIN-SUFFIX,aws.amazon.com,{{dev}}
+  - DOMAIN-SUFFIX,amazonaws.com,{{dev}}
+  - DOMAIN-SUFFIX,awsstatic.com,{{dev}}
+  - DOMAIN-SUFFIX,aws.dev,{{dev}}
+  - DOMAIN-SUFFIX,azure.com,{{dev}}
+  - DOMAIN-SUFFIX,windowsazure.com,{{dev}}
+  - DOMAIN-SUFFIX,digitalocean.com,{{dev}}
+  - DOMAIN-SUFFIX,vultr.com,{{dev}}
+  - DOMAIN-SUFFIX,linode.com,{{dev}}
+  - DOMAIN-SUFFIX,hetzner.com,{{dev}}
+  - DOMAIN-SUFFIX,hetzner.cloud,{{dev}}
+  - DOMAIN-SUFFIX,oraclecloud.com,{{dev}}
+  - DOMAIN-SUFFIX,cloud.oracle.com,{{dev}}
   platform_b:
   - RULE-SET,rg-github,{{dev}}
   tail:
@@ -21,6 +37,29 @@ rules:
   - DOMAIN-SUFFIX,brew.sh,{{dev}}
   - DOMAIN-SUFFIX,vercel.com,{{dev}}
   - DOMAIN-SUFFIX,stackoverflow.com,{{dev}}
+  - DOMAIN-SUFFIX,gitlab.com,{{dev}}
+  - DOMAIN-SUFFIX,bitbucket.org,{{dev}}
+  - DOMAIN-SUFFIX,crates.io,{{dev}}
+  - DOMAIN-SUFFIX,rust-lang.org,{{dev}}
+  - DOMAIN-SUFFIX,rubygems.org,{{dev}}
+  - DOMAIN-SUFFIX,go.dev,{{dev}}
+  - DOMAIN-SUFFIX,golang.org,{{dev}}
+  - DOMAIN-SUFFIX,deno.land,{{dev}}
+  - DOMAIN-SUFFIX,deno.com,{{dev}}
+  - DOMAIN-SUFFIX,nodejs.org,{{dev}}
+  - DOMAIN-SUFFIX,jsdelivr.net,{{dev}}
+  - DOMAIN-SUFFIX,unpkg.com,{{dev}}
+  - DOMAIN-SUFFIX,maven.org,{{dev}}
+  - DOMAIN-SUFFIX,gradle.org,{{dev}}
+  - DOMAIN-SUFFIX,netlify.com,{{dev}}
+  - DOMAIN-SUFFIX,netlify.app,{{dev}}
+  - DOMAIN-SUFFIX,render.com,{{dev}}
+  - DOMAIN-SUFFIX,fly.io,{{dev}}
+  - DOMAIN-SUFFIX,railway.app,{{dev}}
+  - DOMAIN-SUFFIX,railway.com,{{dev}}
+  - DOMAIN-SUFFIX,supabase.com,{{dev}}
+  - DOMAIN-SUFFIX,supabase.co,{{dev}}
+  - DOMAIN-SUFFIX,heroku.com,{{dev}}
 rule_providers:
   rg-github:
     type: http

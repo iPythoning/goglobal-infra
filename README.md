@@ -9,6 +9,12 @@
 [العربية](README.ar.md) ·
 [Tiếng Việt](README.vi.md)
 
+> **从 GitHub 过来？先去官方入口，别在这里猜怎么装。**
+> 实战页与「复制给智能体」的一键指令 → https://www.paibaowork.com/new-work/network/#agent-skill
+> 固定版本安装包 + SHA-256 校验 → https://www.paibaowork.com/skills/goglobal-proxy-routing/
+>
+> GitHub 只放源码与文档；安装包、校验值、客户端教程和验收记录以官网为准，避免拿到过期版本。
+
 面向**网络封锁 / 强审查地区**用户的出海网络基础设施：用可审阅的 mihomo / Clash 分流，把海外大模型与社媒走对的出口，并把 DNS、WebRTC、时区等环境信号拆开验收——**不承诺零封号、不承诺匿名、不承诺零中断**。
 
 主 Skill：[goglobal-proxy-routing](skills/goglobal-proxy-routing/SKILL.md)（与兼容层 [flclash-ai-privacy](skills/flclash-ai-privacy/SKILL.md) 并存）。
@@ -31,6 +37,35 @@
 | 「住宅」名不副实 | 节点名叫住宅，实际是机房或污染池 | 短测能通，账号长测仍触发风控 |
 
 公开资料侧：Anthropic 明确列出**不支持地区**，并可能因「从不支持地区创建账号」等处理账号；社区检测页（如 [IPPure Claude 检测](https://ippure.com/claude.html)、[CheckCC](https://checkcc.org)）把出口、DNS、WebRTC、时区、语言、字体拆成可复核信号。本仓只教你**如何把这些信号测清楚并分开修**，不声称能绕过各平台服务条款或地区政策。
+
+---
+
+## 实测基线 Baseline（2026-12-02）
+
+仓库不只有"理想模型"，也记录一套**正在使用、逐项验证过**的分流结构。完整对照见
+[references/live-baseline-2026-12.md](skills/goglobal-proxy-routing/references/live-baseline-2026-12.md)（只写结构与策略，不含订阅链接、UUID、真实 IP）。
+
+| 组 | 默认出口 | 说明 |
+| --- | --- | --- |
+| 🚀 默认代理 | ♻️ 自动·亚洲 | 漏网之鱼、一般国外网站 |
+| 🏠 静态住宅 | 住宅三路径 | 住宅直连 / 住宅链式 / 自建中转兜底 |
+| 🤖 Claude | 住宅路径优先，机场候选在后 | 独立出口，出问题只换这一组 |
+| ✨ Gemini | 同 Claude | 与 Google 登录共用住宅身份 |
+| 💬 ChatGPT | 同 Claude | 机场备用隐藏、排除香港 |
+| 🔍 Google | 🏠 静态住宅 | 全家桶（不含 YouTube） |
+| 🌐 社媒电商 | 🇺🇸 美国·稳定 | 排除香港与误判出口 |
+| 📺 国外媒体 | 台湾·稳定 | Netflix / YouTube / Disney+ |
+| ✈️ 通讯 | 新加坡·稳定 | Telegram / Discord / Line |
+| 🛠️ 开发者 | ♻️ 自动·亚洲 | GitHub / npm / PyPI |
+| ₿ 加密 | 日本·稳定 | 钱包 / RPC / 行情 / DEX 前端 |
+| 📋 全部节点 | 手动 | 显式候选池，只用于排查 |
+
+两条路线并存：
+
+- **严格住宅模型**（`build_profile.py` 默认输出）：AI 账号组只放落地同一住宅 IP 的线路，机场一律不进。
+- **实测可用模型**（本基线）：AI 拆成 Claude / Gemini / ChatGPT 三个独立 select，住宅路径在前、机场候选在后，先保证能用，再用验收清单逐项判定。
+
+选择哪条取决于你的目标：账号安全优先选严格模型；"先跑通再优化"选实测模型。**两者都不承诺解锁或零封号。**
 
 ---
 

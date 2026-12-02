@@ -86,7 +86,8 @@ WHAT_IS = [
 CAT_LABELS = {
     "proxy": "一般国外网站（没被其它规则匹配到的）", "google": "Google 搜索 / Gmail / 地图（不含 YouTube）",
     "social": "社媒电商：X / Facebook / Instagram / TikTok / Amazon", "media": "国外视频：YouTube / Netflix / Disney+",
-    "telecom": "通讯：Telegram / Discord / Line", "dev": "开发者：GitHub / Docker / npm / PyPI",
+    "telecom": "通讯：Telegram / Discord / Signal / Line", "dev": "开发者：GitHub / Docker / npm / PyPI / 云控制台",
+    "crypto": "加密：链上钱包 / RPC / 区块浏览器 / 行情 / DEX 前端（不含交易所、Polymarket）",
 }
 ALIAS_LABELS = {"spotify": "Spotify 固定在哪个国家（要和你的 Spotify 账号国家一致）", "us_media": "美区专属视频（Hulu / HBO Max / Peacock）用哪个出口"}
 SPECIAL_LABELS = {"residential": "🏠 美国住宅 IP", "manual": "🔧 手动选节点", "DIRECT": "直连（不走代理）", "REJECT": "拦截"}
@@ -181,7 +182,7 @@ def interview(out_dir, do_open):
     if preset == "4" or yes("4) 要调整各类网站从哪个国家出去吗？（回车=不调整，用推荐）", False):
         print("4) 每类网站从哪个国家出去：")
         for k, v in a["categories"].items():
-            if k in CAT_LABELS:
+            if k in CAT_LABELS and (k != "crypto" or a["modules"].get("crypto")):   # opt-in module: ask only when on
                 a["categories"][k] = choose_exit(a, k, [o for o in v if o != "residential" or res["enabled"]] or v)
         pools = [p["key"] for p in a["pools"] if not p["key"].startswith("auto")]
         for k, v in a["aliases"].items():
@@ -190,7 +191,8 @@ def interview(out_dir, do_open):
     a["modules"]["ai"] = bool(res["enabled"]); a["modules"]["chatgpt"] = any(n["role"] == "chatgpt" for n in a["nodes"])
     if preset == "4" or yes("5) 要调整启用的功能模块吗？（回车=不调整）", False):
         labels = {"ai": "AI 走住宅 IP（Claude/Gemini 等 + LinkedIn + 支付）", "chatgpt": "ChatGPT 走自建 VPS", "social": "社媒电商分流",
-                  "streaming": "国外视频分流", "telecom": "通讯软件分流", "dev": "开发者网站分流", "adblock": "广告拦截（可能误杀）"}
+                  "streaming": "国外视频分流", "telecom": "通讯软件分流", "dev": "开发者网站分流",
+                  "crypto": "₿ 加密链上工具分流（钱包/RPC/浏览器/行情；不含交易所）", "adblock": "广告拦截（可能误杀）"}
         for k, v in a["modules"].items():
             a["modules"][k] = yes(f"   {labels.get(k, k)}", v)
     if a["modules"].get("ai") and not res["enabled"]:

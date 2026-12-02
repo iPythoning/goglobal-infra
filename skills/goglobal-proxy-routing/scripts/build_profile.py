@@ -25,8 +25,12 @@ from assign_ai_routes import build_rules, BEGIN_G, END_G
 REGIONS = {"HK": "🇭🇰 香港|", "JP": "🇯🇵 日本|", "SG": "🇸🇬 新加坡|", "TW": "🇹🇼 台湾|", "US": "🇺🇸 美国|", "UK": "🇬🇧 英国|", "KR": "🇰🇷 韩国|"}
 JUNK = "(?i)官网|流量|到期|剩余|过期|套餐|重置|expire|traffic"
 SLOTS = ["hard_top", "chatgpt", "ai", "pre_a", "adblock", "platform_a", "cn_direct", "platform_b", "cn_ip", "tail", "ip_tail", "final"]
-MOD_ORDER = ["base", "ai", "chatgpt", "social", "streaming", "telecom", "dev", "adblock"]
+RP_EXT = {"mrs": "mrs", "yaml": "yaml", "text": "list"}   # rule_provider_mirror file extension by provider format
+MOD_ORDER = ["base", "ai", "chatgpt", "social", "streaming", "telecom", "dev", "crypto", "adblock"]
 SPECIAL = {"DIRECT", "REJECT", "REJECT-DROP", "PASS"}
+CHATGPT_CHECK_URL = "https://chatgpt.com/cdn-cgi/trace"   # 🤖 ChatGPT fallback health check: tests the real service path
+# (module id, group_names key) of the plain select groups, in UI order. Mirrored in worker/src/builder.js.
+GROUP_MODULES = (("social", "social"), ("streaming", "media"), ("telecom", "telecom"), ("dev", "dev"), ("crypto", "crypto"), ("adblock", "adblock"))
 
 def load_answers(path):
     a = yaml.safe_load(open(path, encoding="utf-8"))
@@ -160,10 +164,15 @@ def build(a, mod_dir=os.path.join(ROOT, "modules"), catalog=os.path.join(ROOT, "
                + [f"  - {q(x)}" for x in chains + relays] + [END_G]
     if "chatgpt" in on:
         if not chatgpt_node: sys.exit("module chatgpt needs a node with role: chatgpt")
-        out += ["# " + title["chatgpt"], f"- name: {q(G['chatgpt'])}", "  type: select", "  proxies:", f"  - {q(chatgpt_node)}", f"  - {q(G['chatgpt_backup'])}"]
+        # v2026.10.17.4: fallback, not select — the dedicated node first, the reviewed airport backup (no HK, no shared
+        # airports, never DIRECT/residential) only while the node fails its health check; back to the node when it recovers.
+        out += ["# " + title["chatgpt"], f"- name: {q(G['chatgpt'])}", "  type: fallback", "  proxies:", f"  - {q(chatgpt_node)}", f"  - {q(G['chatgpt_backup'])}"] \
+               + [f"  url: {CHATGPT_CHECK_URL}", "  interval: 120", "  lazy: false"]
     if "ai" in on: out += sel("google", cat["google"], "Google 全家桶（不含 YouTube）：默认与 Gemini 同一住宅身份")
-    for mid, key in (("social", "social"), ("streaming", "media"), ("telecom", "telecom"), ("dev", "dev"), ("adblock", "adblock")):
-        if mid in on: out += sel(key, cat[key], title[mid])
+    for mid, key in GROUP_MODULES:
+        if mid not in on: continue
+        if key not in G or key not in cat: sys.exit(f"module {mid} needs group_names.{key} and categories.{key} in answers.yaml")
+        out += sel(key, cat[key], title[mid])
     out += ["# 手动：全部机场节点 + 自建节点", f"- name: {q(G['manual'])}", "  type: select"]
     gen = [n["name"] for n in a.get("nodes", []) if n.get("role") in ("chatgpt", "general")]
     if gen: out += ["  proxies:"] + [f"  - {q(x)}" for x in gen]
@@ -184,6 +193,10 @@ def build(a, mod_dir=os.path.join(ROOT, "modules"), catalog=os.path.join(ROOT, "
         out += [f"- name: {q(G['chatgpt_backup'])}", "  type: fallback"] + hid + ["  use: [" + ", ".join(bu) + "]" if bu else "  proxies: [REJECT]"]
         out += [f"  filter: {q(cb.get('filter', '新加坡|日本|美国|台湾'))}", f"  exclude-filter: {q(cb.get('exclude', JUNK + '|家宽|住宅|香港'))}",
                 "  url: https://www.gstatic.com/generate_204", "  interval: 600", "  lazy: true"]
+    # every group: an empty group (all provider nodes gone / filtered out) rejects instead of mihomo's default COMPATIBLE
+    # (= DIRECT, a silent leak to the local IP). Needs mihomo >= v1.19.27 (FlClash 0.9.0 ships v1.19.32).
+    gi = out.index("proxy-groups:")
+    out[gi:] = [x for l in out[gi:] for x in ([l, "  empty-fallback: REJECT"] if l.startswith("  type: ") else [l])]
     # rules
     out.append("rules:")
     rp = {}
@@ -200,7 +213,11 @@ def build(a, mod_dir=os.path.join(ROOT, "modules"), catalog=os.path.join(ROOT, "
             out += blk.rstrip("\n").split("\n")
             rp.update(c.get("rule_providers") or {})
     out.append("rule-providers:")
+    mirror = a.get("rule_provider_mirror")   # e.g. https://<cfg-hub host>/rp/ — pinned last-known-good copies (see worker/README)
+    if mirror and not re.match(r"^https://[^/\s]+/(?:[^\s]*/)?$", str(mirror)): sys.exit("rule_provider_mirror must be an https URL ending with /")
     for name, spec in rp.items():
+        if mirror and spec.get("url"):
+            spec = dict(spec, url=f"{mirror}{name}.{RP_EXT.get(str(spec.get('format', 'yaml')), 'yaml')}")
         out.append(f"  {q(name)}:")
         out += [f"    {k}: {v if isinstance(v, int) else q(v)}" for k, v in spec.items()]
     out.append("proxy-providers:")

@@ -1,6 +1,6 @@
 # module: telecom — generated layout; edit freely. Targets use {{group-key}} placeholders resolved from answers.yaml
 id: telecom
-title: 通讯（Telegram / Discord / Line）
+title: 通讯（Telegram / Discord / Signal / Line）
 groups:
 - telecom
 description: 默认新加坡（亚洲 Telegram 账号 DC5）。
@@ -9,6 +9,11 @@ rules:
   platform_a:
   - RULE-SET,rg-telegram,{{telecom}}
   - RULE-SET,rg-discord,{{telecom}}
+  # Signal (blocked locally in CN/IR/RU — Roskomnadzor 2024-08-09); WhatsApp stays in 社媒电商 with the Meta account exit
+  - DOMAIN-SUFFIX,signal.org,{{telecom}}
+  - DOMAIN-SUFFIX,whispersystems.org,{{telecom}}
+  - DOMAIN-SUFFIX,signal.me,{{telecom}}
+  - DOMAIN-SUFFIX,signal.group,{{telecom}}
   tail:
   - DOMAIN-SUFFIX,telegram.org,{{telecom}}
   - DOMAIN-SUFFIX,telegram.me,{{telecom}}

@@ -6,11 +6,13 @@ version: 1
 modules:
   ai: true          # AI 住宅：所有 AI + LinkedIn + 支付 + Google → 美国住宅
   chatgpt: true     # ChatGPT 专线（自建 VPS）；关闭则 OpenAI 并入住宅
-  social: true      # 社媒电商：X / Meta / TikTok / Amazon
+  social: true      # 社媒电商：X / Meta / TikTok / Amazon / Shopify / eBay
   streaming: true   # 国外媒体 + Spotify / 美区专用
-  telecom: true     # Telegram / Discord / Line
-  dev: true         # GitHub / Docker / npm / PyPI
+  telecom: true     # Telegram / Discord / Signal / Line
+  dev: true         # GitHub / Docker / npm / PyPI / 云控制台
+  crypto: false     # ₿ 加密：链上钱包 / RPC / 浏览器 / 行情 / DEX 前端（交易所、Polymarket 不在内）
   adblock: false    # 广告拦截（可选，有误杀）
+  direct-apps: true # 直连应用：UU远程/向日葵/ToDesk/Tailscale/腾讯会议/钉钉/企业微信… 按进程直连（P2P 打洞），排在 AI/住宅规则之后
 
 # 1b) TUN（默认开；配合客户端「TUN 开 / 系统代理 关」）。FlClash / Clash Verge Rev 以客户端里的 TUN 开关为准。
 #     strict_route: true 防 Windows DNS 泄漏；若局域网/虚拟机访问异常可改 false。stack: mixed | system | gvisor
@@ -30,6 +32,7 @@ group_names:
   media: 📺 国外媒体
   telecom: ✈️ 通讯
   dev: 🛠️ 开发者
+  crypto: ₿ 加密
   manual: 🔧 手动选节点
   adblock: 🛑 广告拦截
 
@@ -103,6 +106,7 @@ categories:
   media:   [tw, sg, jp, us, hk, uk]
   telecom: [sg, auto_asia, jp, us]
   dev:     [auto_asia, us, hk]
+  crypto:  [jp, sg, tw]      # ₿ 加密：不放香港/大陆（硬规则）、美国/英国（Raydium / pump.fun 不服务）
   adblock: [REJECT, DIRECT]
 # 直接钉到某个池、不单独建组的规则目标
 aliases:

@@ -9,6 +9,8 @@
 [العربية](README.ar.md) ·
 [Tiếng Việt](README.vi.md)
 
+> **Официальный вход:** практическая страница и готовая команда для агента → https://www.paibaowork.com/new-work/network/#agent-skill · фиксированный пакет с SHA-256 → https://www.paibaowork.com/skills/goglobal-proxy-routing/
+
 Инфраструктура маршрутизации для пользователей в **зонах блокировок и жёсткой фильтрации**, которым нужны зарубежные LLM и соцсети. Проверяемые профили mihomo / Clash, фиксированный egress там, где это важно, отдельная приёмка DNS / WebRTC / локали. **Нет обещаний нулевых банов, анонимности или нулевых сбоев.**
 
 Skill: [goglobal-proxy-routing](skills/goglobal-proxy-routing/SKILL.md)

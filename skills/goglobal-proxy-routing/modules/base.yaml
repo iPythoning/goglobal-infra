@@ -29,6 +29,9 @@ rules:
   - RULE-SET,routing-private-domain,DIRECT
   - RULE-SET,routing-private-ip,DIRECT,no-resolve
   - RULE-SET,routing-ai-cn,DIRECT
+  # kimi.ai / moonshot.ai (Kimi international) are in geosite category-ai-!cn: with the ai module ON the AI catalog block
+  # routes them to residential BEFORE this slot, so these two DIRECT lines only take effect when the ai module is OFF.
+  # Kimi CN (kimi.com, moonshot.cn) stays DIRECT through routing-ai-cn above.
   - DOMAIN-SUFFIX,kimi.ai,DIRECT
   - DOMAIN-SUFFIX,moonshot.ai,DIRECT
   - DOMAIN-SUFFIX,dashscope.aliyuncs.com,DIRECT
@@ -48,6 +51,8 @@ rules:
   cn_ip:
   - RULE-SET,routing-cn-ip,DIRECT,no-resolve
   tail:
+  # CN domains covered by RULE-SET,routing-cn-domain (geosite cn) were removed here in v2026.10.17.2 — they could never match
+  # (cn_direct comes first). Verified with scripts/ruleset_snapshot.py --shadow against the real cn.mrs.
   - DOMAIN-SUFFIX,vimeo.com,{{proxy}}
   - DOMAIN-SUFFIX,videopress.com,{{proxy}}
   - DOMAIN-SUFFIX,soundcloud.com,{{proxy}}
@@ -85,7 +90,6 @@ rules:
   - DOMAIN-SUFFIX,bloomberg.com,{{proxy}}
   - DOMAIN-SUFFIX,wsj.com,{{proxy}}
   - DOMAIN-SUFFIX,duckduckgo.com,{{proxy}}
-  - DOMAIN-SUFFIX,signal.org,{{proxy}}
   - DOMAIN-SUFFIX,torproject.org,{{proxy}}
   - DOMAIN-SUFFIX,archive.org,{{proxy}}
   - DOMAIN-SUFFIX,mega.nz,{{proxy}}
@@ -97,74 +101,16 @@ rules:
   - DOMAIN-SUFFIX,live.com,{{proxy}}
   - DOMAIN-SUFFIX,bing.com,{{proxy}}
   - DOMAIN-SUFFIX,yahoo.com,{{proxy}}
-  - DOMAIN-SUFFIX,qq.com,DIRECT
-  - DOMAIN-SUFFIX,qpic.cn,DIRECT
-  - DOMAIN-SUFFIX,tencent.com,DIRECT
-  - DOMAIN-SUFFIX,weixin.qq.com,DIRECT
-  - DOMAIN-SUFFIX,wechat.com,DIRECT
-  - DOMAIN-SUFFIX,taobao.com,DIRECT
-  - DOMAIN-SUFFIX,tmall.com,DIRECT
-  - DOMAIN-SUFFIX,jd.com,DIRECT
-  - DOMAIN-SUFFIX,360buyimg.com,DIRECT
-  - DOMAIN-SUFFIX,alibaba.com,DIRECT
-  - DOMAIN-SUFFIX,alicdn.com,DIRECT
-  - DOMAIN-SUFFIX,amap.com,DIRECT
-  - DOMAIN-SUFFIX,dingtalk.com,DIRECT
-  - DOMAIN-SUFFIX,youku.com,DIRECT
-  - DOMAIN-SUFFIX,ykimg.com,DIRECT
-  - DOMAIN-SUFFIX,iqiyi.com,DIRECT
-  - DOMAIN-SUFFIX,iqiyipic.com,DIRECT
-  - DOMAIN-SUFFIX,mgtv.com,DIRECT
-  - DOMAIN-SUFFIX,hitv.com,DIRECT
-  - DOMAIN-SUFFIX,bilibili.com,DIRECT
-  - DOMAIN-SUFFIX,biliapi.com,DIRECT
-  - DOMAIN-SUFFIX,biliapi.net,DIRECT
-  - DOMAIN-SUFFIX,biligame.com,DIRECT
-  - DOMAIN-SUFFIX,biligame.net,DIRECT
-  - DOMAIN-SUFFIX,acg.tv,DIRECT
-  - DOMAIN-SUFFIX,acgvideo.com,DIRECT
-  - DOMAIN-SUFFIX,b23.tv,DIRECT
-  - DOMAIN-SUFFIX,hdslb.com,DIRECT
-  - DOMAIN-SUFFIX,baidu.com,DIRECT
-  - DOMAIN-SUFFIX,bdstatic.com,DIRECT
-  - DOMAIN-SUFFIX,163.com,DIRECT
-  - DOMAIN-SUFFIX,126.net,DIRECT
-  - DOMAIN-SUFFIX,163yun.com,DIRECT
-  - DOMAIN-SUFFIX,music.163.com,DIRECT
-  - DOMAIN-SUFFIX,music.126.net,DIRECT
-  - DOMAIN-SUFFIX,weibo.com,DIRECT
-  - DOMAIN-SUFFIX,weibo.cn,DIRECT
-  - DOMAIN-SUFFIX,zhihu.com,DIRECT
-  - DOMAIN-SUFFIX,zhimg.com,DIRECT
-  - DOMAIN-SUFFIX,xiaomi.com,DIRECT
-  - DOMAIN-SUFFIX,mifile.cn,DIRECT
-  - DOMAIN-SUFFIX,mi-img.com,DIRECT
-  - DOMAIN-SUFFIX,meituan.net,DIRECT
-  - DOMAIN-SUFFIX,yangkeduo.com,DIRECT
-  - DOMAIN-SUFFIX,toutiao.com,DIRECT
   - DOMAIN-SUFFIX,snssdk.com,DIRECT
-  - DOMAIN-SUFFIX,pstatp.com,DIRECT
-  - DOMAIN-SUFFIX,bytecdn.cn,DIRECT
-  - DOMAIN-SUFFIX,ipip.net,DIRECT
-  - DOMAIN-SUFFIX,ip.cn,DIRECT
-  - DOMAIN-SUFFIX,ip.la,DIRECT
-  - DOMAIN-SUFFIX,whatismyip.com,DIRECT
   - DOMAIN-KEYWORD,announce,DIRECT
   - DOMAIN-KEYWORD,torrent,DIRECT
   - DOMAIN-KEYWORD,tracker,DIRECT
-  - DOMAIN,lf3-static.bytednsdoc.com,DIRECT
-  - DOMAIN,v5-dy-o-abtest.zjcdn.com,DIRECT
-  - DOMAIN-SUFFIX,amemv.com,DIRECT
-  - DOMAIN-SUFFIX,idouyinvod.com,DIRECT
-  - DOMAIN-SUFFIX,ixigua.com,DIRECT
-  - DOMAIN-SUFFIX,ixiguavideo.com,DIRECT
-  - DOMAIN-SUFFIX,pstatp.com,DIRECT
-  - DOMAIN-SUFFIX,snssdk.com,DIRECT
-  - DOMAIN-SUFFIX,toutiao.com,DIRECT
   ip_tail:
   - IP-CIDR,100.64.0.0/10,DIRECT
   final:
-  - GEOIP,CN,DIRECT
+  # was GEOIP,CN,DIRECT (needs geodata); same data as the cn_ip line above but WITHOUT no-resolve: a domain nobody matched
+  # is resolved here (foreign DoH via the residential group, respect-rules) and goes DIRECT only if its IP is in China.
+  - RULE-SET,routing-cn-ip,DIRECT
   - MATCH,{{proxy}}
 rule_providers:
   routing-private-domain:

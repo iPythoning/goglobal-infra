@@ -7,12 +7,21 @@ ntp:
   interval: 30
   write-to-system: false
 unified-delay: true
+# v2026.10.17.4: TCP keep-alive on proxied connections — first probe after 60 s idle, then every 30 s, so NAT boxes and
+# middleboxes don't silently drop long idle streams (ChatGPT desktop push / Codex tasks stuck on "Reconnecting…").
+# disable-keep-alive stays unset (default false); tcp-concurrent is deliberately not set.
+keep-alive-interval: 30
+keep-alive-idle: 60
 allow-lan: false
 mode: rule
+# 进程规则（modules/direct-apps 的 PROCESS-NAME）需要查找进程；路由器上可改 off。FlClash 以「覆写 → 基础 → 查找进程」为准
+find-process-mode: always
 log-level: info
 external-controller: 127.0.0.1:${CONTROLLER_PORT:-9090}
 secret: '${CONTROLLER_SECRET}'
-geodata-mode: true
+# v2026.10.17.2: no GEOSITE/GEOIP left (DNS split and the CN-IP tail use rule-providers), so geodata is off; geox-url stays
+# only for a custom GEOIP rule a user may add (mmdb).
+geodata-mode: false
 geox-url:
   geoip: https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip-lite.dat
   geosite: https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite.dat
@@ -48,7 +57,7 @@ dns:
   listen: 127.0.0.1:5353
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
-  # 防泄漏：默认所有域名都走国外加密 DNS（经代理发出），国内 DNS 只用于 geosite:cn 国内域名
+  # 防泄漏：默认所有域名都走国外加密 DNS（经代理发出），国内 DNS 只用于 cn/private 规则集里的国内域名
   nameserver:
   - https://1.1.1.1/dns-query#{{dns_group}}
   - https://8.8.8.8/dns-query#{{dns_group}}
@@ -63,9 +72,9 @@ dns:
   direct-nameserver:
   - https://223.5.5.5/dns-query
   - https://119.29.29.29/dns-query
-  # 只有国内域名才问国内 DNS
+  # 只有国内域名才问国内 DNS（rule-set = 规则里同一份 geosite cn/private .mrs，不再依赖 geosite.dat）
   nameserver-policy:
-    geosite:cn,private:
+    rule-set:routing-cn-domain,routing-private-domain:
     - https://223.5.5.5/dns-query
     - https://119.29.29.29/dns-query
   fake-ip-filter:
@@ -91,6 +100,14 @@ dns:
   - _tcp.*
   - _udp.*
   - _services._dns-sd._udp.*
+  # 远程桌面服务域名返回真实 IP（modules/direct-apps），避免 fake-ip 干扰 P2P / 打洞；STUN 条目保留在上面
+  - +.gameviewer.cn
+  - +.gameviewer.com
+  - +.uuyc.163.com
+  - +.oray.com
+  - +.oray.net
+  - +.orayimg.com
+  - +.todesk.com
   respect-rules: true
   prefer-h3: false
   proxy-server-nameserver-policy: {}

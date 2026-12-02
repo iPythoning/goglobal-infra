@@ -1,0 +1,48 @@
+# module: crypto — non-custodial on-chain tooling only. Targets use {{group-key}} placeholders resolved from answers.yaml
+# Scope (references/platform-regions.md「₿ 加密」): self-custody wallets, public RPC/node providers, block explorers,
+# market-data sites and DEX frontends whose own terms do NOT restrict mainland-China users.
+# NOT here, on purpose (they fall through to the default proxy exactly as before; never add them to this or any
+# special group): Polymarket and every KYC / custodial exchange (OKX incl. OKX Web3 wallet — same domain as the
+# exchange, Binance, Bybit, Coinbase, Gemini, Backpack Exchange), and frontends whose terms list mainland China or
+# "jurisdictions where crypto trading is restricted" (Jupiter, gmgn, Photon). check_invariants rule 10 enforces this.
+id: crypto
+title: 加密（链上工具：钱包 / RPC / 浏览器 / 行情 / DEX 前端）
+groups:
+- crypto
+description: 只放非托管链上工具。默认日本稳定池（不走香港 / 大陆 / 美国 / 英国出口：Raydium 禁美国、pump.fun 禁英国）。交易所 / 预测市场不在此组。
+default_enabled: false
+rules:
+  platform_a:
+  # wallets (self-custody)
+  - DOMAIN-SUFFIX,phantom.app,{{crypto}}
+  - DOMAIN-SUFFIX,phantom.com,{{crypto}}
+  - DOMAIN-SUFFIX,metamask.io,{{crypto}}
+  - DOMAIN-SUFFIX,rabby.io,{{crypto}}
+  - DOMAIN-SUFFIX,debank.com,{{crypto}}
+  # RPC / node providers
+  - DOMAIN-SUFFIX,infura.io,{{crypto}}
+  - DOMAIN-SUFFIX,alchemy.com,{{crypto}}
+  - DOMAIN-SUFFIX,alchemyapi.io,{{crypto}}
+  - DOMAIN-SUFFIX,quiknode.pro,{{crypto}}
+  - DOMAIN-SUFFIX,quicknode.com,{{crypto}}
+  - DOMAIN-SUFFIX,helius-rpc.com,{{crypto}}
+  - DOMAIN-SUFFIX,helius.dev,{{crypto}}
+  - DOMAIN-SUFFIX,helius.xyz,{{crypto}}
+  - DOMAIN-SUFFIX,solana.com,{{crypto}}
+  # explorers
+  - DOMAIN-SUFFIX,solscan.io,{{crypto}}
+  - DOMAIN-SUFFIX,etherscan.io,{{crypto}}
+  - DOMAIN-SUFFIX,basescan.org,{{crypto}}
+  - DOMAIN-SUFFIX,arbiscan.io,{{crypto}}
+  # market data
+  - DOMAIN-SUFFIX,dexscreener.com,{{crypto}}
+  - DOMAIN-SUFFIX,birdeye.so,{{crypto}}
+  - DOMAIN-SUFFIX,coingecko.com,{{crypto}}
+  - DOMAIN-SUFFIX,geckoterminal.com,{{crypto}}
+  - DOMAIN-SUFFIX,coinmarketcap.com,{{crypto}}
+  - DOMAIN-SUFFIX,defillama.com,{{crypto}}
+  - DOMAIN-SUFFIX,llama.fi,{{crypto}}
+  # DEX / launch frontends (terms: Raydium bars US residents, pump.fun bars the UK + sanctioned regions; neither lists CN)
+  - DOMAIN-SUFFIX,raydium.io,{{crypto}}
+  - DOMAIN-SUFFIX,pump.fun,{{crypto}}
+  - DOMAIN-SUFFIX,uniswap.org,{{crypto}}

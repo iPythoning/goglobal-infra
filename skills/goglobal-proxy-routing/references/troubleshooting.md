@@ -10,18 +10,21 @@ Run `python3 scripts/doctor.py --profile <profile>` first (Windows/macOS/Linux; 
 | 4 | Claude/LinkedIn/payments not on residential IP | `python3 scripts/check_invariants.py profile.yaml values.env`; live (consented): `curl -s -x ${PROXY} https://ipinfo.io/ip` (ipinfo is routed to the residential group) | Remove any option not exiting at the residential IP; reselect it in `🏠 美国住宅` (or your `group_names.residential`). |
 | 5 | LinkedIn opens linkedin.cn | `curl -s -o /dev/null -w '%{redirect_url}\n' -x ${PROXY} https://www.linkedin.com/` | LinkedIn rules must be first and point to `🏠 美国住宅`; clear linkedin cookies. |
 | 6 | DNS leak | `grep -n fallback profile.yaml` (must be empty); ipleak/dnsleaktest show only foreign resolvers | Use the DNS block in architecture.md; browser Secure DNS off or set to the same; `ipv6: false`. |
-| 7 | ChatGPT "reconnecting…" loops | `python3 scripts/chatgpt_reconnect.py` | QUIC reject rules; OpenAI group on the fixed VPS; comment out dead local bridge `base_url` in `~/.codex/config.toml` (`--fix`); `--restart-app`. |
+| 7 | ChatGPT "reconnecting…" loops | `python3 scripts/chatgpt_reconnect.py` | QUIC reject rules; OpenAI group on the fixed VPS; since v2026.10.17.4 the profile sets `keep-alive-idle: 60` / `keep-alive-interval: 30` and `🤖 ChatGPT` is a fallback group (own node → airport backup) — refresh the subscription, and on your own VPS set xray `policy.levels.0.connIdle` ≥ 1800; comment out dead local bridge `base_url` in `~/.codex/config.toml` (`--fix`); `--restart-app`. |
 | 8 | ChatGPT says unsupported region | `curl -s -x ${PROXY} https://chatgpt.com/cdn-cgi/trace \| grep -E 'ip=\|loc='` | `loc` must not be HK/CN; backup group must exclude 香港. |
 | 9 | TikTok shows "discontinued in Hong Kong" or wrong country | `curl -sL -x ${PROXY} https://www.tiktok.com/explore \| grep -o '"region":"[A-Z]*"'` | TikTok group must not reach HK; re-probe nodes (some IPs geolocate to BR/AE). |
 | 10 | Netflix proxy error / wrong catalog | `curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' -x ${PROXY} https://www.netflix.com/title/70143836` | Pick a region that returns 301 to `/xx/` (or 200 = US). |
 | 11 | Claude Code `ECONNREFUSED 127.0.0.1:<port>` | `echo $ANTHROPIC_BASE_URL`; `doctor.py` section I | You opted into a local gateway and it is not running: start it (Login Items), **or** go back to the default: `unset ANTHROPIC_BASE_URL` and use TUN (see #15). |
 | 12 | Subscriptions not updating | provider `interval`, `proxy:` field; `curl -sI <sub url>` from the same network | Airport URL blocked → let the provider download via a proxy group (`proxy:`). |
-| 13 | Rule sets missing | client log "rule provider … failed" | raw.githubusercontent.com blocked on first load: retry with system proxy on, or switch to a jsDelivr mirror URL. |
+| 13 | Rule sets missing | client log "rule provider … failed"; `doctor.py --controller http://127.0.0.1:9090` lists providers with 0 rules | raw.githubusercontent.com blocked on first load: retry with system proxy on, or switch to a jsDelivr mirror URL. Until a list loads, its RULE-SET matches nothing (AI domains fall through to later explicit lines). cfg-hub users: `doctor.py --rp-mirror https://<host>/rp/` checks the `/rp/` mirror. |
 | 14 | Everything slow at night | `node_probe.py` latency; `·稳定` group shows which entry | url-test retests every 300 s; switch the platform group to another region if one zone is down. |
 | 15 | System traffic bypasses the proxy / Claude Code flagged | `doctor.py` sections A + B2 (System Proxy state, proxy env vars, direct-path exit) | **TUN ON + System Proxy OFF**, then remove proxy env vars and base-URL relays from your shell profile. Do **not** export `HTTPS_PROXY` for Claude Code. See §15 below. |
 | 16 | IP checker shows datacenter for "residential" airport node | ipinfo org / ASN | An airport label "住宅" is not proof; keep Claude on your own static residential IP. |
 | 17 | **AI site A opens but B does not** (e.g. Claude OK, Gemini blank / "not available" / endless sign-in) | see the step-by-step below | Route the service **and every dependent domain** through the AI group with `assign_ai_routes.py`; then `check_invariants.py` must show no AI FAIL. |
 | 18 | New airport's nodes only show up in 🔧 手动选节点 | `curl -s 127.0.0.1:9090/providers/proxies` → node names | Names carry no region (e.g. `vless-reality`, `xray-front-…`): set `region:` on that airport (admin page dropdown / answers) so the provider gets a `🇺🇸 美国|`-style prefix; free/public lists also `shared: true` |
+| 22 | **A site suddenly fails with a REJECT / "connection refused"** although nothing changed | `doctor.py --controller …` → "empty groups" | Every group has `empty-fallback: REJECT` (mihomo ≥ v1.19.27): when an airport subscription is empty or its filter matches nothing, the group rejects instead of silently going DIRECT (local IP). Refresh the airport subscription / fix the region filter. Older cores ignore the key (back to COMPATIBLE = DIRECT). |
+| 23 | **DNS / sniffer / process rules differ from the profile** (FlClash 0.9.0+) | `doctor.py --profile <profile> --client-config ~/Library/Application\ Support/com.follow.clash/config.yaml` → "client overrides profile keys" (key names only) | FlClash 0.9.0 removed the per-profile DNS/NTP override switches: keys picked under **覆写** now apply to *every* profile. Un-pick DNS / NTP / 嗅探 / TUN overrides unless you mean them; keep **覆写 → 基础 → 查找进程 = 开**. A DNS override can send foreign names to CN resolvers. |
+| 21 | **An app won't connect under TUN** (UU远程 / 向日葵 / ToDesk / Tailscale / 腾讯会议 shows offline, can't connect, or falls back to a slow relay) | Is it a P2P / remote-desktop / mesh / meeting app? FlClash connections list: which rule and group does its traffic hit? | Put it in `direct-apps` (`PROCESS-NAME` + CN domains, DIRECT); turn the app's in-app proxy to **不使用代理**; FlClash 覆写 → 基础 → 查找进程 ON. See §21 below. |
 
 ## 15 · Claude Code (and other CLIs): TUN, not proxy environment variables
 
@@ -61,7 +64,8 @@ Root cause seen in the wild: the Gemini page (`gemini.google.com`) was on the re
 - Wizard/check uses the names in your `answers.yaml`; pass `--answers` to `check_invariants.py` / `assign_ai_routes.py` if you renamed anything (`RES_GROUP=` for `doctor.sh`).
 
 ### 19. Stripe / checkout pages go through the ChatGPT line
-- blackmatrix7's OpenAI list contains `stripe.com`. `RULE-SET,rg-stripe` / `rg-paypal` must come before `RULE-SET,openai` (check_invariants enforces it).
+- The old blackmatrix7 OpenAI list contained `stripe.com` (and sentry/intercom/statsig/auth0…). Since v2026.10.17.2 the OpenAI list is MetaCubeX `geosite/openai.mrs` (OpenAI's own domains only); shared SaaS goes residential via explicit lines in `ai.yaml` hard_top. `RULE-SET,rg-stripe` / `rg-paypal` still come before `RULE-SET,openai` (check_invariants enforces it).
+- Verify against the real lists: `python3 scripts/ruleset_snapshot.py profile.yaml -o /tmp/rs --shadow`, then `check_invariants.py … --providers /tmp/rs`.
 
 ### 20. LAN devices (printer, NAS, router page) unreachable with TUN on
 
@@ -73,3 +77,37 @@ On some systems it also blocks LAN access. Options, from least to most leak-pron
   The client setting overrides the profile in FlClash.
 - **Profile:** set `tun: {strict_route: false}` in answers.yaml, then rebuild (or save in cfg-hub).
 - Either way, run `acceptance.py` again afterwards. The DNS-leak and WebRTC items must stay green.
+
+## 21 · An app won't connect under TUN (remote desktop, mesh VPN, meetings)
+
+**Symptom.** TUN is on and websites work, but UU远程 / 向日葵 / ToDesk / RustDesk / Tailscale / ZeroTier / 腾讯会议 says the peer is offline, the connection times out, or it only works through a slow relay.
+
+**Why.** These apps punch UDP holes peer-to-peer (STUN + direct UDP). When their traffic goes through an airport node, the peer sees the node's IP, the node usually has no usable UDP NAT for hole punching, and the app's own servers may geo-block the foreign exit. Typical findings on a Mac running FlClash (TUN, fake-ip, mixed-port 7890):
+- the app has an **in-app proxy** pointed at `127.0.0.1:7890`, so ~20 connections enter the mixed port instead of TUN;
+- its service domains (for UU远程: `netease.com`, `gameviewer.cn`) are not DIRECT and fall through to the default proxy or `MATCH`;
+- only `163.com` / `126.net` were DIRECT, and `GEOIP,CN,DIRECT` / `MATCH` come last.
+
+**Fix, step by step.**
+1. **Identify it.** Is it a P2P / remote-desktop / mesh / meeting / game-accelerator app? FlClash → 连接 (connections): find its process, note the rule and group each connection hits. Anything other than `DIRECT` is the problem.
+2. **Turn off the in-app proxy.** UU远程: 设置 → 网络 / 代理 → **不使用代理** (also for 向日葵 / ToDesk if a proxy was set). TUN already captures the app; an in-app proxy sends it through the mixed port and around the process rules' intent. Restart the app.
+3. **Process lookup on.** The profile sets `find-process-mode: always`, but FlClash uses its own switch: **覆写 → 基础 → 查找进程 = 开**. Clash Verge Rev needs its service/TUN mode for process names.
+4. **Check the module.** `modules/direct-apps.yaml` (default on) lists the apps by `PROCESS-NAME` and their CN service domains. If yours is missing, find the real name:
+   - macOS: `ls /Applications/<App>.app/Contents/MacOS/` (also helpers under `Contents/XPCServices` / `Contents/Frameworks`), or `ps -axo comm | grep -i <app>`;
+   - Windows: Task Manager → Details → Name (keep `.exe`);
+   - Linux: `ps -eo comm | grep -i <app>`.
+   Matching is case-insensitive. Add `PROCESS-NAME,<name>,DIRECT` to the module (or per tenant: `custom_rules.platform_a` in answers / the cfg-hub admin page), plus only **CN** service domains as `DOMAIN-SUFFIX,…,DIRECT`. Never add a domain an AI, Google or other foreign group uses — `scripts/tests/test_direct_apps.py` fails if you do.
+5. **Rebuild / save, then refresh the subscription** in the client, quit and reopen the app, and confirm in the connections list that its traffic now shows `DIRECT`.
+
+**Where the block sits.** `direct-apps` is in `platform_a` right after ai's payment rules: after every hard-top, ChatGPT, AI catalog, residential, LinkedIn, payment and IP-check rule, before the airport-group platform rules, `routing-cn-domain`, `GEOIP,CN` and `MATCH`. So an app on the list can still never pull Claude / ChatGPT / LinkedIn off their exits — those rules match first.
+
+**Remote-desktop domains in fake-ip-filter.** `+.gameviewer.cn`, `+.gameviewer.com`, `+.uuyc.163.com`, `+.oray.com`, `+.oray.net`, `+.orayimg.com`, `+.todesk.com` resolve to real (CN) IPs so the apps don't see `198.18.x` addresses in their signalling. The STUN entries (`+.stun.*.*` …) stay.
+
+**STUN hosts on the residential group.** A few public STUN hosts (`stun.l.google.com`, `stun.cloudflare.com`, `stun.miwifi.com` …) are routed to 🏠 on purpose (WebRTC leak protection) and come *before* direct-apps. An app that uses one of them for NAT discovery gets the residential exit for that lookup; the residential SOCKS5 has no UDP, so the lookup fails and the app falls back to its own STUN/relay. That is expected; don't move those rules.
+
+**Phones and TV.**
+- iOS (Shadowrocket, Clash Mi, Stash): the system hides the process, so `PROCESS-NAME` never matches; only the domain lines apply. If a remote app still fails, use the client's per-app / domain DIRECT option or pause the VPN while using it.
+- Android (FlClash): mihomo matches **package names**, not desktop process names; the module lists none, so only the domain lines apply. Use FlClash → 访问控制 (per-app bypass) to exclude the app from the VPN.
+- Routers / OpenWrt: process lookup only sees the router's own processes; set `find-process-mode: off` there if you like.
+
+**Steam.** No process rule (`steam.exe` also carries store / community traffic, which stays on the proxy); only the content-download CDN domains `steamcontent.com` / `steamchina.com` are DIRECT.
+

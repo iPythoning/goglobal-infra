@@ -1,0 +1,117 @@
+# module: direct-apps — 远程桌面 / 组网 / 会议办公 / 游戏加速类应用直连（P2P / UDP 打洞不能走机场节点）
+# Slot platform_a, slot_priority 15: right after ai's platform_a block (payments → residential, priority 10), i.e. after
+# every hard_top / ChatGPT / AI catalog / residential / LinkedIn / payment / check-host rule (those never change), and
+# before the social/media/telecom/dev/crypto platform_a rules, cn_direct, GEOIP,CN and MATCH.
+# PROCESS-NAME: mihomo compares case-insensitively (strings.EqualFold); Windows names carry .exe, macOS/Linux do not.
+# Needs find-process-mode (base-settings: always) AND, in FlClash, 覆写 → 基础 → 查找进程 ON (the client setting wins).
+# Mobile: iOS clients cannot see processes (rules never match); Android mihomo matches package names only (none listed
+# here) — on phones only the DOMAIN-SUFFIX lines below apply.
+# Names marked (?) are from vendor docs / community lists, not verified on a machine — see references/troubleshooting.md.
+id: direct-apps
+title: 直连应用：远程桌面 / 组网 / 会议办公 / 游戏加速
+description: UU远程、向日葵、ToDesk、RustDesk、TeamViewer、AnyDesk、Parsec、Tailscale、ZeroTier、蒲公英、腾讯会议、飞书、钉钉、企业微信、UU加速器 按进程直连，并直连它们的国内服务域名，保证 P2P / UDP 打洞。排在所有 AI / 住宅 / LinkedIn 规则之后。
+default_enabled: true
+groups: []
+slot_priority: {platform_a: 15}
+rules:
+  platform_a:
+  # --- 远程桌面 ---
+  # 网易 UU远程: macOS (verified: /Applications/UURemote.app) / Windows (GameViewer = old product name)
+  - PROCESS-NAME,UURemote,DIRECT
+  - PROCESS-NAME,UURemoteDaemon,DIRECT
+  - PROCESS-NAME,UURemoteService,DIRECT
+  - PROCESS-NAME,UURemoteHelper,DIRECT
+  - PROCESS-NAME,UURemote.exe,DIRECT
+  - PROCESS-NAME,GameViewerServer.exe,DIRECT
+  - PROCESS-NAME,GameViewer.exe,DIRECT
+  # 向日葵 Sunlogin (CN) / AweSun (intl): macOS AweSun verified; SunloginClient = macOS/Linux/Windows client
+  - PROCESS-NAME,SunloginClient,DIRECT
+  - PROCESS-NAME,SunloginClient.exe,DIRECT
+  - PROCESS-NAME,SunloginClient_Desktop,DIRECT
+  - PROCESS-NAME,AweSun,DIRECT
+  - PROCESS-NAME,AweSun_Desktop,DIRECT
+  - PROCESS-NAME,AweSun.exe,DIRECT
+  # ToDesk: macOS verified (ToDesk.app/Contents/MacOS), Windows per ACL4SSR RemoteDesktop.list
+  - PROCESS-NAME,ToDesk,DIRECT
+  - PROCESS-NAME,ToDesk_Service,DIRECT
+  - PROCESS-NAME,ToDesk_Session,DIRECT
+  - PROCESS-NAME,ToDesk_Session_Proxy,DIRECT
+  - PROCESS-NAME,ToDesk.exe,DIRECT
+  - PROCESS-NAME,ToDesk_Service.exe,DIRECT
+  - PROCESS-NAME,ToDesk_Session.exe,DIRECT
+  # RustDesk / TeamViewer / AnyDesk / Parsec
+  - PROCESS-NAME,RustDesk,DIRECT
+  - PROCESS-NAME,rustdesk.exe,DIRECT
+  - PROCESS-NAME,TeamViewer,DIRECT
+  - PROCESS-NAME,TeamViewer_Service,DIRECT
+  - PROCESS-NAME,TeamViewer_Desktop,DIRECT
+  - PROCESS-NAME,teamviewerd,DIRECT
+  - PROCESS-NAME,TeamViewer.exe,DIRECT
+  - PROCESS-NAME,TeamViewer_Service.exe,DIRECT
+  - PROCESS-NAME,tv_w32.exe,DIRECT
+  - PROCESS-NAME,tv_x64.exe,DIRECT
+  - PROCESS-NAME,AnyDesk,DIRECT
+  - PROCESS-NAME,AnyDesk.exe,DIRECT
+  - PROCESS-NAME,parsecd,DIRECT
+  - PROCESS-NAME,parsecd.exe,DIRECT
+  - PROCESS-NAME,pservice.exe,DIRECT
+  # --- 组网 ---
+  # Tailscale: tailscaled (Linux / macOS open-source / Windows); macOS GUI builds run as a network extension (?)
+  - PROCESS-NAME,tailscaled,DIRECT
+  - PROCESS-NAME,tailscaled.exe,DIRECT
+  - PROCESS-NAME,io.tailscale.ipn.macsys.network-extension,DIRECT
+  - PROCESS-NAME,io.tailscale.ipn.macos.network-extension,DIRECT
+  # ZeroTier
+  - PROCESS-NAME,zerotier-one,DIRECT
+  - PROCESS-NAME,zerotier-one_x64.exe,DIRECT
+  - PROCESS-NAME,zerotier-one_x86.exe,DIRECT
+  # 蒲公英 (贝锐 Oray PgyVisitor) (?) macOS / Linux names unverified
+  - PROCESS-NAME,PgyVisitor,DIRECT
+  - PROCESS-NAME,PgyVisitor.exe,DIRECT
+  # --- 会议办公 ---
+  # 腾讯会议: macOS TencentMeeting verified; wemeetapp = Windows main exe / older macOS builds
+  - PROCESS-NAME,TencentMeeting,DIRECT
+  - PROCESS-NAME,wemeetapp,DIRECT
+  - PROCESS-NAME,wemeetapp.exe,DIRECT
+  # 飞书 / Lark (domains are also DIRECT in base)
+  - PROCESS-NAME,Feishu,DIRECT
+  - PROCESS-NAME,Lark,DIRECT
+  - PROCESS-NAME,Feishu.exe,DIRECT
+  - PROCESS-NAME,Lark.exe,DIRECT
+  # 钉钉
+  - PROCESS-NAME,DingTalk,DIRECT
+  - PROCESS-NAME,DingTalk.exe,DIRECT
+  # 企业微信 / WeCom: macOS verified (企业微信.app/Contents/MacOS: 企业微信, WeComAgent; helpers 企业微信 Helper / WeWork Helper)
+  - PROCESS-NAME,企业微信,DIRECT
+  - PROCESS-NAME,企业微信 Helper,DIRECT
+  - PROCESS-NAME,WeComAgent,DIRECT
+  - PROCESS-NAME,WeWork Helper,DIRECT
+  - PROCESS-NAME,WeCom,DIRECT
+  - PROCESS-NAME,WXWork.exe,DIRECT
+  # --- 游戏加速 ---
+  # 网易 UU加速器 (?) uu.exe per community scripts; UUBooster per LM-Firefly rule lists. Steam: no process rule
+  # (steam.exe also carries store/community traffic); only its content-download CDN domains below.
+  - PROCESS-NAME,uu.exe,DIRECT
+  - PROCESS-NAME,UUBooster,DIRECT
+  # --- 国内服务域名（手机上也生效）---
+  - DOMAIN-SUFFIX,netease.com,DIRECT
+  - DOMAIN-SUFFIX,163.com,DIRECT
+  - DOMAIN-SUFFIX,126.net,DIRECT
+  - DOMAIN-SUFFIX,nease.net,DIRECT
+  - DOMAIN-SUFFIX,netease.im,DIRECT
+  - DOMAIN-SUFFIX,ntes53.net,DIRECT
+  - DOMAIN-SUFFIX,gameviewer.cn,DIRECT
+  - DOMAIN-SUFFIX,gameviewer.com,DIRECT
+  - DOMAIN-SUFFIX,oray.com,DIRECT
+  - DOMAIN-SUFFIX,oray.net,DIRECT
+  - DOMAIN-SUFFIX,orayimg.com,DIRECT
+  - DOMAIN-SUFFIX,todesk.com,DIRECT
+  - DOMAIN-SUFFIX,meeting.tencent.com,DIRECT
+  - DOMAIN-SUFFIX,wemeet.tencent.com,DIRECT
+  - DOMAIN-SUFFIX,wemeet.qq.com,DIRECT
+  - DOMAIN-SUFFIX,medialab.qq.com,DIRECT
+  - DOMAIN-SUFFIX,work.weixin.qq.com,DIRECT
+  - DOMAIN-SUFFIX,dingtalk.com,DIRECT
+  - DOMAIN-SUFFIX,dingtalkapps.com,DIRECT
+  - DOMAIN-SUFFIX,steamcontent.com,DIRECT
+  - DOMAIN-SUFFIX,steamchina.com,DIRECT

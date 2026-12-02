@@ -30,7 +30,7 @@ class T1(unittest.TestCase):
         gs = {g["name"]: g for g in d["proxy-groups"]}
         self.assertEqual(gs[RES]["type"], "select")
         for g in gs.values():
-            if g["type"] in ("url-test", "fallback"): self.assertTrue(g.get("hidden"), g["name"])
+            if g["type"] in ("url-test", "fallback") and g["name"] != CHAT: self.assertTrue(g.get("hidden"), g["name"])  # 🤖 ChatGPT: visible fallback (v2026.10.17.4)
         self.assertTrue(all("#" + RES in ns for ns in d["dns"]["nameserver"]))
     def test_missing_value_fails(self):
         d = tempfile.mkdtemp(); v = os.path.join(d, "v.env")
@@ -38,13 +38,13 @@ class T1(unittest.TestCase):
         r, _ = self.render(v); self.assertEqual(r.returncode, 2)
     def test_airport_option_in_residential_fails(self):
         r, out = self.render(); s = open(out).read()
-        s = s.replace(f"- name: {RES}\n  type: select\n  proxies:\n", f"- name: {RES}\n  type: select\n  proxies:\n  - 🇺🇸 美国·稳定\n", 1)
+        s = s.replace(f"- name: {RES}\n  type: select\n  empty-fallback: REJECT\n  proxies:\n", f"- name: {RES}\n  type: select\n  empty-fallback: REJECT\n  proxies:\n  - 🇺🇸 美国·稳定\n", 1)
         open(out, "w").write(s); c = check(out)
         self.assertEqual(c.returncode, 1); self.assertIn(RES, c.stdout)
     def test_tiktok_forbidden_exit_fails(self):
         r, out = self.render()
         for bad in ("🇭🇰 香港", "🇯🇵 日本·稳定", "♻️ 自动·亚洲"):
-            s = open(out).read().replace(f"- name: {SOCIAL}\n  type: select\n  proxies:\n", f"- name: {SOCIAL}\n  type: select\n  proxies:\n  - {bad}\n", 1)
+            s = open(out).read().replace(f"- name: {SOCIAL}\n  type: select\n  empty-fallback: REJECT\n  proxies:\n", f"- name: {SOCIAL}\n  type: select\n  empty-fallback: REJECT\n  proxies:\n  - {bad}\n", 1)
             p = out + ".x"; open(p, "w").write(s); c = check(p)
             self.assertEqual(c.returncode, 1, bad); self.assertIn("TikTok", c.stdout)
     def test_ai_dependency_on_auto_fails(self):

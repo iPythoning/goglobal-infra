@@ -1,45 +1,54 @@
-# macOS: FlClash (recommended) or Clash Verge Rev
+# macOS：FlClash（主推）或 Clash Verge Rev
 
-## Which file
-- Apple silicon (M1–M4): FlClash `FlClash-<ver>-macos-arm64.dmg`, Verge `Clash.Verge_<ver>_aarch64.dmg`.
-- Intel: FlClash `…-macos-amd64.dmg`, Verge `…_x64.dmg`.
-- Not sure? Check  → About This Mac → Chip/Processor, or run `uname -m` (`arm64` = Apple silicon).
+## 下载哪个文件
 
-## Install checklist (human)
-1. Download the dmg (official GitHub release; mirror hints in [README.md](README.md)). Verify it: `shasum -a 256 ~/Downloads/FlClash-*.dmg` and compare with `SHA256SUMS`.
-2. Open the dmg and drag the app into **Applications**.
-3. First launch. If **Gatekeeper** says the app "can't be opened" or the developer can't be verified:
-   - Open System Settings → Privacy & Security, scroll down, and click **Open Anyway** next to the app's name. Then confirm with your Mac password or Touch ID.
-   - Only if that button doesn't appear, and only for a file whose checksum you verified: `xattr -dr com.apple.quarantine "/Applications/FlClash.app"`.
-4. Tell me when the app window is open.
+- 官方：<https://github.com/chen08209/FlClash/releases>（有 `SHA256SUMS`）
+- Apple 芯片（M1–M4）：`FlClash-<ver>-macos-arm64.dmg`
+- Intel：`…-macos-amd64.dmg`
+- 不确定：菜单 → 关于本机，或 `uname -m`（`arm64` = Apple 芯片）
+- 备选 Clash Verge Rev：<https://github.com/clash-verge-rev/clash-verge-rev/releases>（`aarch64` / `x64` 的 dmg）
 
-## TUN on, System Proxy off
+校验：`shasum -a 256 ~/Downloads/FlClash-*.dmg`，对照 `SHA256SUMS`。
+
+## 安装（真人）
+
+1. 打开 dmg，把 App 拖进 **应用程序**。
+2. 若 Gatekeeper 说无法打开：系统设置 → 隐私与安全性 → **仍要打开**，用密码 / Touch ID 确认。
+3. 仅当校验过哈希仍无按钮时：`xattr -dr com.apple.quarantine "/Applications/FlClash.app"`。
+4. 打开窗口后告诉 Agent。
+
+## TUN 开、系统代理关
+
 **FlClash**
-1. Open the **Tools** page (工具) and find the virtual network card / TUN switch (虚拟网卡 / TUN). Turn it **on**.
-2. macOS asks for your **administrator password** to install the helper that creates the TUN device. That prompt is expected, and only you type the password.
-3. Turn **System Proxy** (系统代理) **off**.
-4. Make sure the mode is **Rule** (规则).
+
+1. **工具** → 打开 **虚拟网卡 / TUN**。
+2. 输入管理员密码安装 helper（正常现象，只由你输入）。
+3. **系统代理** 关掉；模式选 **规则**。
 
 **Clash Verge Rev**
-1. Settings → System Settings. Turn on **Service Mode** (服务模式) first: click the install icon next to it and enter your password.
-2. Then turn on **TUN Mode** (虚拟网卡模式) and turn **System Proxy** off.
-3. Check the core version. Older bundled cores lack X25519MLKEM768, which Reality to Xray ≥ 26.9.8 needs:
 
-   ```sh
-   "/Applications/Clash Verge.app/Contents/MacOS/verge-mihomo" -v
-   ```
+1. 设置 → 系统设置 → 先装 **服务模式**（输密码）。
+2. 再开 **TUN**，关系统代理。
+3. 检查内核是否支持 Reality ML-KEM（Xray ≥ 26.9.8 需要）：
 
-   You need mihomo ≥ 1.19.9 built with go1.26+. Otherwise see [../clients.md](../clients.md) for replacing the core.
+```sh
+"/Applications/Clash Verge.app/Contents/MacOS/verge-mihomo" -v
+```
 
-## Import the profile
-- **FlClash:** Profiles (配置) → **+** → choose the file (`~/.config/goglobal-proxy/profile.<time>.yaml`), or a URL if you use the cfg-hub subscription. Tap it to make it current.
-- **Verge:** Profiles → New → Local (or Remote) → select it.
-- **Then:** S6 node selection ([flclash-selection.md](flclash-selection.md), or `scripts/select_nodes.py` for Verge).
+需要 mihomo ≥ 1.19.9 且 go1.26+。否则见 [../clients.md](../clients.md) 换核说明。
 
-## Post-install checks (agent, read-only)
-- `python3 scripts/doctor.py --profile <profile>`:
-  - System Proxy off;
-  - no proxy env vars;
-  - B2: direct requests exit abroad, which means TUN works.
-- `scutil --proxy` should show `HTTPEnable : 0`.
-- Optional: add the client to Login Items (System Settings → General → Login Items) so it starts after a reboot.
+## 导入
+
+- FlClash：**配置** → **+** → 选本地 `~/.config/goglobal-proxy/profile.*.yaml`，或粘贴 cfg-hub URL。
+- Verge：Profiles → New → Local / Remote。
+- 然后做 S6：[flclash-selection.md](flclash-selection.md)（Verge 可用 `scripts/select_nodes.py`）。
+
+## 装后检查（Agent 只读）
+
+- `python3 scripts/doctor.py --profile <profile>`：系统代理关、无代理环境变量、直连出口在境外（说明 TUN 生效）。
+- `scutil --proxy` 应见 `HTTPEnable : 0`。
+- 可选：登录项里勾选开机启动。
+
+## 三步冒烟
+
+见 [README.md](README.md)。

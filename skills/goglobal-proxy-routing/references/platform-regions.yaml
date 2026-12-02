@@ -8,6 +8,7 @@
 # filter/name maps to one of these countries is reported:
 #   severity fail → check_invariants FAIL (account-risk: AI / ChatGPT)
 #   severity warn → WARN (works badly / locally blocked; your call)
+#   fail_disallow   → subset that is a FAIL even in a warn group (₿ 加密 must never exit in CN/HK)
 # Country detection is by node/pool NAME (country_tokens). A name says where the airport claims the node is; the
 # platform sees the real exit IP. Verify with node_probe.py --platform / acceptance.py. Measured mismatches go to
 # answers constraints.tiktok_forbidden_filters (e.g. 日本一区 seen as BR, 新加坡一区 as AE).
@@ -37,16 +38,22 @@ groups:
     severity: warn
     platforms: [gemini]
     disallow: [CN, RU, BY, IR, KP, CU, SY]
-  social:                 # 🌐 社媒电商 — TikTok/CapCut, Meta (FB/IG/WhatsApp/Threads), X, Amazon
+  social:                 # 🌐 社媒电商 — TikTok/CapCut, Meta (FB/IG/WhatsApp/Threads), X, Amazon, Shopify, eBay, Etsy, Pinterest, Snapchat
     severity: warn
-    platforms: [tiktok, meta_social, x]
+    platforms: [tiktok, meta_social, x, shopify]
     disallow: [CN, HK, IN, RU, IR]
-  telecom:                # ✈️ 通讯 — Telegram, Discord, Line (+ WhatsApp calls ride social)
+  telecom:                # ✈️ 通讯 — Telegram, Discord, Signal, Line (+ WhatsApp calls ride social)
     severity: warn
-    platforms: [telegram, discord, voip]
+    platforms: [telegram, discord, signal, voip]
     disallow: [CN, IR, RU, TR, AE, QA]
   media: {severity: warn, platforms: [], disallow: [CN]}
-  dev: {severity: warn, platforms: [], disallow: [CN]}
+  dev: {severity: warn, platforms: [cloud_consoles], disallow: [CN]}
+  crypto:                 # ₿ 加密 — non-custodial on-chain tooling only (modules/crypto.yaml); exchanges / Polymarket never
+    severity: warn
+    fail_disallow: [CN, HK]   # hard rule: never a mainland / Hong Kong exit
+    platforms: [phantom, metamask_infura, alchemy, raydium, pump_fun, uniswap, dexscreener]
+    # exits where routed frontends refuse service (Raydium: US; pump.fun: GB) + comprehensive-sanctions regions
+    disallow: [CN, HK, MO, US, GB, RU, BY, IR, KP, CU, SY]
 
 # Name tokens → country. CJK / flag / full names match as substrings (case-insensitive); `codes` match only as a
 # whole word (so AWSJP is not JP). Kept conservative: ambiguous codes (in, it, de…) are not used.
@@ -143,6 +150,85 @@ platforms:
     source: https://www.reuters.com/sustainability/society-equity/which-countries-have-blocked-whatsapp-2025-08-14/
     checked: "2026-10-16"
 
+  shopify:
+    name: Shopify (merchants and storefronts)
+    restricted: [CU, IR, KP, SY, UA-43, UA-14, UA-09]
+    note: Sanctions only — no other exit-country restriction. One stable exit per seller account is the account-safety point (social group, pinned pool).
+    source: https://help.shopify.com/en/manual/compliance/legal/unsupported-countries-and-regions
+    checked: "2026-10-16"
+  signal:
+    name: Signal (local blocks)
+    locally_blocked: [CN, IR, RU]
+    note: Roskomnadzor blocked Signal on 2024-08-09 (Venezuela blocked it the same week). CN/IR long-standing.
+    source: https://www.reuters.com/technology/signal-messenger-blocked-russia-says-roskomnadzor-ifax-2024-08-09/
+    checked: "2026-10-16"
+  cloud_consoles:
+    name: AWS / Azure / DigitalOcean / Vultr / Linode / Hetzner / Oracle Cloud consoles
+    restricted: ["comprehensive-sanctions regions (provider terms)"]
+    note: No exit-country rule beyond sanctions found; not individually re-verified per provider in this pass. Account logins from many countries can trigger MFA/risk checks — pick one exit and keep it.
+    verified: unverified
+    checked: "2026-10-16"
+  phantom:
+    name: Phantom wallet
+    restricted: [CU, IR, KP, SD, UA-43, UA-14, UA-09]
+    note: Terms list sanctions only. Its acceptable-use clause also forbids "disguis[ing] your location through IP proxying" — the ₿ group does not change the exit you would have via the default proxy; staying on one stable exit is the least surprising choice.
+    source: https://phantom.com/terms
+    checked: "2026-10-16"
+  metamask_infura:
+    name: MetaMask (default RPC = Infura)
+    restricted: [IR, KP, CU, SY, UA-43, UA-14, UA-09]
+    note: MetaMask itself works anywhere; its default Infura RPC refuses comprehensively sanctioned regions (US OFAC).
+    source: https://support.metamask.io/privacy-and-security/can-i-use-metamask-in-my-country/
+    checked: "2026-10-16"
+  alchemy:
+    name: Alchemy RPC
+    restricted: ["comprehensive-sanctions regions (KP, IR, SY, CU, occupied UA regions)"]
+    verified: secondary
+    source: https://www.alchemy.com/policies/terms
+    checked: "2026-10-16"
+  raydium:
+    name: Raydium (Solana DEX frontend)
+    restricted: [BY, CF, CD, KP, UA-43, UA-14, UA-09, CU, IR, LY, SO, SD, SS, SY, US, YE, ZW]
+    note: Mainland China is not on the list. US exits are excluded from ₿ 加密 for this reason.
+    source: https://raydium.io/docs/disclaimer/
+    checked: "2026-10-16"
+  pump_fun:
+    name: pump.fun
+    restricted: [GB, CU, IR, KP, SY, RU, BY, UA-43, UA-14, UA-09]
+    note: Terms §32 "Prohibited Jurisdiction" = UK + those regions + comprehensive sanctions; the Perpetuals feature is also closed to US persons; terms forbid VPN/proxy use to evade these controls. Mainland China not listed. UK and US exits are excluded from ₿ 加密.
+    source: https://pump.fun/docs/terms-and-conditions
+    checked: "2026-10-16"
+  uniswap:
+    name: Uniswap Labs interface
+    restricted: ["comprehensive US sanctions: CU, IR, KP, SY, UA-43, UA-14, UA-09"]
+    source: https://support.uniswap.org/hc/en-us/articles/40074478311437-Uniswap-Labs-Terms-of-Service
+    checked: "2026-10-16"
+  dexscreener:
+    name: DEX Screener
+    restricted: ["US-embargoed / terrorist-supporting countries"]
+    note: Birdeye, CoinGecko, CoinMarketCap, DefiLlama, Solscan, Etherscan, Helius, QuickNode, Rabby/DeBank — no jurisdiction list found in this pass (unverified; assume sanctions-only).
+    source: https://docs.dexscreener.com/privacy/terms-and-conditions
+    checked: "2026-10-16"
+
+# NOT ROUTED — hosts that must never first-match ₿ 加密, the residential group or ChatGPT (check_invariants rule 10).
+# They fall to the default proxy exactly as any unlisted site. Reasons: KYC / custodial exchange or prediction market
+# (their geo/KYC restrictions are theirs to enforce — no special routing), or the frontend's own terms list mainland
+# China / "jurisdictions where crypto trading is restricted" (so routing it specially for a CN-based user is not done).
+not_routed:
+  hosts: [polymarket.com, gemini.com, okx.com, web3.okx.com, binance.com, bybit.com, coinbase.com, backpack.exchange,
+          jup.ag, gmgn.ai, photon-sol.tinyastro.io]
+  reasons:
+    polymarket.com: prediction market — see informational.polymarket
+    gemini.com: KYC exchange (Gemini Trust), not Google Gemini; the DOMAIN-KEYWORD,gemini AI rule must not catch it
+    okx.com: KYC exchange; OKX Web3 wallet shares okx.com (web3.okx.com) — not separable, so skipped
+    binance.com: KYC exchange
+    bybit.com: KYC exchange
+    coinbase.com: KYC exchange (Coinbase Wallet services also on coinbase.com)
+    backpack.exchange: KYC exchange
+    jup.ag: "Jupiter terms: no wallets in the US, China, Singapore… and no VPN to circumvent (developers.jup.ag/docs/legal/terms-of-use)"
+    gmgn.ai: "GMGN perpetual DEX terms restrict the US and China (gmgn.ai/static/dex-tos.html); same domain as the rest of the site"
+    photon-sol.tinyastro.io: "Photon terms bar jurisdictions where crypto trading / DeFi is restricted by law (mainland China qualifies)"
+
 # INFORMATIONAL ONLY — no routing group is generated from this section and none may be (a test enforces it).
 # Prediction markets / exchanges restrict these jurisdictions for legal and sanctions reasons. Follow the platform's
 # terms and your local law; their terms forbid using a VPN/proxy to change your apparent location, and accounts can
@@ -178,3 +264,22 @@ informational:
     restricted: ["OFAC-sanctioned jurisdictions (login refused)"]
     source: https://help.coinbase.com/en/coinbase/managing-my-account/other/prohibited-regions
     checked: "2026-10-16"
+
+# China-hosted AI → DIRECT (user design decision 2026-10-17, v2026.10.17.3). These services run on mainland-China
+# servers (DeepSeek's API that OpenCode uses is api.deepseek.com), so a US residential exit only adds latency and they
+# are not the account-risk the residential rule protects against. modules/ai.yaml (slot ai) carries one explicit
+# DOMAIN-SUFFIX,<d>,DIRECT line per domain below, ahead of the AI catalog block; test_china_ai_direct.py fails if the
+# two drift, if any of them reaches a proxy group, or if one shows up in references/ai-services.yaml.
+# The international sites of the same vendors are NOT here and stay residential: z.ai (Zhipu international,
+# Singapore-hosted), kimi.ai / moonshot.ai (Kimi international). qwen.ai / minimaxi.com / dashscope stay DIRECT through
+# geosite category-ai-cn / base.yaml, unchanged.
+china_hosted_ai:
+  checked: "2026-10-17"
+  exit: DIRECT
+  vendors:
+    deepseek: [deepseek.com, deepseeksvc.com]
+    kimi_cn: [kimi.com, moonshot.cn]
+    qwen_cn: [tongyi.com, tongyi.aliyun.com, qianwen.com, qianwen.aliyun.com]
+    doubao: [doubao.com, doubaocdn.com]
+    zhipu_cn: [bigmodel.cn, chatglm.cn, zhipuai.cn]
+  international_residential: [z.ai, kimi.ai, moonshot.ai]

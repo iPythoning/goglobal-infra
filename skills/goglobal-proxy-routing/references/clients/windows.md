@@ -1,38 +1,36 @@
-# Windows 10/11: FlClash (recommended) or Clash Verge Rev
+# Windows 10/11：FlClash（主推）或 Clash Verge Rev
 
-## Which file
-- Most PCs: FlClash `FlClash-<ver>-windows-amd64-setup.exe`. Use `…-arm64-setup.exe` for Windows-on-ARM (Surface Pro X / Snapdragon).
-- Verge: `Clash.Verge_<ver>_x64-setup.exe`. Choose `…_fixed_webview2-setup.exe` only if the normal installer complains about WebView2.
-- Check: Settings → System → About → System type.
+## 下载哪个文件
 
-## Install checklist (human)
-1. Download the installer (official GitHub release; mirror hints in [README.md](README.md)). Verify it in PowerShell with `certutil -hashfile $env:USERPROFILE\Downloads\FlClash-*-setup.exe SHA256`, and compare with `SHA256SUMS`.
-2. Run it. **SmartScreen** may show "Windows protected your PC". Click **More info** → **Run anyway**, but only for a file you verified.
-3. **UAC** ("Do you want to allow this app to make changes?") → **Yes**. That is the installer asking for admin rights.
-4. Tell me when the app window is open.
+- FlClash：<https://github.com/chen08209/FlClash/releases>
+  - 常见 PC：`FlClash-<ver>-windows-amd64-setup.exe`
+  - ARM（Surface / 骁龙本）：`…-arm64-setup.exe`
+- Verge：<https://github.com/clash-verge-rev/clash-verge-rev/releases>  
+  `Clash.Verge_<ver>_x64-setup.exe`；仅当缺 WebView2 时用 `fixed_webview2` 包。
+- 校验（PowerShell）：`certutil -hashfile $env:USERPROFILE\Downloads\FlClash-*-setup.exe SHA256`
 
-## TUN on, System Proxy off
-**FlClash**
-1. Open **Tools** (工具) and turn on the virtual network card / TUN switch (虚拟网卡 / TUN).
-2. TUN needs administrator rights. Accept the **UAC** prompt. If the app asks to restart as administrator or to install its helper/service, allow it.
-3. Turn **System Proxy** off. Use **Rule** mode.
+## 安装（真人）
 
-**Clash Verge Rev**
-1. Settings → System Settings → **Service Mode** → install (UAC → Yes).
-2. Then turn on **TUN Mode** and turn **System Proxy** off.
-3. Without Service Mode, TUN fails or needs the app to run as administrator every time.
+1. 运行安装包。SmartScreen「已保护你的电脑」→ **更多信息** → **仍要运行**（仅限你校验过的文件）。
+2. UAC「是否允许此应用更改」→ **是**。
+3. 窗口出现后告诉 Agent。
 
-## Notes
-- Windows orders DNS by interface. The profile's `strict-route: true` adds firewall rules so DNS can't leak around TUN. If LAN shares, printers or a VM stop working, set `tun.strict_route: false` in answers.yaml and rebuild.
-- Third-party antivirus may block the TUN driver (wintun). Allow it, or ask the user to whitelist the client.
-- Windows needs no bash. Every check is a Python script:
-  - `py -3 scripts\doctor.py --profile <profile>`
-  - `py -3 scripts\validate.py <profile> <values.env> --fetch-core`
-- PowerShell commands for chat-only users are in [../install.md](../install.md).
+## TUN 开、系统代理关
 
-## Import + post-install checks
-- Same as macOS: Profiles → + → file or URL → select. Then S6 ([flclash-selection.md](flclash-selection.md) / `select_nodes.py` for Verge).
-- `doctor.py` should show:
-  - "System Proxy off (Windows Internet Settings ProxyEnable)";
-  - no proxy env vars;
-  - direct path exits abroad.
+**FlClash：** 工具 → 开 **虚拟网卡 / TUN**（可能再弹 UAC）→ **系统代理关** → 模式 **规则**。
+
+**Verge：** 先装 **服务模式**，再开 TUN，关系统代理。不装服务模式则 TUN 常失败或每次都要管理员运行。
+
+## 注意
+
+- 配置里 `strict-route: true` 会加防火墙规则防 DNS 绕过。若共享打印机 / 虚拟机异常，可在 answers 里设 `tun.strict_route: false` 后重建。
+- 杀毒软件可能拦 wintun：对官方客户端放行。
+- 无需 bash：`py -3 scripts\doctor.py --profile <profile>`。
+
+## 导入与选组
+
+配置 → **+** → 文件或 cfg-hub URL → 当前配置 → [flclash-selection.md](flclash-selection.md)。
+
+## 三步冒烟
+
+见 [README.md](README.md)。浏览器打开 trace / ippure 即可。

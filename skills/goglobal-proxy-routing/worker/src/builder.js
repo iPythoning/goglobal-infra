@@ -3,7 +3,11 @@
 import { BUNDLE } from "./bundle.js";
 
 const SLOTS = ["hard_top", "chatgpt", "ai", "pre_a", "adblock", "platform_a", "cn_direct", "platform_b", "cn_ip", "tail", "ip_tail", "final"];
+export const RP_EXT = { mrs: "mrs", yaml: "yaml", text: "list" }; // rule_provider_mirror file extension by provider format
 const SPECIAL = new Set(["DIRECT", "REJECT", "REJECT-DROP", "PASS"]);
+const CHATGPT_CHECK_URL = "https://chatgpt.com/cdn-cgi/trace"; // 🤖 ChatGPT fallback health check: tests the real service path
+// [module id, group_names key] of the plain select groups, in UI order (mirror of build_profile.py GROUP_MODULES).
+const GROUP_MODULES = [["social", "social"], ["streaming", "media"], ["telecom", "telecom"], ["dev", "dev"], ["crypto", "crypto"], ["adblock", "adblock"]];
 const BEGIN_R = "# >>> ai-routes (managed by assign_ai_routes.py; edit references/ai-services.yaml instead) >>>";
 const END_R = "# <<< ai-routes <<<";
 const BEGIN_G = "# >>> ai-group (managed by assign_ai_routes.py) >>>";
@@ -153,12 +157,17 @@ export function build(a, bundle = BUNDLE) {
   }
   if (on.has("chatgpt")) {
     if (!chatgptNode) die("module chatgpt needs a node with role: chatgpt");
-    out.push("# " + title.chatgpt, `- name: ${q(G.chatgpt)}`, "  type: select", "  proxies:", `  - ${q(chatgptNode)}`, `  - ${q(G.chatgpt_backup)}`);
-    grp({ name: G.chatgpt, type: "select", proxies: [chatgptNode, G.chatgpt_backup] });
+    // v2026.10.17.4: fallback, not select — dedicated node first, reviewed airport backup only while the node fails its check
+    out.push("# " + title.chatgpt, `- name: ${q(G.chatgpt)}`, "  type: fallback", "  proxies:", `  - ${q(chatgptNode)}`, `  - ${q(G.chatgpt_backup)}`,
+      `  url: ${CHATGPT_CHECK_URL}`, "  interval: 120", "  lazy: false");
+    grp({ name: G.chatgpt, type: "fallback", proxies: [chatgptNode, G.chatgpt_backup] });
   }
   if (on.has("ai")) out.push(...sel("google", cat.google, "Google 全家桶（不含 YouTube）：默认与 Gemini 同一住宅身份"));
-  for (const [mid, key] of [["social", "social"], ["streaming", "media"], ["telecom", "telecom"], ["dev", "dev"], ["adblock", "adblock"]])
-    if (on.has(mid)) out.push(...sel(key, cat[key], title[mid]));
+  for (const [mid, key] of GROUP_MODULES) {
+    if (!on.has(mid)) continue;
+    if (!(key in G) || !(key in cat)) die(`module ${mid} needs group_names.${key} and categories.${key} in answers.yaml`);
+    out.push(...sel(key, cat[key], title[mid]));
+  }
   out.push("# 手动：全部机场节点 + 自建节点", `- name: ${q(G.manual)}`, "  type: select");
   const gen = (a.nodes || []).filter((n) => n.role === "chatgpt" || n.role === "general").map((n) => n.name);
   const manual = { name: G.manual, type: "select", proxies: [...gen], use: providers.length ? providers : null };
@@ -187,6 +196,12 @@ export function build(a, bundle = BUNDLE) {
     out.push(`  filter: ${q(filter)}`, `  exclude-filter: ${q(exclude)}`, "  url: https://www.gstatic.com/generate_204", "  interval: 600", "  lazy: true");
     grp({ name: G.chatgpt_backup, type: "fallback", use: bu.length ? bu : null, proxies: bu.length ? [] : ["REJECT"], filter, exclude, hidden });
   }
+  // every group: an empty group rejects instead of mihomo's default COMPATIBLE (= DIRECT). mihomo >= v1.19.27.
+  {
+    const gi = out.indexOf("proxy-groups:");
+    const tail = out.splice(gi).flatMap((l) => (l.startsWith("  type: ") ? [l, "  empty-fallback: REJECT"] : [l]));
+    out.push(...tail);
+  }
   out.push("rules:");
   const rp = {};
   for (const m of mods) Object.assign(rp, m.rule_providers || {});
@@ -205,7 +220,10 @@ export function build(a, bundle = BUNDLE) {
     }
   }
   out.push("rule-providers:");
-  for (const [name, spec] of Object.entries(rp)) {
+  const mirror = a.rule_provider_mirror; // e.g. https://<cfg-hub host>/rp/ — pinned last-known-good copies served by worker.js
+  if (mirror && !/^https:\/\/[^/\s]+\/(?:[^\s]*\/)?$/.test(String(mirror))) throw new BuildError("rule_provider_mirror must be an https URL ending with /");
+  for (const [name, spec0] of Object.entries(rp)) {
+    const spec = mirror && spec0.url ? { ...spec0, url: `${mirror}${name}.${RP_EXT[String(spec0.format || "yaml")] || "yaml"}` } : spec0;
     out.push(`  ${q(name)}:`);
     for (const [k, v] of Object.entries(spec)) out.push(`    ${k}: ${Number.isInteger(v) ? v : q(v)}`);
   }
@@ -283,6 +301,7 @@ export function prDisallow(key, R) {
   const g = (R.groups || {})[key] || {};
   return [new Set([...(R.baseline_disallow || []), ...(g.disallow || [])]), g.severity || "warn"];
 }
+export function prHard(key, R) { return new Set((((R.groups || {})[key]) || {}).fail_disallow || []); }
 export function platformRegionsCheck(groups, G, R, known = new Set()) {
   const fails = [], warns = [], seen = new Set();
   const SPEC = new Set(["DIRECT", "REJECT", "REJECT-DROP", "PASS"]);
@@ -294,20 +313,21 @@ export function platformRegionsCheck(groups, G, R, known = new Set()) {
   };
   for (const key of Object.keys(R.groups || {})) {
     const top = G[key]; if (!top || !groups[top]) continue;
-    const [bad, sev] = prDisallow(key, R); const sink = sev === "fail" ? fails : warns;
+    const [bad, sev] = prDisallow(key, R); const hard = prHard(key, R);
+    const sinkFor = (hit) => (sev === "fail" || hit.some((c) => hard.has(c)) ? fails : warns);
     for (const gname of [...reachP(top)].sort()) {
       const g = groups[gname]; if (!(g.use && g.use.length)) continue;
-      if (!g.filter) { if (sev === "fail") sink.push(`platform-regions: '${top}' can reach unfiltered airport pool '${gname}' (may exit in ${[...bad].sort().join("/")})`); continue; }
+      if (!g.filter) { if (sev === "fail" || hard.size) fails.push(`platform-regions: '${top}' can reach unfiltered airport pool '${gname}' (may exit in ${[...bad].sort().join("/")})`); continue; }
       const ex = prCountries(g.exclude || "", R);
       const hit = [...prCountries(g.filter, R)].filter((c) => !ex.has(c) && bad.has(c)).sort();
       if (!hit.length || seen.has(gname + "|" + hit.join())) continue;
       seen.add(gname + "|" + hit.join());
-      sink.push(`platform-regions: '${top}' can reach pool '${gname}' that exits in ${hit.join("/")} — refused/blocked there (references/platform-regions.md)`);
+      sinkFor(hit).push(`platform-regions: '${top}' can reach pool '${gname}' that exits in ${hit.join("/")} — refused/blocked there (references/platform-regions.md)`);
     }
     for (const n of [...leaves(top)].sort()) {
       if (known.has(n)) continue;
       const hit = [...prCountries(n, R, true)].filter((c) => bad.has(c)).sort();
-      if (hit.length) sink.push(`platform-regions: '${top}' option '${n}' looks like a ${hit.join("/")} exit — refused/blocked there (references/platform-regions.md)`);
+      if (hit.length) sinkFor(hit).push(`platform-regions: '${top}' option '${n}' looks like a ${hit.join("/")} exit — refused/blocked there (references/platform-regions.md)`);
     }
   }
   return [fails, warns];
@@ -347,7 +367,7 @@ export function checkInvariants(model, a, vals, bundle = BUNDLE) {
     }
   }
   const target = (r) => { const p = r.split(","); return p[0] === "MATCH" ? p[1] : (p.length > 2 ? p[2] : null); };
-  const firstBroad = (() => { const i = rules.findIndex((r) => /^(RULE-SET,routing-cn-domain|GEOIP,CN|MATCH)/.test(r)); return i < 0 ? rules.length : i; })();
+  const firstBroad = (() => { const i = rules.findIndex((r) => /^(RULE-SET,routing-cn-domain|GEOIP,CN|RULE-SET,routing-cn-ip,DIRECT$|MATCH)/.test(r)); return i < 0 ? rules.length : i; })();
   if (hasRes) {
     rules.forEach((r, i) => {
       if (r.startsWith("AND,")) return;
@@ -373,6 +393,11 @@ export function checkInvariants(model, a, vals, bundle = BUNDLE) {
   }
   const ob = groups[BACKUP];
   if (ob && !String(ob.exclude || "").includes("香港")) fails.push(`${BACKUP} does not exclude 香港`);
+  if (CHAT !== RES && groups[CHAT]) { // the ChatGPT group never reaches DIRECT or the residential group
+    const cr = reachAll(groups, CHAT);
+    if (cr.has(RES)) fails.push(`'${CHAT}' can reach the residential group '${RES}'`);
+    for (const gname of cr) if ((groups[gname].proxies || []).includes("DIRECT")) fails.push(`'${gname}' (reachable from '${CHAT}') lists DIRECT`);
+  }
   const tt = new Set(rules.filter((r) => r.startsWith("RULE-SET,rg-tiktok,") || /^DOMAIN-SUFFIX,(tiktok\.com|tiktokv\.com|capcut\.com),/.test(r)).map(target));
   const reach = (name, path = [], acc = new Set()) => { if (path.includes(name) || !groups[name]) return acc; acc.add(name); for (const m of groups[name].proxies || []) reach(m, [...path, name], acc); return acc; };
   for (const t of tt) for (const gname of reach(t)) {
@@ -385,6 +410,11 @@ export function checkInvariants(model, a, vals, bundle = BUNDLE) {
     const known = new Set([...relays, ...(((a.residential || {}).chains) || []).map((c) => c.name),
       ...model.proxies.filter((p) => (p.type === "socks5" || p.type === "http") && String(vals[p.env + "_HOST"]) === String(resHost)).map((p) => p.name)]);
     const [pf, pw] = platformRegionsCheck(groups, G, bundle.regions, known); fails.push(...pf); warns.push(...pw);
+    const forbid = new Set([G.crypto, hasRes ? RES : null, hasRes ? CHAT : null].filter(Boolean));
+    for (const h of ((bundle.regions.not_routed || {}).hosts || [])) {
+      const m = firstMatch(rules, h);
+      if (forbid.has(m.target)) fails.push(`not-routed host ${h} first-matches rule #${m.index} -> '${m.target}' (exchanges / prediction markets / CN-excluding frontends stay on the default proxy)`);
+    }
   }
   if (hasRes && bundle.catalog) {
     const ded = { openai: CHAT };

@@ -16,7 +16,13 @@ Everything private stays in **`~/.config/goglobal-proxy/`** (override with `$GGP
 
 Default layout: 9 visible groups and hidden region pools.
 - The groups are `🚀 默认代理`, `🏠 美国住宅`, `🤖 ChatGPT`, `🔍 Google`, `🌐 社媒电商`, `📺 国外媒体`, `✈️ 通讯`, `🛠️ 开发者` and `🔧 手动选节点`.
+- Optional 10th group `₿ 加密` (`modules.crypto: true`): non-custodial on-chain tooling only (wallets, RPCs, explorers, market data, DEX frontends whose terms do not exclude mainland China). Default 🇯🇵 日本·稳定; never HK/CN (FAIL). Exchanges, Polymarket and CN-excluding frontends (Jupiter, GMGN, Photon) are never put in it or any special group — `check_invariants.py` rule 10.
 - All names are configurable in `answers.yaml → group_names`. Every script reads them via `--answers`.
+
+**Two layout models (choose explicitly, never mix silently).**
+- **Strict residential (default, what this Skill generates):** every AI / LinkedIn / payment host exits one residential IP; no airport in those groups. All invariants below apply unchanged.
+- **Observed usable layout (2026-12 baseline):** Claude / Gemini / ChatGPT each get their own `select`, residential paths first and airport candidates after, plus an explicit `📋 全部节点` candidate pool. It trades account-safety strictness for "works now, verify item by item". See `references/live-baseline-2026-12.md`.
+  If the user asks for the observed layout, state plainly that it relaxes invariants 1 and 2, record the decision, and keep that file's acceptance checklist mandatory. Never present it as equivalent to the strict model.
 
 ## Hard invariants (never relax without the user's explicit decision)
 
@@ -33,7 +39,7 @@ Default layout: 9 visible groups and hidden region pools.
 3. **LinkedIn** goes to residential.
 4. **DNS:**
    - Foreign names use DoH through the residential group (`#<residential>`).
-   - Domestic DoH is used only for `geosite:cn,private`.
+   - Domestic DoH is used only for the CN / private rule sets (`rule-set:routing-cn-domain,routing-private-domain`; no geodata).
    - `respect-rules: true`, no `fallback`, `ipv6: false`.
 5. **TikTok never exits in HK**, nor via exits it misdetects (`constraints.tiktok_forbidden_filters`).
 6. No AI host may first-match a url-test/fallback/load-balance/airport-provider/DIRECT path. The catalog is `references/ai-services.yaml`.
@@ -73,30 +79,37 @@ Default layout: 9 visible groups and hidden region pools.
 ## Stages (one question at a time; `state.py next` tells you where you are)
 
 **S0 – Install and China bootstrap (no proxy yet).** Details: [install.md](references/install.md).
-- **Installing the Skill:** `DO_NOT_TRACK=1 npx --yes skills add iPythoning/goglobal-infra --skill goglobal-proxy-routing --global --agent <id> --copy --yes`.
-  - PowerShell: `$env:DO_NOT_TRACK='1'; npx …`.
-  - The agent ids and install dirs were checked against the installer source (skills@1.7.2).
+- **Installing the Skill (primary, no GitHub/npm):** page https://www.paibaowork.com/skills/goglobal-proxy-routing/
+  - macOS/Linux: `curl -fsSL https://www.paibaowork.com/skills/goglobal-proxy-routing/install.sh | sh -s -- --agent claude|agents|all`.
+  - PowerShell: `irm https://www.paibaowork.com/skills/goglobal-proxy-routing/install.ps1 | iex` (`$env:GGPR_AGENT='all'` first to skip the question).
+  - The scripts only download, verify SHA-256, extract and copy the skill folder. Old copies go to `~/.config/goglobal-proxy/skill-backups/`.
+  - Usually reachable from mainland China without a proxy (Cloudflare edge).
+- **Optional after GitHub is restored:** `DO_NOT_TRACK=1 npx --yes skills add iPythoning/goglobal-infra --skill goglobal-proxy-routing --global --agent <id> --copy --yes` (PowerShell: `$env:DO_NOT_TRACK='1'; npx …`). Agent ids and dirs checked against skills@1.7.2.
 - **Nothing reachable yet:** follow this order.
   1. Buy a temporary airport through the S2 link (domestic-reachable, Alipay/WeChat).
   2. Install the client (S1) and import the airport.
-  3. Then install the agent and the Skill.
+  3. Then install the agent and the Skill. (The Skill download page usually works even before step 1.)
 - **Agent:** until the proxy works, use a China-reachable agent (Trae CN, Qwen Code, Kimi Code CLI, Lingma, CodeBuddy, iFlow CLI, Qoder CN) or chat-only mode.
 - **Mirrors:**
   - npm `https://registry.npmmirror.com`;
   - pip `https://pypi.tuna.tsinghua.edu.cn/simple` or `https://mirrors.aliyun.com/pypi/simple/`.
-- **Offline package:** verify the tarball's sha256 and install from the local path. `scripts/share_page.py` builds a static share page, with a QR code if `qrcode` is installed.
+- **Offline package:** verify the tarball's sha256 and install from the local path (`install.sh --file … --sha256 …`). `scripts/share_page.py` builds a static share page, with a QR code if `qrcode` is installed.
 - **GitHub accelerators** are third-party. Say so, and only use them for files whose SHA-256 you verify.
 - Check Python ≥3.9 + PyYAML. Node is only needed for `npx` and the Worker.
 - Don't recommend random free nodes.
 - Record: `state.py caps …` and `state.py set S0 verified`.
 
-**S1 – Client** (per-OS guides: [clients/](references/clients/README.md)).
-- Guides:
-  - macOS: FlClash/Verge, Gatekeeper "Open Anyway", helper/TUN admin password;
-  - Windows: SmartScreen, UAC, Service Mode for TUN;
-  - Android: FlClash APK, VPN permission;
-  - iOS: no FlClash. Clash Mi (mihomo core) is preferred; Stash, Shadowrocket and Loon have caveats. Needs a non-China Apple ID.
-- **Default policy: TUN ON, System Proxy OFF, Rule mode.** The profile carries a `tun:` block (`answers.yaml → tun`), but the client's own TUN toggle wins, so always set it.
+**S1 – Client** (per-OS guides, Chinese beginner tone: [clients/](references/clients/README.md)).
+- Ask which device the user is setting up **now**, then open only that guide. Cover every endpoint the user cares about across sessions: iPhone/iPad, Android, Windows, macOS, Linux, OpenWrt, soft router (iStoreOS/ImmortalWrt), TV box / Android TV.
+- Recommended primaries (verified 2026-10-17):
+  - **iOS:** Shadowrocket (paid ~$2.99, QR + URL) — [ios.md](references/clients/ios.md). Free: Clash Mi (mihomo, best YAML fidelity), Streisand. Paid alt: Stash. Non-China Apple ID required.
+  - **Android:** FlClash APK — [android.md](references/clients/android.md).
+  - **Windows / macOS / Linux:** FlClash (Verge Rev OK) — [windows.md](references/clients/windows.md), [macos.md](references/clients/macos.md), [linux.md](references/clients/linux.md).
+  - **OpenWrt / soft router:** OpenClash (homeproxy optional on ImmortalWrt) — [openwrt.md](references/clients/openwrt.md), [soft-router.md](references/clients/soft-router.md).
+  - **TV box:** FlClash on Android TV, else gateway via router — [tv.md](references/clients/tv.md).
+- **cfg-hub QR:** admin page has **no** built-in subscription QR (URL copy only). Shadowrocket can scan a QR whose payload is the full `/sub/<token>` URL; generate the QR **locally** (`deploy.py --qr` or local `qrcode`), never via a random online shortener. URL paste always works.
+- **Default policy: TUN ON, System Proxy OFF, Rule mode.** The profile carries a `tun:` block (`answers.yaml → tun`), but the client's own TUN toggle wins, so always set it. No jailbreak/root.
+- After import: select groups ([flclash-selection.md](references/clients/flclash-selection.md)); run the 3-step smoke test in [clients/README.md](references/clients/README.md) (trace `loc≠CN`, residential exit for Claude, ₿ 加密 not HK).
 - Download from official releases. FlClash publishes `SHA256SUMS`, so verify mirror downloads against it.
 - Install, admin/VPN permission and passwords are human-only steps (checklist → "tell me when done").
 - Then check: the core Go version (`<core> -v`; Reality to Xray ≥ 26.9.8 needs X25519MLKEM768 → mihomo ≥1.19.9 built with go1.26+), and `doctor.py`, sections A and B2.
@@ -149,6 +162,9 @@ python3 scripts/vps_wizard.py check --name vps1             # READ-ONLY: OS, exi
   ```sh
   python3 scripts/build_profile.py answers.yaml --values values.env -o profile.new.yaml
   python3 scripts/check_invariants.py profile.new.yaml values.env --answers answers.yaml
+  # optional, evaluates RULE-SETs against the real lists (downloads them; .mrs converted by mihomo convert-ruleset):
+  python3 scripts/ruleset_snapshot.py profile.new.yaml -o /tmp/rs --shadow && \
+    python3 scripts/check_invariants.py profile.new.yaml values.env --answers answers.yaml --providers /tmp/rs
   python3 scripts/validate.py profile.new.yaml values.env [<mihomo>] answers.yaml --fetch-core   # pinned test core, SHA-256 verified
   ```
 
@@ -158,13 +174,14 @@ python3 scripts/vps_wizard.py check --name vps1             # READ-ONLY: OS, exi
 3. Select only the groups the wizard printed ("导入后重新选中：…"; airports-only profiles need none).
    - **Clash Verge Rev / mihomo with a controller:** run `select_nodes.py plan` (read-only), then `select_nodes.py apply` after consent. It does `PUT /proxies/<group>` and verifies with GET. Verge uses its own controller (default `127.0.0.1:9097`, secret from its settings), so pass `--controller`. The user supplies the secret locally.
    - **FlClash** has no usable controller. Use computer-use click-through or the human checklist in the guide, then "tell me when done".
-4. Verify with `doctor.py --client-config <FlClash config.yaml>` and the S7 exits.
+4. Verify with `doctor.py --profile <profile> --client-config <FlClash config.yaml>` and the S7 exits. The override check reports key names (never values) where the client's running config differs from the profile — FlClash 0.9.0+ applies keys picked under 覆写 (DNS / NTP / sniffer / TUN / 查找进程) to every profile.
 
 **S7 – Automated checks.**
 - `python3 scripts/doctor.py --profile <p>` (cross-platform; `doctor.sh` wraps it; `--include-residential` only with consent). It covers:
   - System Proxy state, proxy env vars and the direct/TUN path;
   - tun block, ChatGPT/TikTok/Netflix exits;
-  - Claude Code base-URL caveat.
+  - Claude Code base-URL caveat;
+  - with `--controller http://127.0.0.1:9090` (secret in `CONTROLLER_SECRET`): rule-providers with 0 rules / stale, and empty groups (all members gone → `empty-fallback: REJECT`).
 - `vps_wizard.py tun-check --name vps1`: with TUN on, the plain system exit must be the residential IP.
 - `python3 scripts/chatgpt_reconnect.py` checks the ChatGPT exit. Use `--fix` only with consent; it backs files up first.
 - Check that DNS doesn't leak.
@@ -213,15 +230,16 @@ Optional daily check: `healthcheck.py show-template`, then `install --time HH:MM
 - `modules/<id>.yaml` = `{id, title, description, default_enabled, groups, rules: {slot: [lines]}, rule_providers, catalog?}`.
 - Rule targets are `{{key}}` placeholders.
 - Slots in first-match order: `hard_top, chatgpt, ai, [AI catalog block], pre_a, adblock, platform_a, cn_direct, platform_b, cn_ip, tail, ip_tail, final`.
+- `direct-apps` (default on): remote-desktop / mesh-VPN / meeting apps → DIRECT by `PROCESS-NAME` + CN service domains, first in `platform_a` (after every AI/residential/LinkedIn/payment rule). If a user says an app won't connect under TUN, follow troubleshooting.md §21 (check it's a P2P app → direct-apps; in-app proxy → 不使用代理; FlClash 查找进程 on).
 - See [modules/README.md](modules/README.md).
 
 ## References
 
 - [architecture.md](references/architecture.md), [region-matrix.md](references/region-matrix.md)
-- [platform-regions.md](references/platform-regions.md) + [platform-regions.yaml](references/platform-regions.yaml): exit countries each group must avoid (official sources, checked 2026-10-16). Enforced by `check_invariants.py` (FAIL for AI/ChatGPT, WARN otherwise), `select_nodes.py plan`, `doctor.py`. Prediction markets / exchanges: informational only, never routed; tell the user to follow platform terms and local law.
+- [platform-regions.md](references/platform-regions.md) + [platform-regions.yaml](references/platform-regions.yaml): exit countries each group must avoid (official sources, checked 2026-10-16). Enforced by `check_invariants.py` (FAIL for AI/ChatGPT, WARN otherwise), `select_nodes.py plan`, `doctor.py`. Prediction markets / exchanges: informational only, never routed; tell the user to follow platform terms and local law. `not_routed.hosts` must stay on the default proxy (rule 10).
 - [troubleshooting.md](references/troubleshooting.md), [ai-services.yaml](references/ai-services.yaml)
 - [recommendations.yaml](references/recommendations.yaml) (the only purchase links)
-- [install.md](references/install.md) (S0, per-agent table), [clients/](references/clients/README.md) (per-OS, TUN, S6), [clients.md](references/clients.md), [claude-code-gateway.md](references/claude-code-gateway.md), [edgetunnel-worker.md](references/edgetunnel-worker.md), [remote-subscription.md](references/remote-subscription.md)
+- [install.md](references/install.md) (S0, per-agent table), [clients/](references/clients/README.md) (multi-platform beginner guides + TUN + QR status + S6), [clients.md](references/clients.md) (FlClash/Verge paths), [claude-code-gateway.md](references/claude-code-gateway.md), [edgetunnel-worker.md](references/edgetunnel-worker.md), [remote-subscription.md](references/remote-subscription.md)
 - [acceptance.md](references/acceptance.md) (S8), [checkcc-signals.md](references/checkcc-signals.md), [reality-blocked.md](references/reality-blocked.md)
 - Third-party code: [THIRD_PARTY/](THIRD_PARTY/README.md) (CCBaga ccbaga-network, MIT; CheckCC v1.1.1 detection rules, MIT © yacuo/CheckCC)
 
@@ -237,6 +255,7 @@ Optional daily check: `healthcheck.py show-template`, then `install --time HH:MM
 | `private.py` | private dir, atomic 0600 writes, generated secrets | none |
 | `build_profile.py` / `render_profile.py` | answers + modules (+ values) → profile / template | none |
 | `assign_ai_routes.py`, `check_invariants.py`, `routing_sim.py`, `names.py` | AI rules into any profile; static invariants; helpers | none |
+| `ruleset_snapshot.py` | download rule-providers → text snapshots (`--providers` for check_invariants / assign_ai_routes; `--shadow` lists dead rules) | public rule lists only |
 | `validate.py` (+ `validate.sh` wrapper) | invariants (`--answers`) + Go version + `mihomo -t` in a temp dir; `--fetch-core` | providers once |
 | `mihomo_core.py` | pinned mihomo test core v1.19.32: download (GitHub → accelerators), SHA-256 check, cache | GitHub / mirrors |
 | `select_nodes.py` | S6 group selection via the controller API (plan / apply + verify) | localhost only |

@@ -9,7 +9,8 @@
 // version ids are timestamps so concurrent or quick successive saves never overwrite each other.
 // Secrets (subscription URLs, node credentials) are AES-GCM encrypted with the ENC_KEY Worker secret.
 // Worker secrets: ENC_KEY (base64 32 bytes), SESSION_KEY (random string).
-import { renderProfile, build, BuildError, REGIONS } from "./builder.js";
+// /rp/<name>.<ext>: pinned last-known-good mirror of the public rule-providers (see the RP section below).
+import { renderProfile, build, BuildError, REGIONS, RP_EXT } from "./builder.js";
 import { BUNDLE } from "./bundle.js";
 
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -225,6 +226,10 @@ async function admin(req, env, ctx, tid, tok, rest) {
     return J({ ok: true, version: n, env: env_ });
   }
   if (p === "/versions" && req.method === "GET") return J({ current: st?.version || 0, versions: await listVersions(env, tid) });
+  // rule-provider mirror operations (shared by all tenants; the mirror holds public lists only)
+  if (p === "/rp/refresh" && req.method === "POST") return J(await rpRefresh(env, { promoteHeld: false }));
+  if (p === "/rp/promote" && req.method === "POST") return J({ ok: true, promoted: await rpPromote(env, body.names === "all" ? "all" : [].concat(body.names || [])) });
+  if (p === "/rp/rollback" && req.method === "POST") return J({ ok: true, rolled_back: await rpRollback(env, [].concat(body.names || [])) });
   if (p === "/rollback" && req.method === "POST") {
     const rec = await getJ(env, `t:${tid}:v:${Number(body.version)}`);
     if (!rec) return J({ error: "no such version" }, 404);
@@ -237,9 +242,125 @@ async function admin(req, env, ctx, tid, tok, rest) {
   return NF();
 }
 
+
+// ---- /rp/ rule-provider mirror -------------------------------------------------------------------------------------
+// Public rule lists only (MetaCubeX meta-rules-dat, GPL-3.0 data; ACL4SSR AI.list) — no tenant data, no secrets.
+// KV: rp:pin {name: {sha, ext, bytes, at, prev}}   rp:cand {name: {sha, bytes, at, reason}}   rp:blob:<sha> raw bytes
+//     rp:status {last_run, last_ok, ok, errors[], changed[], held[]}
+// The cron (scheduled) fetches every upstream. A new version replaces the pin only when it validates (size, zstd magic for
+// .mrs, payload for yaml, no HTML) and its size did not collapse. Lists in RP_HOLD (AI / payment / Google: a change there
+// moves AI traffic) never auto-update: the new copy waits in rp:cand until an operator runs the snapshot simulation and
+// POSTs /admin/<tok>/api/rp/promote. No pinned copy → 302 to the upstream URL (fallback). Clients keep their cached file
+// when /rp/ is unreachable (mihomo keeps the last good provider file), so a Worker outage freezes lists, it does not empty them.
+const RP_HOLD = new Set(["openai", "claude", "ai", "routing-ai-global", "routing-ai-cn", "rg-google", "rg-stripe", "rg-paypal"]);
+const RP_TIGHT = new Set(["routing-cn-domain", "routing-private-domain", "routing-cn-ip", "routing-private-ip"]); // DNS split / CN: ±10 %
+const RP_UPSTREAM = /^https:\/\/(raw\.githubusercontent\.com|testingcf\.jsdelivr\.net|fastly\.jsdelivr\.net|cdn\.jsdelivr\.net)\//;
+const RP_LICENSE = "Rule lists mirrored unmodified from their upstream projects: MetaCubeX/meta-rules-dat (GPL-3.0, data from v2fly/domain-list-community and others) and ACL4SSR/ACL4SSR (Apache-2.0 / project license). Upstream URL is in the x-rp-upstream header of each file.\n";
+function rpSources() {
+  const m = {};
+  for (const mod of BUNDLE.modules) Object.assign(m, mod.rule_providers || {});
+  Object.assign(m, (BUNDLE.catalog || {}).rule_providers || {});
+  const out = {};
+  for (const [n, s] of Object.entries(m)) {
+    if (!s.url || !RP_UPSTREAM.test(s.url)) continue;
+    const fmt = String(s.format || "yaml");
+    out[n] = { url: s.url, format: fmt, ext: RP_EXT[fmt] || "yaml" };
+  }
+  return out;
+}
+function rpInvalid(src, u8) {
+  if (u8.length < 8) return "too small";
+  if (u8.length > 20e6) return "too large";
+  if (src.format === "mrs") return u8[0] === 0x28 && u8[1] === 0xb5 && u8[2] === 0x2f && u8[3] === 0xfd ? null : "not an mrs (zstd) file";
+  const t = dec.decode(u8);
+  if (/<html|<!doctype/i.test(t.slice(0, 2048))) return "html page";
+  if (src.format === "yaml" && !/^payload\s*:/m.test(t)) return "yaml without payload";
+  if (!t.split("\n").some((l) => l.trim() && !l.trim().startsWith("#"))) return "no entries";
+  return null;
+}
+async function rpRefresh(env, opts = {}) {
+  const srcs = rpSources(), now = Date.now();
+  const pin = (await getJ(env, "rp:pin")) || {}, cand = (await getJ(env, "rp:cand")) || {};
+  const first = Object.keys(pin).length === 0;
+  const errors = [], changed = [], held = [];
+  for (const [name, src] of Object.entries(srcs)) {
+    try {
+      const r = await fetch(src.url, { headers: { "user-agent": "cfg-hub-rp/1" }, cf: { cacheTtl: 0 } });
+      if (r.status !== 200) throw new Error(`HTTP ${r.status}`);
+      const u8 = new Uint8Array(await r.arrayBuffer());
+      const bad = rpInvalid(src, u8);
+      if (bad) throw new Error(bad);
+      const sha = hex(await crypto.subtle.digest("SHA-256", u8));
+      const cur = pin[name];
+      if (cur && cur.sha === sha) { if (cand[name]) delete cand[name]; continue; }
+      if (!(await kv(env).get(`rp:blob:${sha}`, "arrayBuffer"))) await kv(env).put(`rp:blob:${sha}`, u8);
+      let reason = null;
+      if (cur && !first) {
+        const ratio = u8.length / Math.max(1, cur.bytes);
+        if (RP_HOLD.has(name) && !opts.promoteHeld) reason = "held (AI/payment list: promote after simulation)";
+        else if (RP_TIGHT.has(name) && (ratio < 0.9 || ratio > 1.1)) reason = `size change ${Math.round(ratio * 100)}% (tight list, ±10%)`;
+        else if (ratio < 0.5) reason = `size dropped to ${Math.round(ratio * 100)}%`;
+      }
+      if (reason) { cand[name] = { sha, bytes: u8.length, at: now, reason }; held.push(name); continue; }
+      const prev = cur ? cur.sha : null;
+      if (cur && cur.prev && cur.prev !== sha) await kv(env).delete(`rp:blob:${cur.prev}`); // keep current + previous only
+      pin[name] = { sha, ext: src.ext, bytes: u8.length, at: now, prev, upstream: src.url };
+      if (cand[name]) delete cand[name];
+      changed.push(name);
+    } catch (e) { errors.push(`${name}: ${String(e && e.message || e).slice(0, 120)}`); }
+  }
+  for (const n of Object.keys(pin)) if (!srcs[n]) delete pin[n]; // provider removed from the bundle
+  await putJ(env, "rp:pin", pin); await putJ(env, "rp:cand", cand);
+  const old = (await getJ(env, "rp:status")) || {};
+  const status = { last_run: now, last_ok: errors.length ? (old.last_ok || 0) : now, ok: errors.length === 0, errors, changed, held: Object.keys(cand),
+                   pinned: Object.keys(pin).length, sources: Object.keys(srcs).length };
+  await putJ(env, "rp:status", status);
+  return status;
+}
+async function rpPromote(env, names) {
+  const pin = (await getJ(env, "rp:pin")) || {}, cand = (await getJ(env, "rp:cand")) || {}, srcs = rpSources(), done = [];
+  for (const n of names === "all" ? Object.keys(cand) : names) {
+    const c = cand[n]; if (!c || !srcs[n]) continue;
+    const cur = pin[n];
+    if (cur && cur.prev && cur.prev !== c.sha) await kv(env).delete(`rp:blob:${cur.prev}`);
+    pin[n] = { sha: c.sha, ext: srcs[n].ext, bytes: c.bytes, at: Date.now(), prev: cur ? cur.sha : null, upstream: srcs[n].url };
+    delete cand[n]; done.push(n);
+  }
+  await putJ(env, "rp:pin", pin); await putJ(env, "rp:cand", cand);
+  return done;
+}
+async function rpRollback(env, names) { // pin := previous copy
+  const pin = (await getJ(env, "rp:pin")) || {}, done = [];
+  for (const n of names) { const c = pin[n]; if (c && c.prev) { pin[n] = { ...c, sha: c.prev, prev: c.sha, at: Date.now() }; done.push(n); } }
+  await putJ(env, "rp:pin", pin);
+  return done;
+}
+async function serveRp(req, env, path) {
+  if (path === "LICENSE.txt") return new Response(RP_LICENSE, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=86400" } });
+  if (path === "status.json") {
+    const st = (await getJ(env, "rp:status")) || {}, pin = (await getJ(env, "rp:pin")) || {}, cand = (await getJ(env, "rp:cand")) || {};
+    return J({ ...st, files: Object.fromEntries(Object.entries(pin).map(([n, v]) => [n, { sha256: v.sha, bytes: v.bytes, at: v.at }])),
+               candidates: Object.fromEntries(Object.entries(cand).map(([n, v]) => [n, { sha256: v.sha, bytes: v.bytes, at: v.at, reason: v.reason }])) });
+  }
+  const m = path.match(/^([a-z0-9-]{1,64})\.(mrs|yaml|list)$/);
+  const srcs = rpSources();
+  if (!m || !srcs[m[1]] || srcs[m[1]].ext !== m[2]) return NF();
+  const name = m[1], src = srcs[name], url = new URL(req.url);
+  const want = url.searchParams.get("v") === "candidate" ? ((await getJ(env, "rp:cand")) || {})[name] : ((await getJ(env, "rp:pin")) || {})[name];
+  const body = want ? await kv(env).get(`rp:blob:${want.sha}`, "arrayBuffer") : null;
+  if (!body) return new Response(null, { status: 302, headers: { location: src.url, "cache-control": "no-store", "x-rp-source": "upstream-fallback" } });
+  return new Response(req.method === "HEAD" ? null : body, { headers: {
+    "content-type": src.format === "mrs" ? "application/octet-stream" : "text/plain; charset=utf-8",
+    "cache-control": "public, max-age=1800", etag: `"${want.sha}"`, "x-rp-sha256": want.sha, "x-rp-source": url.searchParams.get("v") === "candidate" ? "candidate" : "pinned",
+    "x-rp-upstream": src.url, "x-rp-license": "see /rp/LICENSE.txt" } });
+}
+
 export default {
+  async scheduled(event, env, ctx) { ctx.waitUntil(rpRefresh(env).then((s) => console.log("rp refresh", JSON.stringify({ ok: s.ok, changed: s.changed, held: s.held, errors: s.errors })))); },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    const rpm = url.pathname.match(/^\/rp\/([A-Za-z0-9._-]{1,80})$/);
+    if (rpm && (req.method === "GET" || req.method === "HEAD")) return serveRp(req, env, rpm[1]);
     let m = url.pathname.match(/^\/sub\/([A-Za-z0-9_-]{32,128})$/);
     if (m && (req.method === "GET" || req.method === "HEAD")) {
       const tid = await kv(env).get(`tok:sub:${await sha256(m[1])}`);

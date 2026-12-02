@@ -1,0 +1,5 @@
++.go.dev
++.google.com
++.googleapis.com
++.gstatic.com
++.youtube.com

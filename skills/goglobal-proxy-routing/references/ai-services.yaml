@@ -22,7 +22,7 @@ services:
     exit: residential
     regions: Anthropic supported countries (not CN/HK/MO); keep ONE US residential IP
     quic_block: true
-    domain_suffix: [anthropic.com, claude.ai, claude.com, claudeusercontent.com, clau.de]
+    domain_suffix: [anthropic.com, claude.ai, claude.com, claudeusercontent.com, clau.de, claude.dev, claudemcpclient.com, claudemcpcontent.com]
     domain: [cdn.usefathom.com, servd-anthropic-website.b-cdn.net]
     notes: Hard rule. Never mix with airports.
   - id: openai
@@ -32,7 +32,8 @@ services:
     regions: not CN/HK/MO; fixed US IPv4 recommended
     quic_block: true
     domain_suffix: [openai.com, chatgpt.com, chat.com, oaistatic.com, oaiusercontent.com, sora.com, openaiapi-site.azureedge.net]
-    domain: [client-api.arkoselabs.com, events.statsigapi.net]
+    domain: [client-api.arkoselabs.com, openai-api.arkoselabs.com]
+    # events.statsigapi.net moved to shared-saas (residential) on 2026-10-17 by user decision.
     notes: Keep its own route; do not move ChatGPT into the residential group unless the user decides so.
   - id: google-gemini
     name: Gemini / AI Studio / NotebookLM / Google Labs / DeepMind
@@ -121,8 +122,32 @@ services:
     domain_suffix: [midjourney.com, runwayml.com, elevenlabs.io, suno.com, suno.ai, udio.com, stability.ai, ideogram.ai, leonardo.ai,
                     pika.art, lumalabs.ai, heygen.com, klingai.com, hailuoai.com, civitai.com]
     notes: Midjourney bot itself runs in Discord (Discord group).
+  - id: zai-intl
+    name: Z.ai (Zhipu international platform, Singapore-hosted)
+    exit: residential
+    domain_suffix: [z.ai]
+    probe: [z.ai, chat.z.ai, api.z.ai, docs.z.ai]
+    notes: >-
+      Checked 2026-10-17: Z.ai is Zhipu's overseas platform, operated by the Singapore company Jingsheng Hengxing
+      Technology Pte. Ltd.; its privacy policy says services are generally provided and data processed in Singapore,
+      and Zhipu says GPU/CPU/database for Z.ai are all in Singapore. So it is a foreign AI endpoint → residential.
+      geosite files z.ai under category-ai-cn, so it must stay in this catalog block (ahead of base's
+      RULE-SET,routing-ai-cn,DIRECT). The mainland platform (bigmodel.cn / chatglm.cn / zhipuai.cn) is China-hosted
+      → DIRECT, as are DeepSeek, Kimi CN, Qwen CN and Doubao: see references/platform-regions.yaml china_hosted_ai and
+      the explicit DIRECT lines in modules/ai.yaml (slot ai). Never add a China-hosted AI domain to this catalog.
+  - id: shared-saas
+    name: Shared third-party SaaS used by AI sites (Sentry, Intercom, Statsig, Auth0, Segment, LaunchDarkly, Algolia, CF Insights, Datadog intake, ObserveIT)
+    exit: residential
+    domain_suffix: [sentry.io, intercom.io, intercomcdn.com, auth0.com, segment.io, launchdarkly.com, algolia.net, identrust.com,
+                    cloudflareinsights.com, statsig.com, statsigapi.net, featuregates.org, browser-intake-datadoghq.com, observeit.net]
+    probe: [o33249.ingest.sentry.io, events.statsigapi.net, api.statsig.com, static.cloudflareinsights.com, widget.intercom.io,
+            js.intercomcdn.com, cdn.auth0.com, api.segment.io, app.launchdarkly.com, featuregates.org, browser-intake-datadoghq.com, observeit.net]
+    notes: >-
+      User decision 2026-10-17: these came from blackmatrix7 OpenAI.yaml (→ ChatGPT); they are shared by many sites, so they
+      go residential, not ChatGPT. ai.yaml hard_top carries the same lines ahead of the chatgpt slot (openai.mrs lists
+      o33249.ingest.sentry.io and browser-intake-datadoghq.com).
   - id: catch-all
     name: geosite category-ai-!cn (anything else AI, outside China)
     exit: residential
     rule_set: [routing-ai-global]
-    notes: Placed after the explicit lists. Chinese AI (category-ai-cn, DeepSeek, Kimi, Qwen…) stays DIRECT elsewhere.
+    notes: "Placed after the explicit lists. CN-only AI (category-ai-cn — Kimi CN, Qwen CN, Doubao…) stays DIRECT in base pre_a."
