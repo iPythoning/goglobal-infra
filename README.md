@@ -13,7 +13,7 @@
 > 实战页与「复制给智能体」的一键指令 → https://www.paibaowork.com/new-work/network/#agent-skill
 > 固定版本安装包 + SHA-256 校验 → https://ipythoning.github.io/goglobal-infra/downloads/v2026.12.02/goglobal-proxy-skill.tar.gz
 >
-> GitHub 只放源码与文档；安装包、校验值、客户端教程和验收记录以官网为准，避免拿到过期版本。
+> 安装包与校验值就在本仓库 `docs/downloads/`；客户端教程与验收记录在官网实战页，两边指向同一个版本号。
 
 面向**网络封锁 / 强审查地区**用户的出海网络基础设施：用可审阅的 mihomo / Clash 分流，把海外大模型与社媒走对的出口，并把 DNS、WebRTC、时区等环境信号拆开验收——**不承诺零封号、不承诺匿名、不承诺零中断**。
 
