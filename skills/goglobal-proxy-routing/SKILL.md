@@ -186,6 +186,7 @@ python3 scripts/vps_wizard.py check --name vps1             # READ-ONLY: OS, exi
 - `python3 scripts/chatgpt_reconnect.py` checks the ChatGPT exit. Use `--fix` only with consent; it backs files up first.
 - Check that DNS doesn't leak.
 - Rule matching without touching the residential IP: run an isolated core with the residential and ChatGPT groups replaced by `REJECT`, and read `match … using <group>` in its log.
+- **Before blaming the route for a "not available in your location" error:** read `https://policies.google.com/terms?hl=en` → `Country version`. If the account region is unsupported, no group, exit or rule can fix it (troubleshooting §24).
 
 **S8 – Acceptance (IPPure standard + CheckCC signals).** Full guide: [acceptance.md](references/acceptance.md). Signal map: [checkcc-signals.md](references/checkcc-signals.md).
 1. `python3 scripts/acceptance.py` (report-only; changes nothing, asks nothing). It checks:
@@ -237,7 +238,7 @@ Optional daily check: `healthcheck.py show-template`, then `install --time HH:MM
 
 - [architecture.md](references/architecture.md), [region-matrix.md](references/region-matrix.md)
 - [platform-regions.md](references/platform-regions.md) + [platform-regions.yaml](references/platform-regions.yaml): exit countries each group must avoid (official sources, checked 2026-10-16). Enforced by `check_invariants.py` (FAIL for AI/ChatGPT, WARN otherwise), `select_nodes.py plan`, `doctor.py`. Prediction markets / exchanges: informational only, never routed; tell the user to follow platform terms and local law. `not_routed.hosts` must stay on the default proxy (rule 10).
-- [troubleshooting.md](references/troubleshooting.md), [ai-services.yaml](references/ai-services.yaml)
+- [troubleshooting.md](references/troubleshooting.md) (§24: a Google CLI saying "not eligible in your location" is the **account region**, not the route), [ai-services.yaml](references/ai-services.yaml)
 - [recommendations.yaml](references/recommendations.yaml) (the only purchase links)
 - [install.md](references/install.md) (S0, per-agent table), [clients/](references/clients/README.md) (multi-platform beginner guides + TUN + QR status + S6), [clients.md](references/clients.md) (FlClash/Verge paths), [claude-code-gateway.md](references/claude-code-gateway.md), [edgetunnel-worker.md](references/edgetunnel-worker.md), [remote-subscription.md](references/remote-subscription.md)
 - [acceptance.md](references/acceptance.md) (S8), [checkcc-signals.md](references/checkcc-signals.md), [reality-blocked.md](references/reality-blocked.md)

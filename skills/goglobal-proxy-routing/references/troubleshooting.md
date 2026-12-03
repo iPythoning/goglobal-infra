@@ -25,6 +25,7 @@ Run `python3 scripts/doctor.py --profile <profile>` first (Windows/macOS/Linux; 
 | 22 | **A site suddenly fails with a REJECT / "connection refused"** although nothing changed | `doctor.py --controller …` → "empty groups" | Every group has `empty-fallback: REJECT` (mihomo ≥ v1.19.27): when an airport subscription is empty or its filter matches nothing, the group rejects instead of silently going DIRECT (local IP). Refresh the airport subscription / fix the region filter. Older cores ignore the key (back to COMPATIBLE = DIRECT). |
 | 23 | **DNS / sniffer / process rules differ from the profile** (FlClash 0.9.0+) | `doctor.py --profile <profile> --client-config ~/Library/Application\ Support/com.follow.clash/config.yaml` → "client overrides profile keys" (key names only) | FlClash 0.9.0 removed the per-profile DNS/NTP override switches: keys picked under **覆写** now apply to *every* profile. Un-pick DNS / NTP / 嗅探 / TUN overrides unless you mean them; keep **覆写 → 基础 → 查找进程 = 开**. A DNS override can send foreign names to CN resolvers. |
 | 21 | **An app won't connect under TUN** (UU远程 / 向日葵 / ToDesk / Tailscale / 腾讯会议 shows offline, can't connect, or falls back to a slow relay) | Is it a P2P / remote-desktop / mesh / meeting app? FlClash connections list: which rule and group does its traffic hit? | Put it in `direct-apps` (`PROCESS-NAME` + CN domains, DIRECT); turn the app's in-app proxy to **不使用代理**; FlClash 覆写 → 基础 → 查找进程 ON. See §21 below. |
+| 24 | **A CLI says "not eligible / not available in your location" although the exit is a supported country** (Google Antigravity `agy`, and its `loadCodeAssist` / `Account ineligible`) | `https://policies.google.com/terms?hl=en` → `Country version`; if the account is a Play developer: Play Console → Manage account → Account details → `Legal name and address` | This is the **account region**, not the route. Nothing in the profile can fix it. Submit `https://policies.google.com/country-association-form` and stop rotating nodes. See §24 below. |
 
 ## 15 · Claude Code (and other CLIs): TUN, not proxy environment variables
 
@@ -110,4 +111,61 @@ On some systems it also blocks LAN access. Options, from least to most leak-pron
 - Routers / OpenWrt: process lookup only sees the router's own processes; set `find-process-mode: off` there if you like.
 
 **Steam.** No process rule (`steam.exe` also carries store / community traffic, which stays on the proxy); only the content-download CDN domains `steamcontent.com` / `steamchina.com` are DIRECT.
+
+## 24 · "Not available in your location" although the exit is a supported country — the account region
+
+**Symptom.** `agy` (Google Antigravity CLI) fails with `Eligibility check failed: Your current account is not eligible for Antigravity, because it is not currently available in your location`. Gemini or other Google apps on the same account may still work. Changing groups, changing the residential exit, or switching airports changes nothing.
+
+**Why.** Antigravity does not gate on the request IP alone: it checks the **region associated with the Google account** — the `Country version` shown on the Terms of Service page. When that region is an unsupported one (mainland China, and per the current support list also RU / IR / KP / SY / CU — re-check the list before quoting it), `daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist` answers `Account ineligible` on **every** exit, and `server_oauth.go:133` prints it.
+
+Verified pattern (2026-12, one macOS host, mihomo TUN + fake-ip):
+
+- the general exit was a US static-residential IP (`cdn-cgi/trace` → `loc=US`), and Google-localized pages came back as `google.co.jp`, i.e. Google-side geo read JP — a supported country;
+- seven different exits were exercised — US residential, US VPS (VLESS/Reality), JP, TW, plus auto-asia — and all of them returned either `ineligible` (route reachable, server-side refusal) or `EOF` (path blocked);
+- identical failures across unrelated exits is the tell: a routing fault would be exit-specific, an account gate is not.
+
+**Read the two fields.**
+
+1. `https://policies.google.com/terms?hl=en` → `Country version: <region>`. That is the authoritative field.
+2. If the same account owns a Play developer account: Play Console → **Manage account → Account details → Legal name and address**. That record is real-name verified and carries its own country code; it is not the same field as (1), but it is a hard, documented address for the same identity.
+
+**How a region becomes CN without the user ever typing it** (both observed on the same account):
+
+- **Inference.** Per Google's own FAQ, a new account inherits the region where it was created; an account older than a year uses "the region from which you usually access Google services — typically where you've spent the most time in the last year". Moving updates it automatically in about a year. This is why swapping to a US exit today does not move the field.
+- **Developer identity.** A Play developer legal address is a separate verified record. Nothing published says it *sets* the ToS region, so do not claim that; say instead that it is a second, harder CN signal that makes any "I am actually in the US" appeal harder to win.
+
+**Handling order.** Do these in sequence; do not skip to step 3.
+
+1. Read `Country version`. If it is an unsupported region, **stop touching nodes, groups, `RULE-SET`s and `PROCESS-NAME` rules** — none of them can change it.
+2. Check whether a Play developer legal address exists, and record what it says.
+3. Submit `https://policies.google.com/country-association-form` — choose the region and, where the form asks for one, the subregion (US states are required). Tick the honest reason: `I frequently use a Virtual Private Network (VPN)` is listed by Google's FAQ as one of the normal causes of a region mismatch. Never tick `I live here` unless it is true — a false declaration is the one thing here that can actually damage the account.
+4. Wait for the email (typically 30 minutes to 24 hours). Every retry in the meantime only logs one more `ineligible`; it proves nothing and helps nobody.
+5. After approval: quit and re-authenticate the CLI / app.
+6. Re-check billing before the next renewal: the contracting entity follows the region (e.g. Google LLC for US), so a card issued in the old country can fail. That is a **payment failure, not a ban**.
+
+**Do not.**
+
+- change the Play legal address "to fix this" — it needs proof documents, triggers address verification, and can interrupt merchant payouts;
+- promise the user the account will not be banned, and do not describe a region change as risk-free: it moves the ToS entity and can affect subscriptions;
+- treat Colab as the same gate. Colab is IP / export-control based, so the account region neither fixes nor breaks it — test it directly from the intended exit (`curl -sI https://colab.research.google.com/`) before blaming the account.
+
+**Triage pair.** Run both, then compare:
+
+```sh
+curl -s https://www.cloudflare.com/cdn-cgi/trace | grep -E '^(ip|loc)='
+curl -s https://www.google.com/ | grep -oE 'google\.(com|co)\.[a-z]{2}' | sort -u
+```
+
+- The two disagree → Google traffic is on a different group than general traffic. Fix the rule split first (that is a real routing bug, and it also means Google sees a country you did not intend).
+- The two agree and the service still refuses → it is the account field. Go to step 1 above.
+
+**Timeline forensics (useful when the user insists "it worked last week").** Google's own log under `~/.gemini/antigravity-cli/log/cli-*.log` dates the change without guessing:
+
+```sh
+for f in cli-*.log; do echo "$f inel=$(grep -c 'Account ineligible' "$f")"; done
+grep -h 'Your location is not eligible' cli-*.log | head   # older AICode 403 + falling back to CCPA
+```
+
+A row of zeros followed by a wall of ones gives the exact first-failure log and therefore the minute it started. If the `Language server version` is identical on both sides of that line, the change was server-side and no local edit caused it — say so plainly instead of hunting a culprit.
+
 
