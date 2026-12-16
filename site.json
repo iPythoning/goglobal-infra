@@ -2,12 +2,14 @@
   "name": "GoGlobal Infra",
   "base_url": "https://ipythoning.github.io/goglobal-infra/",
   "repository": "https://github.com/iPythoning/goglobal-infra",
-  "website": "https://www.paibaowork.com/new-work/network/#agent-skill",
-  "install_page": "https://www.paibaowork.com/skills/goglobal-proxy-routing/",
+  "website": "https://ipythoning.github.io/goglobal-infra/#agent-prompt",
+  "install_page": "https://ipythoning.github.io/goglobal-infra/downloads/",
+  "downloads_page": "downloads/",
+  "download_package": "downloads/v2026.12.02/goglobal-proxy-skill.tar.gz",
   "shop_url": "https://shop.paibao.ai",
   "author": "iPythoning",
   "published": "2026-10-02",
-  "modified": "2026-12-02",
+  "modified": "2026-12-16",
   "stylesheet": "assets/styles.css",
   "skill_path": "skills/goglobal-proxy-routing/SKILL.md",
   "baseline_ref": "skills/goglobal-proxy-routing/references/live-baseline-2026-12.md",
@@ -16,6 +18,29 @@
     "description": "从零学习 Clash：下载和安装、节点与机场、导入订阅、规则分流、YAML 文件，以及安装 Skill 后的逐轮交互。",
     "intro": "第一次使用也能跟着做：从安装和导入订阅开始，逐步学会分流、修改 YAML，再让智能体协助检查。",
     "english_intro": "Start with installation and subscription import, then learn routing, YAML edits and step-by-step conversations with a local agent."
+  },
+  "agent_prompts": {
+    "title": "复制给智能体",
+    "intro": "选一段提示词复制给本机智能体。完整版会先只读探测系统与客户端、备份并说明差异，再在确认后应用和验收；短版适合先让智能体读取 Skill 并给出执行方案。两版都只使用你本机已有的订阅和节点。",
+    "english_intro": "Copy one prompt to your local agent. Both read the official Skill, use only your existing subscriptions and nodes, and ask before restarting clients or changing TUN, DNS, system proxy or installed software.",
+    "items": [
+      {
+        "id": "full",
+        "label": "完整版",
+        "meta": "含来源与安全、客户端适配、备份、验收与回滚",
+        "button": "复制完整版",
+        "path": "docs/agent-prompt.zh-CN.full.txt",
+        "rows": 15
+      },
+      {
+        "id": "short",
+        "label": "短版",
+        "meta": "适合先读取 Skill，再说明差异与降级方案",
+        "button": "复制短版",
+        "path": "docs/agent-prompt.zh-CN.short.txt",
+        "rows": 6
+      }
+    ]
   },
   "articles": [
     {

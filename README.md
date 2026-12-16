@@ -10,7 +10,7 @@
 [Tiếng Việt](README.vi.md)
 
 > **从 GitHub 过来？先去官方入口，别在这里猜怎么装。**
-> 实战页与「复制给智能体」的一键指令 → https://www.paibaowork.com/new-work/network/#agent-skill
+> 实战页与「复制给智能体」的一键指令 → https://ipythoning.github.io/goglobal-infra/#agent-prompt
 > 固定版本安装包 + SHA-256 校验 → https://ipythoning.github.io/goglobal-infra/downloads/v2026.12.02/goglobal-proxy-skill.tar.gz
 >
 > 安装包与校验值就在本仓库 `docs/downloads/`；客户端教程与验收记录在官网实战页，两边指向同一个版本号。

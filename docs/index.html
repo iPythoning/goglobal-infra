@@ -11,12 +11,38 @@
 <header><a class="brand" href="https://ipythoning.github.io/goglobal-infra/">GoGlobal Infra</a>
 <nav aria-label="Project"><a href="https://github.com/iPythoning/goglobal-infra">GitHub</a><a href="https://github.com/iPythoning/goglobal-infra/blob/main/skills/goglobal-proxy-routing/SKILL.md">Agent Skill</a><a href="https://shop.paibao.ai">shop.paibao.ai</a></nav></header>
 <main id="content"><section class="hero"><p class="eyebrow">FIELD GUIDES / 实践指南</p><h1>让出海基础设施<br>可以配置，也可以核验。</h1>
-<p class="intro">第一次使用也能跟着做：从安装和导入订阅开始，逐步学会分流、修改 YAML，再让智能体协助检查。</p><p lang="en">Start with installation and subscription import, then learn routing, YAML edits and step-by-step conversations with a local agent.</p><p class="intro"><strong>官方入口 / Official entry：</strong><a href="https://www.paibaowork.com/new-work/network/#agent-skill">实战页与一键智能体指令</a> · <a href="downloads/v2026.12.02/goglobal-proxy-skill.tar.gz">固定版本安装包与 SHA-256</a>（GitHub 托管）</p></section>
+<p class="intro">第一次使用也能跟着做：从安装和导入订阅开始，逐步学会分流、修改 YAML，再让智能体协助检查。</p><p lang="en">Start with installation and subscription import, then learn routing, YAML edits and step-by-step conversations with a local agent.</p>
+<p class="intro"><strong>官方入口 / Official entry：</strong><a href="#agent-prompt">复制给智能体：完整版与短版提示词</a> · <a href="downloads/">固定版本安装包与 SHA-256</a>（GitHub 托管）</p></section>
 <section aria-labelledby="guides"><div class="section-head"><h2 id="guides">AI 网络出口与 DNS 隐私</h2><span>01 / NETWORK</span></div>
 <ul class="cards"><li><span class="eyebrow">zh-CN</span><h3><a href="https://ipythoning.github.io/goglobal-infra/articles/flclash-ai-privacy.zh-CN.html">Clash 零基础教程：安装、订阅、YAML 与 Skill 一步步操作</a></h3><p>面向从未使用过 Clash 的读者，用 FlClash 示范下载安装、理解节点和机场、导入订阅、首次联网、编辑 YAML，以及 Skill 安装后的每轮交互。</p></li><li><span class="eyebrow">en</span><h3><a href="https://ipythoning.github.io/goglobal-infra/articles/flclash-ai-privacy.en.html">Your First Clash Setup: Installation, Subscriptions, YAML and Skills</a></h3><p>A first-time guide to FlClash installation, nodes and providers, subscription import, browser connectivity, YAML edits and guided Skill conversations.</p></li></ul></section>
 <section class="skill"><p class="eyebrow">PORTABLE AGENT SKILL</p><h2>先审阅配置，再应用修改。</h2><p>智能体读取同一套说明，使用局部修改助手，并分别验收 AI TCP、DNS、WebRTC 和 IPv6。需要实际的本地权限；助手不会停止网络核心。</p>
 <p lang="en">A tool-independent workflow with a review-first helper. Local permissions and live acceptance checks are still required.</p>
 <a class="button" href="https://github.com/iPythoning/goglobal-infra/blob/main/skills/goglobal-proxy-routing/SKILL.md">Read the Skill / 阅读 Skill</a></section>
+<section class="agent-prompt" id="agent-prompt" aria-labelledby="agent-prompt-title"><div class="section-head"><h2 id="agent-prompt-title">复制给智能体</h2><span>02 / AGENT PROMPT</span></div><p class="prompt-intro">选一段提示词复制给本机智能体。完整版会先只读探测系统与客户端、备份并说明差异，再在确认后应用和验收；短版适合先让智能体读取 Skill 并给出执行方案。两版都只使用你本机已有的订阅和节点。</p><p class="prompt-intro" lang="en">Copy one prompt to your local agent. Both read the official Skill, use only your existing subscriptions and nodes, and ask before restarting clients or changing TUN, DNS, system proxy or installed software.</p><div class="prompt-card"><div class="prompt-head"><h3 id="agent-prompt-full-label">完整版</h3><span class="prompt-meta">含来源与安全、客户端适配、备份、验收与回滚</span><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="agent-prompt-full">复制完整版</button><span class="tip" role="status"></span></span></div><textarea id="agent-prompt-full" class="prompt-text" readonly rows="15" aria-labelledby="agent-prompt-full-label" spellcheck="false">你是我的本机网络配置智能体。请直接帮我把本机代理分流切换成 GoGlobal Infra 的实测可用方案（2026-12 基线），尽量全自动完成；只有安装软件、系统授权、登录、验证码、2FA、付费、客户端内点击应用这类必须我本人操作的步骤才停下来，每次只给我一步，等我确认后继续。如果我没有本机执行权限（只有聊天框），就按 Skill 的 chat-only 模式每次给我一段可复制命令，并只让我回传非敏感结果。
+
+【信息来源与安全】
+1. 先读取官方仓库 https://github.com/iPythoning/goglobal-infra 中的：
+   - skills/goglobal-proxy-routing/SKILL.md
+   - skills/goglobal-proxy-routing/references/live-baseline-2026-12.md
+   - skills/goglobal-proxy-routing/references/clients/
+   - skills/goglobal-proxy-routing/references/troubleshooting.md
+   如果本机没有安装这个 Skill，优先用官方入口安装/更新（https://ipythoning.github.io/goglobal-infra/downloads/ 的 install.sh / install.ps1，或 npx skills add iPythoning/goglobal-infra --skill goglobal-proxy-routing）；装不了就浅克隆官方仓库直接读取。不要使用来源不明的镜像或第三方配置。
+2. 遵循 Skill 的机密与安全规则：可以直接读取本机现有配置和订阅文件，但绝不能在回复、日志或提交里回显订阅链接、UUID、密码、节点服务器、真实 IP、设备路径；不要把机密上传或写进公开仓库。
+3. 节点只能使用我本机已有的订阅或节点。不要在仓库里寻找或伪造作者的住宅代理、专线、自建节点，也不要要求我提供作者私有的配置。
+
+【执行步骤】
+1. 先做只读探测：识别我的操作系统、已安装客户端及版本、当前激活 profile、节点/订阅来源、TUN / 系统代理 / 环境变量 / DNS / IPv6 状态。不要假设我一定用 FlClash 或某个系统。
+2. 按客户端类型处理：
+   - 如果是 mihomo 系客户端（FlClash、Clash Verge Rev、Mihomo Party、OpenClash 等）：按 Skill 生成 mihomo YAML，并用我本机现有节点把分组映射成 live-baseline 的实测布局（Claude / Gemini / ChatGPT 独立组、住宅路径优先、4K 组、社媒/媒体/通讯/开发/加密分组、QUIC 阻断、DNS 规则等）。保留我原有的订阅、无关规则、局域网和私有网段设置；不要覆盖或修改原订阅源。
+   - 如果不是 mihomo 系客户端（Stash、Surge、Shadowrocket、sing-box、v2rayN、WireGuard 等）：不要硬套 mihomo YAML。先说明该客户端的规则语法和限制；能等价转换就生成并校验转换后的配置，不能等价转换就给出最小手工步骤，或在经我同意后另装一个 mihomo 客户端。切换前必须避免两个客户端同时开启 TUN / VPN 抢流量。
+3. 缺失能力要诚实处理：如果我缺少住宅出口、自建中转或某个地区节点，明确告诉我哪些分组或域名无法达到基线效果，并给出基于现有节点的可用降级方案，不要谎称已经获得住宅出口。遇到 live-baseline §5 标注的已知坑（例如支付拆分可能造成同页双 IP、profile 的 nameserver 与运行时不一致），优先按文档建议修正并说明差异。
+4. 生成与合并前先备份我当前的配置 / profile（带时间戳、私有权限），记录回滚路径，并给我一份简短差异摘要：改什么、保留什么、风险是什么。只写本地 profile 或局部补丁；涉及激活配置、重启客户端/内核、修改 TUN / 系统代理 / DNS / 防火墙、安装软件或付费时，必须先征得我同意。你无法执行的步骤就给我精确的点击或命令步骤。
+5. 应用后做验收：使用 Skill 自带脚本（如 validate.py、doctor.py、acceptance.py 等）并做本机实测，至少检查：配置可加载、规则命中、出口国家、目标站点可达、DNS 不泄漏、WebRTC/IPv6/时区一致、Claude/Gemini/ChatGPT 与支付站点实际出口、4K 的 QUIC 回落与起播、原有分流和订阅仍正常。逐项标注 verified / failed / not exercised；不要宣称未实测项通过，也不要承诺不封号、匿名或零中断。
+6. 如果 GitHub、GitHub Pages、npm、内核或节点订阅不可达，告诉我具体卡在哪一步，并给出可替代的官方入口或最小手工步骤；不要下载随机配置凑合。
+
+每完成一步只给我一个短状态：做了什么 → 验证结果 → 还剩什么或需要我做什么。最后给我：当前配置位置、回滚方法、已验证项、未验证项和已知风险。
+</textarea></div><div class="prompt-card"><div class="prompt-head"><h3 id="agent-prompt-short-label">短版</h3><span class="prompt-meta">适合先读取 Skill，再说明差异与降级方案</span><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="agent-prompt-short">复制短版</button><span class="tip" role="status"></span></span></div><textarea id="agent-prompt-short" class="prompt-text" readonly rows="6" aria-labelledby="agent-prompt-short-label" spellcheck="false">请读取 https://github.com/iPythoning/goglobal-infra 的 skills/goglobal-proxy-routing/SKILL.md 和 references/live-baseline-2026-12.md，把本机代理分流配置改成 GoGlobal Infra 的实测分流方案。自动识别我的系统和客户端（不限 FlClash；非 mihomo 客户端请做等价转换或给出手工步骤），只使用我本机已有的订阅和节点，保留原有订阅和无关规则，不读取或回显任何密码、订阅链接、UUID、真实 IP。先备份并给出差异摘要，再做本地配置修改；重启客户端、修改 TUN/DNS、安装软件或付费前先问我。应用后用 Skill 自带工具验收并逐项标注 verified / failed / not exercised；缺少住宅节点或客户端不支持时直接说明并给降级方案，不要承诺零中断、匿名或不封号。
+</textarea></div></section>
 <aside class="related"><h2>相关服务</h2><p><a href="https://shop.paibao.ai">shop.paibao.ai</a></p></aside></main>
-<footer><p>GoGlobal Infra · <a href="https://github.com/iPythoning/goglobal-infra">Source &amp; updates</a> · <a href="https://www.paibaowork.com/new-work/network/#agent-skill">Official playbook</a> · <a href="downloads/v2026.12.02/goglobal-proxy-skill.tar.gz">Download package</a> · <a href="https://shop.paibao.ai">Related: shop.paibao.ai</a></p>
-<p>Verify each layer. A fixed address alone does not prove residential access or account safety.</p></footer></body></html>
+<footer><p>GoGlobal Infra · <a href="https://github.com/iPythoning/goglobal-infra">Source &amp; updates</a> · <a href="https://ipythoning.github.io/goglobal-infra/#agent-prompt">Agent prompt</a> · <a href="https://ipythoning.github.io/goglobal-infra/downloads/v2026.12.02/goglobal-proxy-skill.tar.gz">Download package</a> · <a href="https://shop.paibao.ai">Related: shop.paibao.ai</a></p>
+<p>Verify each layer. A fixed address alone does not prove residential access or account safety.</p></footer><script src="https://ipythoning.github.io/goglobal-infra/assets/agent-prompt.js" defer></script></body></html>

@@ -23,7 +23,8 @@ def within(root: Path, value: str) -> Path:
 
 
 def page_shell(config: dict[str, Any], title: str, description: str, language: str,
-               path: str, body: str, structured: dict[str, Any]) -> str:
+               path: str, body: str, structured: dict[str, Any], footer_extra: str = "",
+               script: str = "") -> str:
     canonical = urljoin(config["base_url"], path)
     alternates = "".join(
         f'<link rel="alternate" hreflang="{escape(a["language"])}" href="{escape(urljoin(config["base_url"], a["output"]))}">'
@@ -44,8 +45,8 @@ def page_shell(config: dict[str, Any], title: str, description: str, language: s
 <header><a class="brand" href="{escape(config["base_url"])}">{escape(config["name"])}</a>
 <nav aria-label="Project"><a href="{escape(config["repository"])}">GitHub</a><a href="{escape(urljoin(config["repository"] + "/blob/main/", config["skill_path"]))}">Agent Skill</a><a href="{escape(config["shop_url"])}">shop.paibao.ai</a></nav></header>
 <main id="content">{body}</main>
-<footer><p>GoGlobal Infra · <a href="{escape(config["repository"])}">Source &amp; updates</a> · <a href="{escape(config["shop_url"])}">Related: shop.paibao.ai</a></p>
-<p>Verify each layer. A fixed address alone does not prove residential access or account safety.</p></footer></body></html>'''
+<footer><p>GoGlobal Infra · <a href="{escape(config["repository"])}">Source &amp; updates</a>{footer_extra} · <a href="{escape(config["shop_url"])}">Related: shop.paibao.ai</a></p>
+<p>Verify each layer. A fixed address alone does not prove residential access or account safety.</p></footer>{script}</body></html>'''
 
 
 def rewrite_links(rendered: str, config: dict[str, Any], article: dict[str, str]) -> str:
@@ -60,6 +61,32 @@ def rewrite_links(rendered: str, config: dict[str, Any], article: dict[str, str]
         return f'href="{escape(new_url)}"'
 
     return re.sub(r'href="([^"]+)"', replacement, rendered)
+
+
+def render_agent_prompts(root: Path, config: dict[str, Any]) -> str:
+    section = config.get("agent_prompts")
+    if not section:
+        return ""
+    cards = []
+    for item in section["items"]:
+        prompt = within(root, item["path"]).read_text(encoding="utf-8")
+        pid = escape(item["id"])
+        label_id = f"agent-prompt-{pid}-label"
+        cards.append(
+            f'<div class="prompt-card"><div class="prompt-head"><h3 id="{label_id}">{escape(item["label"])}</h3>'
+            f'<span class="prompt-meta">{escape(item["meta"])}</span>'
+            f'<span class="copy"><button type="button" class="copy-button" command="--copy" '
+            f'commandfor="agent-prompt-{pid}">{escape(item["button"])}</button><span class="tip" role="status"></span></span></div>'
+            f'<textarea id="agent-prompt-{pid}" class="prompt-text" readonly rows="{int(item["rows"])}" '
+            f'aria-labelledby="{label_id}" spellcheck="false">{escape(prompt)}</textarea></div>'
+        )
+    return (
+        f'<section class="agent-prompt" id="agent-prompt" aria-labelledby="agent-prompt-title">'
+        f'<div class="section-head"><h2 id="agent-prompt-title">{escape(section["title"])}</h2><span>02 / AGENT PROMPT</span></div>'
+        f'<p class="prompt-intro">{escape(section["intro"])}</p>'
+        f'<p class="prompt-intro" lang="en">{escape(section["english_intro"])}</p>'
+        + "".join(cards) + '</section>'
+    )
 
 
 def build(root: Path, config: dict[str, Any]) -> None:
@@ -86,16 +113,20 @@ def build(root: Path, config: dict[str, Any]) -> None:
         links.append(f'<li><span class="eyebrow">{escape(article["language"])}</span><h3><a href="{escape(urljoin(config["base_url"], article["output"]))}">{escape(article["title"])}</a></h3><p>{escape(article["description"])}</p></li>')
     home = config["homepage"]
     body = f'''<section class="hero"><p class="eyebrow">FIELD GUIDES / 实践指南</p><h1>让出海基础设施<br>可以配置，也可以核验。</h1>
-<p class="intro">{escape(home["intro"])}</p><p lang="en">{escape(home["english_intro"])}</p></section>
+<p class="intro">{escape(home["intro"])}</p><p lang="en">{escape(home["english_intro"])}</p>
+<p class="intro"><strong>官方入口 / Official entry：</strong><a href="#agent-prompt">复制给智能体：完整版与短版提示词</a> · <a href="{escape(config["downloads_page"])}">固定版本安装包与 SHA-256</a>（GitHub 托管）</p></section>
 <section aria-labelledby="guides"><div class="section-head"><h2 id="guides">AI 网络出口与 DNS 隐私</h2><span>01 / NETWORK</span></div>
 <ul class="cards">{"".join(links)}</ul></section>
 <section class="skill"><p class="eyebrow">PORTABLE AGENT SKILL</p><h2>先审阅配置，再应用修改。</h2><p>智能体读取同一套说明，使用局部修改助手，并分别验收 AI TCP、DNS、WebRTC 和 IPv6。需要实际的本地权限；助手不会停止网络核心。</p>
 <p lang="en">A tool-independent workflow with a review-first helper. Local permissions and live acceptance checks are still required.</p>
 <a class="button" href="{escape(urljoin(config["repository"] + "/blob/main/", config["skill_path"]))}">Read the Skill / 阅读 Skill</a></section>
+{render_agent_prompts(root, config)}
 <aside class="related"><h2>相关服务</h2><p><a href="{escape(config["shop_url"])}">shop.paibao.ai</a></p></aside>'''
     structured = {"@context": "https://schema.org", "@type": "CollectionPage", "name": config["name"], "description": home["description"], "url": config["base_url"],
         "hasPart": [{"@type": "Article", "name": a["title"], "url": urljoin(config["base_url"], a["output"])} for a in config["articles"]]}
-    (docs / "index.html").write_text(page_shell(config, home["title"], home["description"], "zh-CN", "", body, structured), encoding="utf-8")
+    footer_extra = f' · <a href="{escape(urljoin(config["base_url"], "#agent-prompt"))}">Agent prompt</a> · <a href="{escape(urljoin(config["base_url"], config["download_package"]))}">Download package</a>'
+    script = f'<script src="{escape(urljoin(config["base_url"], "assets/agent-prompt.js"))}" defer></script>'
+    (docs / "index.html").write_text(page_shell(config, home["title"], home["description"], "zh-CN", "", body, structured, footer_extra, script), encoding="utf-8")
     namespace = "http://www.sitemaps.org/schemas/sitemap/0.9"
     ET.register_namespace("", namespace)
     sitemap = ET.Element(f"{{{namespace}}}urlset")
@@ -106,7 +137,7 @@ def build(root: Path, config: dict[str, Any]) -> None:
     ET.ElementTree(sitemap).write(docs / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     (docs / "robots.txt").write_text(f'User-agent: *\nAllow: /\nSitemap: {urljoin(config["base_url"], "sitemap.xml")}\n', encoding="utf-8")
     (docs / ".nojekyll").touch()
-    (docs / "llms.txt").write_text(f'# {config["name"]}\n\n{home["description"]}\n\n' + "\n".join(f'- [{a["title"]}]({urljoin(config["base_url"], a["output"])})' for a in config["articles"]) + f'\n- [Agent Skill]({urljoin(config["repository"] + "/blob/main/", config["skill_path"])})\n', encoding="utf-8")
+    (docs / "llms.txt").write_text(f'# {config["name"]}\n\n{home["description"]}\n\n' + "\n".join(f'- [{a["title"]}]({urljoin(config["base_url"], a["output"])})' for a in config["articles"]) + f'\n- [复制给智能体：完整版与短版提示词]({urljoin(config["base_url"], "#agent-prompt")})' + f'\n- [Agent Skill]({urljoin(config["repository"] + "/blob/main/", config["skill_path"])})\n', encoding="utf-8")
     print(json.dumps({"pages": len(config["articles"]) + 1, "base_url": config["base_url"]}))
 
 

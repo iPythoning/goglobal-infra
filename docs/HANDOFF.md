@@ -1,5 +1,9 @@
 # Work status
 
+- 2026-12-16 site: added homepage `#agent-prompt`「复制给智能体」with the previously delivered full + short 2026-12 prompts; plain-text sources are `docs/agent-prompt.zh-CN.{full,short}.txt`, rendered through `site.json`/`build_site.py`, with a standards-based copy script and accessible success/failure feedback.
+- Replaced the retired paibaowork `/new-work/network/` entry (live 410 Gone) with GitHub Pages prompt/downloads links in the homepage, downloads page and all README banners; rebuilt index/articles/llms.txt/sitemap with `modified=2026-12-16`.
+- Validation: deterministic build + exact HTML prompt round-trip/unique-ID/JSON-LD checks passed; `node --check` and modern-web gate 0 findings; ego-browser local preview verified desktop/390px layout, no horizontal overflow, exact full/short copy payloads and success/failure status (clipboard mocked, OS clipboard untouched); changed-file secretscan 0 HIT.
+- Next: push and verify the live Pages anchor/buttons; local FlClash profile, runtime, TUN/DNS and subscriptions remain untouched.
 - 2026-12-16 baseline refresh: re-verified active FlClash 0.9.6 profile + runtime `config.yaml` (redacted) and updated `live-baseline-2026-12.md` (24 groups, 773 rules, 4K group, split payments with same-exit caveat, exact rule/provider/DNS override notes); synced README, Skill README, SKILL.md and troubleshooting §23. Local FlClash untouched; no live network re-tests.
 - Validation: flclash-ai-privacy 20 tests OK; goglobal-proxy-routing 192 tests OK (2 skipped); isolated `build_site.py` build passed (hand-maintained download/official-entry links in docs/index.html left untouched); changed-file secretscan 0 HIT.
 - Next: fix profile `nameserver` from `#🏠 静态住宅` to `#🚀 默认代理` separately; re-test `US-住宅·专线链` and 4K playback; decide whether to collapse payments into one same-exit group.
