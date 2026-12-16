@@ -42,7 +42,7 @@
 | ✈️ 通讯 | select（隐藏） | 🇸🇬 新加坡·稳定 → ♻️ 自动·亚洲 → 🇯🇵 日本·稳定 → 🇺🇸 美国·稳定 |
 | 🛠️ 开发者 | select（隐藏） | ♻️ 自动·亚洲 → 🇺🇸 美国·稳定 → 🇭🇰 香港 |
 | ₿ 加密 | select（隐藏） | 🇯🇵 日本·稳定 → 🇸🇬 新加坡·稳定 → 🇹🇼 台湾·稳定 |
-| 📋 全部节点（未验证候选） | select（可见） | 🇺🇸 Pulse-LA·Reality → 5 家机场节点（`use`，全部未验证） |
+| 📋 全部节点（未验证候选） | select（可见） | 🇺🇸 Pulse-LA·Reality → 5 家机场节点（`use`，未验证候选） |
 
 `use` 5 家 provider 的组：默认代理、Claude、Gemini、ChatGPT、全部节点，以及除 `⚡ 4K高速自动` 外的 10 个隐藏 url-test 池。`use` 4 家（5 家中排除 1 家）的组：🎬 4K流媒体、⚡ 4K高速自动。`🏠 静态住宅` 不使用 provider，只含 4 个显式节点。
 
@@ -50,7 +50,7 @@
 
 **和 Skill 默认模型的差异（重要）**：
 
-1. 账号组拆成 **Claude / Gemini / ChatGPT 三个独立 select**，而不是全部塞进一个「住宅」组。好处是某一平台出问题时可单独换出口，不影响其它平台。Google 登录 / 账号域名（如 `accounts.google.com`、`accounts.youtube.com`）归 Gemini，普通 Google 搜索 / Gmail / Appspot / Blogger 等仍走 `🔍 Google → 🏠 静态住宅`；两组可各自选路，需要身份一致时选同一线路。
+1. 账号组拆成 **Claude / Gemini / ChatGPT 三个独立 select**，而不是全部塞进一个「住宅」组。好处是某一平台出问题时可单独换出口，不影响其它平台。Google 登录 / 账号域名（如 `accounts.google.com`、`accounts.youtube.com`）以及 `www.google.com` 先归 Gemini；`google.com` 主域兜底 / Gmail / Appspot / Blogger 等仍走 `🔍 Google → 🏠 静态住宅`。两组可各自选路，需要身份一致时选同一线路。
 2. AI 组的选项顺序是**住宅三路径 + 自建中转兜底在前、机场候选在后**（`use` 5 家 provider）；`🏠 静态住宅` 本身不混入机场。选项首位是新增的 `US-住宅·专线链`（住宅链式，机场自动池作前置），其次是 `Pulse链`、`Webshare` 直连、`HK中转·美国出口`。这不是"住宅优先"的严格模型，而是"先保证能用、再逐项验收"的可用性模型。
 3. 新增 **🎬 4K流媒体** 可见组：YouTube 系从 `📺 国外媒体` 拆出，头部是隐藏的 `⚡ 4K高速自动` url-test 池，再挂香港 / 新加坡 / 日本 / 台湾 / 美国稳定备选；规则层对 YouTube / googlevideo 先拦 QUIC（UDP 443）强制回落 TCP（见 §3）。
 4. **支付路由已拆分**：Stripe 系 → `🚀 默认代理`，hCaptcha / Turnstile / PayPal 及部分金融域名 → `🏠 静态住宅`；当前没有 `💳 支付验证` 组（该组在 2026-12-03 的中间版本出现过，当前 profile 已移除）。该拆分不满足 §5 的"同组同出口"要求，若两个组当前出口不同，支付页可能重演双 IP 问题。
@@ -98,9 +98,9 @@ dns:
 ```
 
 - **为什么 profile 与运行时不同**：当前激活 profile 自身写的是 `nameserver: https://1.1.1.1/dns-query#🏠 静态住宅` / `https://8.8.8.8/dns-query#🏠 静态住宅`，`default-nameserver`、`proxy-server-nameserver`、`direct-nameserver` 均为带 `#DIRECT` 的国内 DoH。FlClash 0.9.6 的全局 DNS 覆写启用了 `dns-override-keys`（`nameserver`、`default-nameserver`、`proxy-server-nameserver`、`direct-nameserver`、`nameserver-policy`、`enhanced-mode`、`fake-ip-range`）。客户端保存的覆写值把 `nameserver` 改成 `#🚀 默认代理`、`default-nameserver` 改成纯 IP `[223.5.5.5, 119.29.29.29]`、`proxy-server-nameserver` / `direct-nameserver` 改成不带 `#DIRECT` 的国内 DoH；覆写里的 `nameserver-policy` 为空对象 `{}`，而运行时 `config.yaml` 仍保留 profile 的 `#DIRECT` policy（未被清空）。运行时还带有 `use-hosts: true`、`use-system-hosts: true`、`fake-ip-ttl: 1`、`ipv6-timeout: 100`、`fallback: null`、`fallback-filter` 等键；`fake-ip-filter` 与 profile 同为 39 项。
-- 国外 DoH 经**默认代理**发出，不绑死某一个节点组：默认代理换线路时，DNS 不会跟着断。
-- 代理服务器域名解析（`proxy-server-nameserver`）与直连解析（`direct-nameserver`）用国内 DoH；`nameserver-policy` 把 `rule-set:routing-cn-domain,routing-private-domain,routing-ai-cn` 指到国内 DoH `#DIRECT`。`fake-ip-filter`（39 项）包含 `rule-set:routing-cn-domain`、`+.ts.net`、`+.argotunnel.com`、`*.heiyu.space` 等。
-- **踩过的坑**：曾把 `nameserver` 写成 `https://1.1.1.1/dns-query#🏠 美国住宅`；激活 profile 里现在仍是 `#🏠 静态住宅`，只靠 FlClash 全局覆写才在运行时变成 `#🚀 默认代理`。一旦关闭全局覆写、换客户端导入或只看 profile 本身，DNS 又会绑回可能失效的住宅组，表现为"打开 TUN 后整机断网"。**建议把 profile 自身的 `nameserver` 也改为 `#🚀 默认代理`，让 profile 与运行时一致**；不要依赖某个客户端的一次性覆写（本次未改动本机 profile）。
+- 国外 DoH 经**默认代理**发出，不绑死某一个固定节点；但解析可用性仍依赖默认代理当前出口，整组不可用时 DNS 也会受影响，换线路后需重新验证解析。
+- 代理服务器域名解析（`proxy-server-nameserver`）与直连解析（`direct-nameserver`）用国内 DoH；`nameserver-policy` 把 `rule-set:routing-cn-domain,routing-private-domain,routing-ai-cn` 指到国内 DoH `#DIRECT`。`fake-ip-filter`（39 项）包含 `rule-set:routing-cn-domain`、`+.ts.net`、`+.argotunnel.com` 等。
+- **踩过的坑**：曾把 `nameserver` 写成 `https://1.1.1.1/dns-query#🏠 美国住宅`；激活 profile 里现在仍是 `#🏠 静态住宅`，只靠 FlClash 全局覆写才在运行时变成 `#🚀 默认代理`。一旦关闭全局覆写、换客户端导入或只看 profile 本身，DNS 会回到指向住宅组；若住宅组当时不可达，可能重演"打开 TUN 后整机断网"。**建议把 profile 自身的 `nameserver` 也改为 `#🚀 默认代理`，让 profile 与运行时一致**；不要依赖某个客户端的一次性覆写（本次未改动本机 profile）。
 
 ## 5. 验收与已知限制
 
