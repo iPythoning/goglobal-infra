@@ -1,5 +1,8 @@
 # Work status
 
+- 2026-12-16 baseline refresh: re-verified active FlClash 0.9.6 profile + runtime `config.yaml` (redacted) and updated `live-baseline-2026-12.md` (24 groups, 773 rules, 4K group, split payments with same-exit caveat, exact rule/provider/DNS override notes); synced README, Skill README, SKILL.md and troubleshooting §23. Local FlClash untouched; no live network re-tests.
+- Validation: flclash-ai-privacy 20 tests OK; goglobal-proxy-routing 192 tests OK (2 skipped); isolated `build_site.py` build passed (hand-maintained download/official-entry links in docs/index.html left untouched); changed-file secretscan 0 HIT.
+- Next: fix profile `nameserver` from `#🏠 静态住宅` to `#🚀 默认代理` separately; re-test `US-住宅·专线链` and 4K playback; decide whether to collapse payments into one same-exit group.
 - 2026-10-16 P2.1: branch `feat/goglobal-proxy-routing-skill` — platform-regions table (md/yaml + platform_regions.py); archive SHA `eea50ec9…f2aa9`; unittest 128 OK (1 skipped); secretscan 0 HIT; flclash untouched. PR open, unmerged; Release still deferred.
 - Next: owner review of P2.1 PR; then Release tag only after merge + owner OK.
 - 2026-10-16: PR #1 merged to `main` (`9aa1998`). README multilingual hub + IPPure case; Skill P2 on main.

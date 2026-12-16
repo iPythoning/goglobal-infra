@@ -21,7 +21,7 @@ Default layout: 9 visible groups and hidden region pools.
 
 **Two layout models (choose explicitly, never mix silently).**
 - **Strict residential (default, what this Skill generates):** every AI / LinkedIn / payment host exits one residential IP; no airport in those groups. All invariants below apply unchanged.
-- **Observed usable layout (2026-12 baseline):** Claude / Gemini / ChatGPT each get their own `select`, residential paths first and airport candidates after, plus an explicit `📋 全部节点` candidate pool. It trades account-safety strictness for "works now, verify item by item". See `references/live-baseline-2026-12.md`.
+- **Observed usable layout (2026-12 baseline, updated 2026-12-16):** Claude / Gemini / ChatGPT each get their own `select`, residential paths first and airport candidates after, plus a visible `🎬 4K流媒体` group (YouTube / googlevideo, QUIC blocked, `⚡ 4K高速自动` head and region pools) and an explicit `📋 全部节点` candidate pool. Payments are split: Stripe → default proxy, hCaptcha / Turnstile / PayPal → static residential (note the same-exit caveat in baseline §5). It trades account-safety strictness for "works now, verify item by item". See `references/live-baseline-2026-12.md`.
   If the user asks for the observed layout, state plainly that it relaxes invariants 1 and 2, record the decision, and keep that file's acceptance checklist mandatory. Never present it as equivalent to the strict model.
 
 ## Hard invariants (never relax without the user's explicit decision)

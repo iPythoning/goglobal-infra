@@ -40,7 +40,7 @@
 
 ---
 
-## 实测基线 Baseline（2026-12-02）
+## 实测基线 Baseline（2026-12，更新至 2026-12-16）
 
 仓库不只有"理想模型"，也记录一套**正在使用、逐项验证过**的分流结构。完整对照见
 [references/live-baseline-2026-12.md](skills/goglobal-proxy-routing/references/live-baseline-2026-12.md)（只写结构与策略，不含订阅链接、UUID、真实 IP）。
@@ -48,13 +48,14 @@
 | 组 | 默认出口 | 说明 |
 | --- | --- | --- |
 | 🚀 默认代理 | ♻️ 自动·亚洲 | 漏网之鱼、一般国外网站 |
-| 🏠 静态住宅 | 住宅三路径 | 住宅直连 / 住宅链式 / 自建中转兜底 |
+| 🏠 静态住宅 | 住宅三路径 + 自建中转兜底 | 专线链 / Pulse链 / Webshare 直连 + HK 中转兜底 |
 | 🤖 Claude | 住宅路径优先，机场候选在后 | 独立出口，出问题只换这一组 |
-| ✨ Gemini | 同 Claude | 与 Google 登录共用住宅身份 |
-| 💬 ChatGPT | 同 Claude | 机场备用隐藏、排除香港 |
-| 🔍 Google | 🏠 静态住宅 | 全家桶（不含 YouTube） |
+| ✨ Gemini | 同 Claude | Google 登录 / 账号域名也走此组；普通 Google 服务走 🔍 Google |
+| 💬 ChatGPT | 同 Claude | 机场候选直接挂在组内（未验证），已无独立隐藏备用池 |
+| 🔍 Google | 🏠 静态住宅 | 搜索 / Gmail / Appspot / Blogger 等（不含 YouTube；账号与静态依赖走 Gemini） |
 | 🌐 社媒电商 | 🇺🇸 美国·稳定 | 排除香港与误判出口 |
-| 📺 国外媒体 | 台湾·稳定 | Netflix / YouTube / Disney+ |
+| 🎬 4K流媒体 | ⚡ 4K高速自动 | 2026-12-03 新增：YouTube / googlevideo，QUIC 阻断 + 地区稳定池备选 |
+| 📺 国外媒体 | 台湾·稳定 | Netflix / Disney+ / Twitch（YouTube 已拆到 4K 组） |
 | ✈️ 通讯 | 新加坡·稳定 | Telegram / Discord / Line |
 | 🛠️ 开发者 | ♻️ 自动·亚洲 | GitHub / npm / PyPI |
 | ₿ 加密 | 日本·稳定 | 钱包 / RPC / 行情 / DEX 前端 |
@@ -63,7 +64,7 @@
 两条路线并存：
 
 - **严格住宅模型**（`build_profile.py` 默认输出）：AI 账号组只放落地同一住宅 IP 的线路，机场一律不进。
-- **实测可用模型**（本基线）：AI 拆成 Claude / Gemini / ChatGPT 三个独立 select，住宅路径在前、机场候选在后，先保证能用，再用验收清单逐项判定。
+- **实测可用模型**（本基线）：AI 拆成 Claude / Gemini / ChatGPT 三个独立 select，住宅路径在前、机场候选在后；另有 4K 流媒体组、拆分支付路由（Stripe → 默认代理，hCaptcha / Turnstile / PayPal → 静态住宅，需注意同组同出口限制），以及 FlClash 全局 DNS 覆写把运行时 nameserver 绑回默认代理。先保证能用，再用验收清单逐项判定。
 
 选择哪条取决于你的目标：账号安全优先选严格模型；"先跑通再优化"选实测模型。**两者都不承诺解锁或零封号。**
 
