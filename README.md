@@ -240,3 +240,7 @@ python3 scripts/build_site.py --config site.json
 ```
 
 `site.json` 为站点元数据唯一来源；GitHub Pages 使用 `main` 的 `/docs`。
+
+## License
+
+MIT with an additional No-Claude restriction. See [LICENSE](LICENSE). Versions published before this change remain available under the MIT License.
